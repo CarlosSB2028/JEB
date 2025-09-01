@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import '../../SCSS/index.scss';
 
 const Navigation = () => {
@@ -7,10 +7,14 @@ const Navigation = () => {
     <nav className="nav-container">
       <ul className="nav-list">
         <li className="nav-item">
-          <Link to="/HomePage">HomePage</Link>
+          <NavLink to="/HomePage" className={({ isActive }) => isActive ? 'active' : ''}>
+            <i className="fa-solid fa-house"></i>
+          </NavLink>
         </li>
         <li className="nav-item">
-          <Link to="/Page2">Page2</Link>
+          <NavLink to="/Page2" className={({ isActive }) => isActive ? 'active' : ''}>
+            <i className="fa-solid fa-file"></i>
+          </NavLink>
         </li>
       </ul>
     </nav>
