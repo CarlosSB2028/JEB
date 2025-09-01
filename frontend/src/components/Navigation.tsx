@@ -16,6 +16,11 @@ const Navigation = () => {
             <i className="fa-solid fa-file"></i>
           </NavLink>
         </li>
+        <li className="nav-item">
+          <NavLink to="/Page3" className={({ isActive }) => isActive ? 'active' : ''}>
+            <i className="fa-solid fa-phone"></i>
+          </NavLink>
+        </li>
       </ul>
     </nav>
   );
