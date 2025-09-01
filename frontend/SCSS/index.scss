@@ -1,0 +1,11 @@
+// Main SCSS file that imports all other SCSS files
+@import './Navigation.scss';
+
+// Global styles
+body {
+  font-family: 'Arial', sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
