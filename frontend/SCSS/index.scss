@@ -8,7 +8,12 @@
   --shadow-color: rgba(0, 0, 0, 0.1);
   --primary-color: #3498db;
   --primary-color-hover: #2980b9;
+  --primary-color-rgb: 52, 152, 219;
   --secondary-bg-color: #e0e0e0;
+  --error-color: #e74c3c;
+  --error-color-rgb: 231, 76, 60;
+  --success-color: #2ecc71;
+  --success-color-rgb: 46, 204, 113;
 }
 
 // Dark theme class
@@ -19,7 +24,12 @@ body.dark-theme {
   --shadow-color: rgba(0, 0, 0, 0.3);
   --primary-color: #3498db;
   --primary-color-hover: #2980b9;
+  --primary-color-rgb: 52, 152, 219;
   --secondary-bg-color: #1a2530;
+  --error-color: #e74c3c;
+  --error-color-rgb: 231, 76, 60;
+  --success-color: #2ecc71;
+  --success-color-rgb: 46, 204, 113;
 }
 
 // Import styles
