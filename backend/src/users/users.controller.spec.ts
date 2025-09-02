@@ -7,15 +7,15 @@ export class UsersController {
   constructor(private usersService: UsersService) {}
 
   @Get()
-  getAllUsers(): User[] {
+  async getAllUsers(): Promise<User[]> {
     return this.usersService.getAllUsers();
   }
 
   @Post()
-  createUser(
+  async createUser(
     @Body('name') name: string,
     @Body('email') email: string,
-  ): User {
+  ): Promise<User> {
     return this.usersService.createUser(name, email);
   }
 
