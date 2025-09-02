@@ -1,10 +1,17 @@
 import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
 import axios from 'axios';
+import Pagination from '../components/Pagination';
 
 interface User {
   id: string;
   name: string;
   email: string;
+}
+
+interface UserResponse {
+  users: User[];
+  total: number;
+  pages: number;
 }
 
 const RegisterPage = () => {
@@ -13,20 +20,33 @@ const RegisterPage = () => {
   const [message, setMessage] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
   const [users, setUsers] = useState<User[]>([]);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [totalUsers, setTotalUsers] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const fetchUsers = () => {
-    axios.get<User[]>('http://localhost:3000/users')
+  const fetchUsers = (page: number = 1) => {
+    setIsLoading(true);
+    axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
       .then(response => {
-        setUsers(response.data);
+        setUsers(response.data.users);
+        setTotalPages(response.data.pages);
+        setTotalUsers(response.data.total);
+        setIsLoading(false);
       })
       .catch(error => {
         console.error('Erreur lors de la récupération des utilisateurs:', error);
+        setIsLoading(false);
       });
   };
 
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    fetchUsers(currentPage);
+  }, [currentPage]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,7 +61,7 @@ const RegisterPage = () => {
         setMessage('Profil créé avec succès!');
         setUsername('');
         setEmail('');
-        fetchUsers();
+        fetchUsers(currentPage);
       })
       .catch(error => {
         setIsError(true);
@@ -64,7 +84,7 @@ const RegisterPage = () => {
   const handleDeleteUser = (id: string) => {
     axios.delete(`http://localhost:3000/users/${id}`)
       .then(() => {
-        fetchUsers();
+        fetchUsers(currentPage);
         setMessage('Utilisateur supprimé avec succès!');
         setIsError(false);
       })
@@ -116,25 +136,39 @@ const RegisterPage = () => {
 
       <div className="users-container">
         <h2>Liste des utilisateurs</h2>
-        {users.length === 0 ? (
+        {isLoading ? (
+          <p className="loading">Chargement...</p>
+        ) : users.length === 0 ? (
           <p className="no-users">Aucun utilisateur trouvé</p>
         ) : (
-          <ul className="users-list">
-            {users.map(user => (
-              <li key={user.id} className="user-item">
-                <div className="user-info">
-                  <h3>{user.name}</h3>
-                  <p>{user.email}</p>
-                </div>
-                <button
-                  className="delete-btn"
-                  onClick={() => handleDeleteUser(user.id)}
-                >
-                  Supprimer
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <div className="users-count">
+              {totalUsers} utilisateur{totalUsers > 1 ? 's' : ''} au total
+            </div>
+            <ul className="users-list">
+              {users.map(user => (
+                <li key={user.id} className="user-item">
+                  <div className="user-info">
+                    <h3>{user.name}</h3>
+                    <p>{user.email}</p>
+                  </div>
+                  <button
+                    className="delete-btn"
+                    onClick={() => handleDeleteUser(user.id)}
+                  >
+                    Supprimer
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {totalPages > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </>
         )}
       </div>
     </div>
