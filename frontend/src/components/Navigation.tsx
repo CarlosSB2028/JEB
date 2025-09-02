@@ -33,7 +33,7 @@ const Navigation = () => {
           </NavLink>
         </li>
         <li className="nav-item">
-          <NavLink to="/Page2" className={({ isActive }) => isActive ? 'active' : ''}>
+          <NavLink to="/RegisterPage" className={({ isActive }) => isActive ? 'active' : ''}>
             <i className="fa-solid fa-file"></i>
           </NavLink>
         </li>
