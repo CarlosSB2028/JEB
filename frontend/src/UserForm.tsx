@@ -2,7 +2,7 @@ import React, { useState, FormEvent, ChangeEvent } from 'react';
 import axios from 'axios';
 
 interface User {
-  id: string; // Changed from number to string
+  id: string;
   name: string;
   email: string;
 }

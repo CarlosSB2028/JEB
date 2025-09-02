@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import UserList from './UserList';
 import UserForm from './UserForm';
+import HomePage from './pages/HomePage';
+import Page2 from './pages/Page2';
+import Navigation from './components/Navigation';
 
 // Define the User type and export it for reuse
 export interface User {
@@ -9,7 +13,7 @@ export interface User {
   email: string;
 }
 
-const App: React.FC = () => {
+const UsersPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
 
   const handleUserCreated = (newUser: User) => {
@@ -17,38 +21,29 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="App">
+    <div>
       <UserForm onUserCreated={handleUserCreated} />
       <UserList />
     </div>
   );
 };
 
+const App: React.FC = () => {
+  return (
+    <Router>
+      <div className="App">
+        <Navigation />
+        <main>
+          <Routes>
+            <Route path="/HomePage" element={<HomePage />} />
+            <Route path="/Page2" element={<Page2 />} />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
+  );
+};
+
 export default App;
-
-
-
-// import React from 'react';
-// import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-// import HomePage from './pages/HomePage';
-// import Page2 from './pages/Page2';
-// import Navigation from './components/Navigation';
-
-// function App() {
-//   return (
-//     <Router>
-//       <div className="App">
-//         <Navigation />
-//         <main>
-//           <Routes>
-//             <Route path="/HomePage" element={<HomePage />} />
-//             <Route path="/Page2" element={<Page2 />} />
-//             <Route path="*" element={<HomePage />} />
-//           </Routes>
-//         </main>
-//       </div>
-//     </Router>
-//   );
-// }
-
-// export default App;
