@@ -1,11 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import UserList from './UserList';
+import UserForm from './UserForm';
 import HomePage from './pages/HomePage';
 import Page2 from './pages/Page2';
-import Page3 from './pages/Page3';
 import Navigation from './components/Navigation';
 
-function App() {
+// Define the User type and export it for reuse
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+const UsersPage: React.FC = () => {
+  const [users, setUsers] = useState<User[]>([]);
+
+  const handleUserCreated = (newUser: User) => {
+    setUsers(prevUsers => [...prevUsers, newUser]);
+  };
+
+  return (
+    <div>
+      <UserForm onUserCreated={handleUserCreated} />
+      <UserList />
+    </div>
+  );
+};
+
+const App: React.FC = () => {
   return (
     <Router>
       <div className="App">
@@ -14,13 +37,13 @@ function App() {
           <Routes>
             <Route path="/HomePage" element={<HomePage />} />
             <Route path="/Page2" element={<Page2 />} />
-            <Route path="/Page3" element={<Page3 />} />
+            <Route path="/users" element={<UsersPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </main>
       </div>
     </Router>
   );
-}
+};
 
 export default App;
