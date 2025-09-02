@@ -84,8 +84,17 @@ const RegisterPage = () => {
   const handleDeleteUser = (id: string) => {
     axios.delete(`http://localhost:3000/users/${id}`)
       .then(() => {
-        fetchUsers(currentPage);
-        setMessage('Utilisateur supprimé avec succès!');
+        const isLastItemOnPage = users.length === 1;
+        const isLastPage = currentPage === totalPages;
+
+        if (isLastItemOnPage && isLastPage && currentPage > 1) {
+          setCurrentPage(prevPage => prevPage - 1);
+          setMessage('Utilisateur supprimé avec succès! Retour à la page précédente.');
+        } else {
+          fetchUsers(currentPage);
+          setMessage('Utilisateur supprimé avec succès!');
+        }
+
         setIsError(false);
       })
       .catch(error => {
