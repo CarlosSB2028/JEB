@@ -37,7 +37,7 @@ frontend/
 │   │   └── Navigation.tsx # Barre de navigation
 │   ├── pages/           # Composants de page
 │   │   ├── HomePage.tsx # Page d'accueil
-│   │   └── Page2.tsx    # Deuxième page d'exemple
+│   │   └── RegisterPage.tsx    # Deuxième page d'exemple
 │   ├── App.tsx          # Composant principal avec routage
 │   └── main.tsx         # Point d'entrée
 ├── index.html           # Page HTML principale
@@ -89,7 +89,7 @@ Pour ajouter de nouveaux styles:
 
 Le routage est configuré dans `App.tsx` avec React Router. Actuellement, deux routes sont définies:
 - `/HomePage`: Page d'accueil
-- `/Page2`: Page d'exemple secondaire
+- `/RegisterPage`: Page d'exemple secondaire
 
 Pour ajouter une nouvelle page:
 1. Créez un nouveau composant dans le dossier `pages/`

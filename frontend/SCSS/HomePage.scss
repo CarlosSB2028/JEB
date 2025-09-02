@@ -1,0 +1,24 @@
+// HomePage.scss
+
+.homepage-container {
+  text-align: center;
+  padding: 2rem;
+  background-color: var(--card-bg-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  max-width: 600px;
+  margin: 2rem auto;
+}
+
+.homepage-logo {
+  max-width: 200px;
+  margin: 2rem auto;
+  display: block;
+}
+
+.homepage-slogan {
+  font-size: 1.5rem;
+  color: var(--text-color);
+  margin-top: 1rem;
+  text-align: center;
+}
