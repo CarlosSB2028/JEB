@@ -1,7 +1,6 @@
-// Main SCSS file that imports all other SCSS files
 @import './Navigation.scss';
+@import './Modal.scss';
 
-// Global styles
 body {
   font-family: 'Arial', sans-serif;
   margin: 0;
