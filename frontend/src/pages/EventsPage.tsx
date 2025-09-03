@@ -3,16 +3,6 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import '../../SCSS/EventsPage.scss';
 
-interface Event {
-  id: number;
-  name: string;
-  dates: string;
-  description: string;
-  location?: string;
-  event_type?: string;
-  target_audience?: string;
-}
-
 const EventsPage: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
