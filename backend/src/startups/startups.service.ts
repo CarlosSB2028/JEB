@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Startup } from '../../entities/startup.entity';
+import { Startup } from '../entities/startup.entity';
 import { StartupDTO } from './startup.model';
 
 @Injectable()
