@@ -95,7 +95,7 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="register-page-container">
+  <div className="register-page-container fade-in">
       <div className="register-form-section">
         <h2>Ajouter un utilisateur</h2>
         <form onSubmit={handleSubmit} className="register-form">
