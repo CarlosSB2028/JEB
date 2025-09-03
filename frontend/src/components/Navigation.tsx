@@ -33,7 +33,7 @@ const Navigation = () => {
           </NavLink>
         </li>
         <li className="nav-item nav-item-text">
-          <NavLink to="/ConnectionPage" className={({ isActive }) => isActive ? 'active' : ''}>
+          <NavLink to="/LoginPage" className={({ isActive }) => isActive ? 'active' : ''}>
             <p>Sign In</p>
           </NavLink>
         </li>
