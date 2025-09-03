@@ -5,5 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 8080,
+    proxy: {
+      '/events': 'http://localhost:3000',
+    },
   }
 });
