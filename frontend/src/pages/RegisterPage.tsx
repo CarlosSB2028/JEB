@@ -20,13 +20,12 @@ const RegisterPage = () => {
     axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
       .then(response => {
         console.log('Response from backend:', response.data);
-        console.log('Users data:', response.data.users);
-        if (!response.data || !Array.isArray(response.data.users)) {
+        if (!response.data || !Array.isArray(response.data)) {
           setUsers([]);
           setTotalPages(1);
           setTotalUsers(0);
         } else {
-          setUsers(response.data.users);
+          setUsers(response.data);
           setTotalPages(response.data.pages);
           setTotalUsers(response.data.total);
         }
