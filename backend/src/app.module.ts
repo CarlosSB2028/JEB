@@ -3,18 +3,22 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
 import { User } from './users/user.entity';
 import {AuthModule} from "./auth/auth.module";
-import {ConfigModule} from "@nestjs/config";
+import {ConfigModule, ConfigService} from "@nestjs/config";
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRoot({
-      type: 'sqlite',
-      database: 'db.sqlite',
-      entities: [User],
-      autoLoadEntities: true,
-      synchronize: true,
-      logging: true,
+    TypeOrmModule.forRootAsync({
+            imports: [ConfigModule],
+            inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+            type: 'sqlite',
+            database: configService.get<string>('DATABASE_URL'),
+            entities: [User],
+            autoLoadEntities: true,
+            synchronize: true,
+            logging: true,
+        }),
     }),
     UsersModule,
     AuthModule,
