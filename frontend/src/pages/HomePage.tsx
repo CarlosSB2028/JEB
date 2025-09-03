@@ -34,7 +34,7 @@ const cardsData = [
 
 const HomePage = () => {
   return (
-    <div>
+  <div className="fade-in">
       <div className="homepage-container">
         <img src={jebLogo} alt="JEB Incubator Logo" className="homepage-logo"/>
         <div className="homepage-slogan">
