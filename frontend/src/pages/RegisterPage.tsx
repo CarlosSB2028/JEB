@@ -166,7 +166,7 @@ const RegisterPage = () => {
                   </div>
                   <button
                     className="delete-btn"
-                    onClick={() => handleDeleteUser(user.id)}
+                    onClick={() => handleDeleteUser(user.id.toString())}
                   >
                     Supprimer
                   </button>
