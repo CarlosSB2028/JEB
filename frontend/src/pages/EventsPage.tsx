@@ -60,7 +60,7 @@ const EventsPage: React.FC = () => {
           <div className="event-modal event-modal-side">
             <h3>{selectedEvent.name}</h3>
             <p><strong>Date :</strong> {selectedEvent.dates}</p>
-            <p><strong>Lieu :</strong> {selectedEvent.location}</p>
+            <p><strong>Place :</strong> {selectedEvent.location}</p>
             <p><strong>Type :</strong> {selectedEvent.event_type}</p>
             <p><strong>Audience :</strong> {selectedEvent.target_audience}</p>
             <p>{selectedEvent.description}</p>
