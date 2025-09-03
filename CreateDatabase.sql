@@ -1,0 +1,87 @@
+-- Recreate tables
+CREATE TABLE "startup" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL UNIQUE,
+    "legal_status" TEXT,
+    "address" TEXT,
+    "phone" TEXT,
+    "sector" TEXT,
+    "maturity" TEXT
+);
+
+CREATE TABLE "founder" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL,
+    "startup_id" INT,
+    FOREIGN KEY("startup_id") REFERENCES "startup"("id") ON DELETE CASCADE
+);
+
+CREATE TABLE "investor" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL UNIQUE,
+    "legal_status" TEXT,
+    "address" TEXT,
+    "phone" TEXT,
+    "created_at" TEXT,
+    "description" TEXT,
+    "investor_type" TEXT,
+    "investment_focus" TEXT
+);
+
+CREATE TABLE "user" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL UNIQUE,
+    "role" TEXT NOT NULL,
+    "founder_id" INT,
+    "investor_id" INT,
+    FOREIGN KEY("founder_id") REFERENCES "founder"("id") ON DELETE CASCADE,
+    FOREIGN KEY("investor_id") REFERENCES "investor"("id") ON DELETE CASCADE
+);
+
+CREATE TABLE "news" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "title" TEXT NOT NULL,
+    "news_date" TEXT,
+    "location" TEXT,
+    "category" TEXT,
+    "startup_id" INT,
+    FOREIGN KEY("startup_id") REFERENCES "startup"("id") ON DELETE CASCADE
+);
+
+CREATE TABLE "newsDetail" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "title" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "news_date" TEXT,
+    "location" TEXT,
+    "category" TEXT,
+    "startup_id" INT,
+    FOREIGN KEY("startup_id") REFERENCES "startup"("id") ON DELETE CASCADE
+);
+
+CREATE TABLE "partner" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL UNIQUE,
+    "legal_status" TEXT,
+    "address" TEXT,
+    "phone" TEXT,
+    "created_at" TEXT,
+    "description" TEXT,
+    "partnership_type" TEXT
+);
+
+CREATE TABLE "event" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL,
+    "dates" TEXT,
+    "location" TEXT,
+    "description" TEXT,
+    "event_type" TEXT,
+    "target_audience" TEXT
+);
+
+SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;

@@ -4,9 +4,9 @@ import ApiResourceButton from '../components/ApiResourceButton';
 
 const HomePage = () => {
   return (
-    <div style={{ textAlign: 'center' }}>
-      <img src={jebLogo} alt="JEB Incubator Logo" style={{ maxWidth: '200px', margin: '2rem auto', display: 'block' }} />
-      <div style={{ fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '1.5rem', color: '#444' }}>
+    <div className="homepage-container">
+      <img src={jebLogo} alt="JEB Incubator Logo" className="homepage-logo"/>
+      <div className="homepage-slogan">
         Where ideas meet opportunities
       </div>
       <h1>Page d'accueil</h1>
