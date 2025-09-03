@@ -1,16 +1,18 @@
 import { Controller, Get } from '@nestjs/common';
 import axios from 'axios';
-import * as dotenv from 'dotenv';
-dotenv.config();
+import { ConfigService } from '@nestjs/config';
 
 @Controller('startups')
 export class StartupsController {
+  constructor(private configService: ConfigService) {}
   @Get()
   async getStartups() {
     try {
-  const response = await axios.get(`${process.env.JEB_API_URL}/startups`, {
+      const apiUrl = this.configService.get<string>('JEB_API_URL');
+      const apiKey = this.configService.get<string>('JEB_API_KEY');
+      const response = await axios.get(`${apiUrl}/startups`, {
         headers: {
-          'X-Group-Authorization': process.env.JEB_API_KEY || '',
+          'X-Group-Authorization': apiKey || '',
         },
       });
       return response.data;
