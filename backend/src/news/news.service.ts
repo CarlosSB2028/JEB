@@ -40,6 +40,13 @@ export class NewsService {
   }
 
   async delete(id: number): Promise<void> {
-    await this.newsRepository.delete(id);
+    const newsItem = await this.newsRepository.findOne({ where: { id } });
+    if (!newsItem) {
+      throw new Error(`News with ID ${id} not found`);
+    }
+    const result = await this.newsRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete News with ID ${id}`);
+    }
   }
 }

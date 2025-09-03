@@ -38,8 +38,14 @@ export class FoundersService {
     const updatedFounder = await this.findOne(id);
     return updatedFounder;
   }
-
   async delete(id: number): Promise<void> {
-    await this.founderRepository.delete(id);
+    const founder = await this.founderRepository.findOne({ where: { id } });
+    if (!founder) {
+      throw new Error(`Founder with ID ${id} not found`);
+    }
+    const result = await this.founderRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete Founder with ID ${id}`);
+    }
   }
 }

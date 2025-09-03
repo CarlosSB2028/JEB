@@ -40,6 +40,13 @@ export class StartupsService {
   }
 
   async delete(id: number): Promise<void> {
-    await this.startupRepository.delete(id);
+    const startup = await this.startupRepository.findOne({ where: { id } });
+    if (!startup) {
+      throw new Error(`Startup with ID ${id} not found`);
+    }
+    const result = await this.startupRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete Startup with ID ${id}`);
+    }
   }
 }

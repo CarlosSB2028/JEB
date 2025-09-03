@@ -37,6 +37,13 @@ export class PartnersService {
   }
 
   async delete(id: number): Promise<void> {
-    await this.partnerRepository.delete(id);
+    const partner = await this.partnerRepository.findOne({ where: { id } });
+    if (!partner) {
+      throw new Error(`Partner with ID ${id} not found`);
+    }
+    const result = await this.partnerRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete Partner with ID ${id}`);
+    }
   }
 }

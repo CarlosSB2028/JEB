@@ -40,6 +40,13 @@ export class UsersService {
   }
 
   async delete(id: number): Promise<void> {
-    await this.userRepository.delete(id);
+    const user = await this.userRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new Error(`User with ID ${id} not found`);
+    }
+    const result = await this.userRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete user with ID ${id}`);
+    }
   }
 }

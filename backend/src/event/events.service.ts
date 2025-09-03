@@ -37,6 +37,13 @@ export class EventsService {
   }
 
   async delete(id: number): Promise<void> {
-    await this.eventRepository.delete(id);
+    const event = await this.eventRepository.findOne({ where: { id } });
+    if (!event) {
+      throw new Error(`Event with ID ${id} not found`);
+    }
+    const result = await this.eventRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete event with ID ${id}`);
+    }
   }
 }

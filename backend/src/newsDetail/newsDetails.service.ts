@@ -40,6 +40,13 @@ export class NewsDetailsService {
   }
 
   async delete(id: number): Promise<void> {
-    await this.newsDetailRepository.delete(id);
+    const newsDetail = await this.newsDetailRepository.findOne({ where: { id } });
+    if (!newsDetail) {
+      throw new Error(`NewsDetail with ID ${id} not found`);
+    }
+    const result = await this.newsDetailRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete NewsDetail with ID ${id}`);
+    }
   }
 }

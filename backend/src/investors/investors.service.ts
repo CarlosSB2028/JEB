@@ -37,6 +37,13 @@ export class InvestorsService {
   }
 
   async delete(id: number): Promise<void> {
-    await this.investorRepository.delete(id);
+    const investor = await this.investorRepository.findOne({ where: { id } });
+    if (!investor) {
+      throw new Error(`Investor with ID ${id} not found`);
+    }
+    const result = await this.investorRepository.delete(id);
+    if (result.affected === 0) {
+      throw new Error(`Failed to delete investor with ID ${id}`);
+    }
   }
 }
