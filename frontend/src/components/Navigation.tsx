@@ -32,14 +32,14 @@ const Navigation = () => {
             <i className="fa-solid fa-house"></i>
           </NavLink>
         </li>
-        <li className="nav-item">
-          <NavLink to="/RegisterPage" className={({ isActive }) => isActive ? 'active' : ''}>
-            <i className="fa-solid fa-file"></i>
+        <li className="nav-item nav-item-text">
+          <NavLink to="/LoginPage" className={({ isActive }) => isActive ? 'active' : ''}>
+            <p>Sign In</p>
           </NavLink>
         </li>
-        <li className="nav-item">
-          <NavLink to="/Page3" className={({ isActive }) => isActive ? 'active' : ''}>
-            <i className="fa-solid fa-phone"></i>
+        <li className="nav-item nav-item-text">
+          <NavLink to="/RegisterPage" className={({ isActive }) => isActive ? 'active' : ''}>
+            <p>Sign Up</p>
           </NavLink>
         </li>
       </ul>
