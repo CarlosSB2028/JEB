@@ -7,6 +7,7 @@ const RegisterPage = () => {
   const [email, setEmail] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [role, setRole] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
   const [users, setUsers] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -18,9 +19,17 @@ const RegisterPage = () => {
     setIsLoading(true);
     axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
       .then(response => {
-        setUsers(response.data.users);
-        setTotalPages(response.data.pages);
-        setTotalUsers(response.data.total);
+        console.log('Response from backend:', response.data);
+        console.log('Users data:', response.data.users);
+        if (!response.data || !Array.isArray(response.data.users)) {
+          setUsers([]);
+          setTotalPages(1);
+          setTotalUsers(0);
+        } else {
+          setUsers(response.data.users);
+          setTotalPages(response.data.pages);
+          setTotalUsers(response.data.total);
+        }
         setIsLoading(false);
       })
       .catch(error => {
@@ -42,15 +51,14 @@ const RegisterPage = () => {
     setMessage('');
     setIsError(false);
 
-    console.log('Sending data to backend:', { name: username, email });
-
-    axios.post('http://localhost:3000/users', { name: username, email, password })
+    axios.post('http://localhost:3000/users', { name: username, email, password, role})
       .then(response => {
         console.log('Success response:', response.data);
         setMessage('Profil créé avec succès!');
         setUsername('');
         setEmail('');
         setPassword('');
+        setRole('');
         fetchUsers(currentPage);
       })
       .catch(error => {
@@ -136,8 +144,14 @@ const RegisterPage = () => {
             />
           </div>
 
+          <div className="form-group">
+            <label htmlFor="role">Role</label>
+            <input type="text" id="role" placeholder="Entrez votre role" value={role} onChange={(e: ChangeEvent<HTMLInputElement>) => setRole(e.target.value)} required />
+          </div>
+
           <button type="submit" className="submit-btn">Register</button>
         </form>
+
 
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>
