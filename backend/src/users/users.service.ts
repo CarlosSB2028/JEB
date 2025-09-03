@@ -1,68 +1,45 @@
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from './user.entity';
+import { User } from '../entities/user.entity';
+import { UserDTO } from './user.model';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
-    private usersRepository: Repository<User>,
+    private readonly userRepository: Repository<User>,
   ) {}
 
-  async getAllUsers(page: number = 1, limit: number = 10): Promise<{ users: User[]; total: number; pages: number }> {
-    try {
-      const [users, total] = await this.usersRepository.findAndCount({
-        skip: (page - 1) * limit,
-        take: limit,
-        order: {
-          name: 'ASC',
-        },
-      });
-
-      const pages = Math.ceil(total / limit);
-
-      return {
-        users,
-        total,
-        pages,
-      };
-    } catch (error) {
-      console.error('Error fetching users:', error);
-      throw new HttpException('Erreur lors de la récupération des utilisateurs', HttpStatus.INTERNAL_SERVER_ERROR);
-    }
+  async findAll(): Promise<UserDTO[]> {
+    const users = await this.userRepository.find({ relations: ['founder', 'investor'] });
+    return users.map((user) => new UserDTO(user));
   }
 
-  async createUser(name: string, email: string): Promise<User> {
-    try {
-      const existingUser = await this.usersRepository.findOne({ where: { email } });
-      if (existingUser) {
-        throw new HttpException('Cet email est déjà utilisé', HttpStatus.CONFLICT);
-      }
-
-      const user = this.usersRepository.create({ name, email });
-      return await this.usersRepository.save(user);
-    } catch (error) {
-      console.error('Error creating user:', error);
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      throw new HttpException('Erreur lors de la création de l\'utilisateur', HttpStatus.INTERNAL_SERVER_ERROR);
+  async findOne(id: number): Promise<UserDTO> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      relations: ['founder', 'investor'],
+    });
+    if (!user) {
+      throw new Error(`User with ID ${id} not found`);
     }
+    return new UserDTO(user);
   }
 
-  async deleteUser(id: string): Promise<void> {
-    try {
-      const result = await this.usersRepository.delete(id);
-      if (result.affected === 0) {
-        throw new HttpException('Utilisateur non trouvé', HttpStatus.NOT_FOUND);
-      }
-    } catch (error) {
-      console.error('Error deleting user:', error);
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      throw new HttpException('Erreur lors de la suppression de l\'utilisateur', HttpStatus.INTERNAL_SERVER_ERROR);
-    }
+  async create(data: Partial<UserDTO>): Promise<UserDTO> {
+    const user = this.userRepository.create(data);
+    const savedUser = await this.userRepository.save(user);
+    return new UserDTO(savedUser);
+  }
+
+  async update(id: number, data: Partial<UserDTO>): Promise<UserDTO> {
+    await this.userRepository.update(id, data);
+    const updatedUser = await this.findOne(id);
+    return updatedUser;
+  }
+
+  async delete(id: number): Promise<void> {
+    await this.userRepository.delete(id);
   }
 }

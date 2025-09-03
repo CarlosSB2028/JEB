@@ -1,32 +1,33 @@
-import { Controller, Get, Post, Delete, Body, Param, HttpException, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { User } from './user.entity';
+import { UserDTO } from './user.model';
 
 @Controller('users')
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  async getAllUsers(
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 10,
-  ): Promise<{ users: User[]; total: number; pages: number }> {
-    const pageNum = Number(page) || 1;
-    const limitNum = Number(limit) || 10;
+  async findAll(): Promise<UserDTO[]> {
+    return this.usersService.findAll();
+  }
 
-    return this.usersService.getAllUsers(pageNum, limitNum);
+  @Get(':id')
+  async findOne(@Param('id') id: number): Promise<UserDTO> {
+    return this.usersService.findOne(id);
   }
 
   @Post()
-  async createUser(
-    @Body('name') name: string,
-    @Body('email') email: string,
-  ): Promise<User> {
-    return this.usersService.createUser(name, email);
+  async create(@Body() data: Partial<UserDTO>): Promise<UserDTO> {
+    return this.usersService.create(data);
+  }
+
+  @Put(':id')
+  async update(@Param('id') id: number, @Body() data: Partial<UserDTO>): Promise<UserDTO> {
+    return this.usersService.update(id, data);
   }
 
   @Delete(':id')
-  async deleteUser(@Param('id') id: string): Promise<void> {
-    return this.usersService.deleteUser(id);
+  async delete(@Param('id') id: number): Promise<void> {
+    return this.usersService.delete(id);
   }
 }
