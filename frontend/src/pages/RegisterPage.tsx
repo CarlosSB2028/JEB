@@ -2,22 +2,11 @@ import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
 import axios from 'axios';
 import Pagination from '../components/Pagination';
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-}
-
-interface UserResponse {
-  users: User[];
-  total: number;
-  pages: number;
-}
-
 const RegisterPage = () => {
   const [username, setUsername] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [message, setMessage] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
   const [users, setUsers] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -55,12 +44,13 @@ const RegisterPage = () => {
 
     console.log('Sending data to backend:', { name: username, email });
 
-    axios.post('http://localhost:3000/users', { name: username, email })
+    axios.post('http://localhost:3000/users', { name: username, email, password })
       .then(response => {
         console.log('Success response:', response.data);
         setMessage('Profil créé avec succès!');
         setUsername('');
         setEmail('');
+        setPassword('');
         fetchUsers(currentPage);
       })
       .catch(error => {
@@ -129,6 +119,19 @@ const RegisterPage = () => {
               placeholder="Entrez votre adresse email"
               value={email}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="password">Mot de passe</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Entrez un nouveau mot de passe"
+              value={password}
+              security={password}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
               required
             />
           </div>
