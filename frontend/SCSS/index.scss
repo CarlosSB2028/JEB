@@ -39,6 +39,20 @@ body.dark-theme {
 @import './Pagination.scss';
 @import './Modal.scss';
 
+// Animation d'apparition
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.7s ease forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 // Global styles
 body {
   font-family: 'Arial', sans-serif;
