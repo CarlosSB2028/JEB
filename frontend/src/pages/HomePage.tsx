@@ -34,7 +34,7 @@ const cardsData = [
 
 const HomePage = () => {
   return (
-  <div className="fade-in">
+    <div className="fade-in">
       <div className="homepage-container">
         <img src={jebLogo} alt="JEB Incubator Logo" className="homepage-logo"/>
         <div className="homepage-slogan">
@@ -44,8 +44,7 @@ const HomePage = () => {
         <ApiResourceButton endpoint="/investors" buttonText="Récupérer les investors" modalTitle="Données investisseurs" />
         <ApiResourceButton endpoint="/startups" buttonText="Récupérer les startups" modalTitle="Données startups" />
         <ApiResourceButton endpoint="/partners" buttonText="Récupérer les partners" modalTitle="Données partners" />
-        <ApiResourceButton endpoint="/news" buttonText="Récupérer les news" modalTitle="Données news" />
-        <ApiResourceButton endpoint="/events" buttonText="Récupérer les events" modalTitle="Données events" /> */}
+        <ApiResourceButton endpoint="/news" buttonText="Récupérer les news" modalTitle="Données news" /> */}
       </div>
       <div className="homepage-navigation">
         <h2>Navigation</h2>
