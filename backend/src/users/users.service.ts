@@ -11,6 +11,12 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
   ) {}
 
+  async findByUsernameOrEmail(identifier: string): Promise<User | null> {
+    return this.userRepository.findOne({
+      where: [{ name: identifier }, { email: identifier }],
+    });
+  }
+
   async findAll(): Promise<UserDTO[]> {
     const users = await this.userRepository.find({ relations: ['founder', 'investor'] });
     return users.map((user) => new UserDTO(user));
