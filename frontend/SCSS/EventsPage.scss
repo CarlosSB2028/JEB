@@ -1,0 +1,147 @@
+// FullCalendar custom styles
+.fc {
+  background: var(--card-bg-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  padding: 1rem;
+  width: 100% !important;
+}
+
+.fc-event {
+  background: var(--primary-color);
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  cursor: pointer;
+}
+
+.fc-event:hover {
+  background: var(--primary-color-hover);
+  transform: scale(1.01);
+  box-shadow: 0 4px 16px var(--shadow-color);
+}
+
+.fc-event:active {
+  background: var(--primary-color);
+  transform: scale(0.98);
+  box-shadow: 0 1px 4px var(--shadow-color);
+}
+
+// EventsPage.scss
+
+.events-page-container {
+  max-width: 1400px;
+  margin: 2rem auto;
+  background: var(--card-bg-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  padding: 2rem;
+  text-align: center;
+}
+.events-flex-layout {
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.events-calendar-wrapper {
+  flex: 1 1 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  height: 100%;
+}
+
+.events-calendar-wrapper .react-calendar {
+      width: 100% !important;
+      min-width: 600px !important;
+      max-width: 900px !important;
+      background: var(--card-bg-color) !important;
+      box-shadow: 0 2px 8px var(--shadow-color);
+      border-radius: 12px;
+      border: none;
+      padding: 1rem;
+    }
+
+
+.events-page-container h2 {
+  color: var(--primary-color);
+  margin-bottom: 2rem;
+}
+
+.event-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  margin-top: 2px;
+}
+
+.event-calendar-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.event-title {
+  font-size: 0.95rem;
+  color: var(--primary-color);
+  font-weight: 600;
+  text-align: center;
+  word-break: break-word;
+  max-width: 90%;
+}
+
+.event-day-number {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  font-size: 0.85rem;
+  color: var(--text-color);
+  opacity: 0.7;
+}
+
+.event-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--card-bg-color);
+  box-shadow: 0 2px 16px var(--shadow-color);
+  border-radius: 12px;
+  padding: 2rem;
+  z-index: 1000;
+  min-width: 300px;
+}
+
+.event-modal h3 {
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+}
+
+.event-modal button {
+  margin-top: 1rem;
+  padding: 0.5rem 1.2rem;
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.event-modal button:hover {
+  background: var(--primary-color-hover);
+  transform: scale(1.01);
+}
