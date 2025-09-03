@@ -136,7 +136,7 @@ const RegisterPage = () => {
             />
           </div>
 
-          <button type="submit" className="submit-btn">ADD</button>
+          <button type="submit" className="submit-btn">Connection</button>
         </form>
 
         {message && (
