@@ -2,6 +2,12 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
 import { User } from './users/user.entity';
+import { DataController } from './data.controller';
+import { InvestorsController } from './investors.controller';
+import { StartupsController } from './startups.controller';
+import { PartnersController } from './partners.controller';
+import { NewsController } from './news.controller';
+import { EventsController } from './events.controller';
 import {AuthModule} from "./auth/auth.module";
 import {ConfigModule} from "@nestjs/config";
 
@@ -19,5 +25,6 @@ import {ConfigModule} from "@nestjs/config";
     UsersModule,
     AuthModule,
   ],
+  controllers: [DataController, InvestorsController, StartupsController, PartnersController, NewsController, EventsController],
 })
 export class AppModule {}

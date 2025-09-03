@@ -1,0 +1,73 @@
+.api-resource-container {
+  margin: 2rem 0;
+}
+
+.api-resource-btn {
+  padding: 0.6rem 1.5rem;
+  font-size: 1rem;
+  border-radius: 5px;
+  border: none;
+  background: #3498db;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-weight: 500;
+}
+
+.api-resource-btn:disabled {
+  background: #b2bec3;
+  cursor: not-allowed;
+}
+
+.api-resource-btn:hover:not(:disabled) {
+  background: #217dbb;
+}
+
+.api-resource-error {
+  color: #e74c3c;
+  margin-top: 0.7rem;
+  font-size: 0.98rem;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--card-bg-color);
+  color: var(--text-color);
+  padding: 2rem;
+  border-radius: 8px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow: auto;
+  box-shadow: 0 2px 16px var(--shadow-color);
+  position: relative;
+}
+
+.modal-close {
+  float: right;
+  font-size: 1.2rem;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.modal-content h2 {
+  margin-top: 0;
+}
+
+.modal-content pre {
+  background: var(--secondary-bg-color);
+  color: var(--text-color);
+  padding: 1rem;
+  border-radius: 4px;
+}
