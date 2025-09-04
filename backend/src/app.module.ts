@@ -1,15 +1,35 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersModule } from './users/users.module';
-import { User } from './users/user.entity';
+import {AuthModule} from "./auth/auth.module";
+import {ConfigModule, ConfigService} from "@nestjs/config";
 import { DataController } from './data.controller';
+
+import { UsersModule } from './users/users.module';
+import { InvestorsModule } from './investors/investors.module';
+import { FoundersModule } from './founders/founders.module';
+import { StartupsModule } from './startups/startups.module';
+import { PartnersModule } from './partner/partners.module';
+import { NewsModule } from './news/news.module';
+import { NewsDetailsModule } from './newsDetail/newsDetails.module';
+import { EventsModule } from './event/events.module';
+
+import { User } from './entities/user.entity';
+import { Investor } from './entities/investor.entity';
+import { Founder } from './entities/founder.entity';
+import { Startup } from './entities/startup.entity';
+import { Partner } from './entities/partner.entity';
+import { News } from './entities/news.entity';
+import { NewsDetail } from './entities/newsDetail.entity';
+import { Event } from './entities/event.entity';
+
+// Alex's controllers (API)
+import { UsersController } from './users/users.controller';
 import { InvestorsController } from './investors.controller';
 import { StartupsController } from './startups.controller';
 import { PartnersController } from './partners.controller';
 import { NewsController } from './news.controller';
 import { EventsController } from './events.controller';
-import {AuthModule} from "./auth/auth.module";
-import {ConfigModule, ConfigService} from "@nestjs/config";
+
 
 @Module({
   imports: [
@@ -20,7 +40,7 @@ import {ConfigModule, ConfigService} from "@nestjs/config";
         useFactory: (configService: ConfigService) => ({
             type: 'sqlite',
             database: configService.get<string>('DATABASE_URL'),
-            entities: [User],
+            entities: [User, Founder, Investor, Startup, Partner, News, NewsDetail, Event],
             autoLoadEntities: true,
             synchronize: true,
             logging: true,

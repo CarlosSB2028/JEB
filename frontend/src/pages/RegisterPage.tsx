@@ -12,6 +12,7 @@ const RegisterPage = () => {
   const [email, setEmail] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [role, setRole] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
   const [users, setUsers] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -19,20 +20,20 @@ const RegisterPage = () => {
   const [totalUsers, setTotalUsers] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const fetchUsers = (page: number = 1) => {
-    setIsLoading(true);
-    axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
-  .then((response: any) => {
-        setUsers(response.data.users);
-        setTotalPages(response.data.pages);
-        setTotalUsers(response.data.total);
-        setIsLoading(false);
-      })
-  .catch((error: any) => {
-        console.error('Error retrieving users:', error);
-        setIsLoading(false);
-      });
-  };
+ const fetchUsers = (page: number = 1) => {
+  setIsLoading(true);
+  axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
+    .then((response) => {
+      setUsers(response.data.users);
+      setTotalPages(response.data.pages);
+      setTotalUsers(response.data.total);
+      setIsLoading(false);
+    })
+    .catch((error) => {
+      console.error('Error retrieving users:', error);
+      setIsLoading(false);
+    });
+};
 
   useEffect(() => {
     fetchUsers(currentPage);
@@ -63,6 +64,7 @@ const RegisterPage = () => {
         setUsername('');
         setEmail('');
         setPassword('');
+        setRole('');
         fetchUsers(currentPage);
         setTimeout(() => {
           navigate('/HomePage');
@@ -150,8 +152,23 @@ const RegisterPage = () => {
             />
           </div>
 
-          <button type="submit" className="submit-btn">Sign Up</button>
+          <div className="form-group">
+            <label htmlFor="role">Role</label>
+            <select
+              id="role"
+              value={role}
+               onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
+               required
+              >
+                <option value="" disabled>Select a role</option>
+                <option value="founder">Founder</option>
+                <option value="investor">Investor</option>
+               </select>
+             </div>
+
+              <button type="submit" className="submit-btn">Sign Up</button>
         </form>
+
 
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
@@ -178,7 +195,7 @@ const RegisterPage = () => {
                   </div>
                   <button
                     className="delete-btn"
-                    onClick={() => handleDeleteUser(user.id)}
+                    onClick={() => handleDeleteUser(user.id.toString())}
                   >
                     Delete
                   </button>
