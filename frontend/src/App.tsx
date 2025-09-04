@@ -3,9 +3,12 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import RegisterPage from './pages/RegisterPage';
 import EventsPage from './pages/EventsPage';
+
 import Navigation from './components/Navigation';
 import { AuthProvider } from './AuthContext';
 import LoginPage from './pages/LoginPage';
+import NewsPage from './pages/NewsPage';
+import NewsDetailPage from './pages/NewsDetailPage';
 
 const App: React.FC = () => {
   return (
@@ -19,6 +22,8 @@ const App: React.FC = () => {
               <Route path="/RegisterPage" element={<RegisterPage />} />
               <Route path="/LoginPage" element={<LoginPage />} />
               <Route path="/EventsPage" element={<EventsPage />} />
+              <Route path="/NewsPage" element={<NewsPage />} />
+              <Route path="/news/:id" element={<NewsDetailPage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>
           </main>
