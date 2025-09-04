@@ -129,15 +129,6 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
     }
   }, [initialFilters]);
 
-  useEffect(() => {
-    if (initialFilters) {
-      setSearchTerm(initialFilters.searchTerm || '');
-      setSelectedSectors(initialFilters.selectedSectors || []);
-      setSelectedMaturityLevels(initialFilters.selectedMaturityLevels || []);
-      setSortOrder(initialFilters.sortOrder || null);
-    }
-  }, [initialFilters]);
-
   return (
     <div className="project-filters">
       <h2>Filters</h2>
