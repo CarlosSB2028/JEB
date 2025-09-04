@@ -31,9 +31,12 @@ export class PartnersService {
   }
 
   async update(id: number, data: Partial<PartnerDTO>): Promise<PartnerDTO> {
-    await this.partnerRepository.update(id, data);
-    const updatedPartner = await this.findOne(id);
-    return updatedPartner;
+    const partner = await this.partnerRepository.findOne({ where: { id } });
+    if (!partner) {
+      throw new Error(`Partner with ID ${id} not found`);
+    }
+    const updatedPartner = await this.partnerRepository.save({ ...partner, ...data });
+    return new PartnerDTO(updatedPartner);
   }
 
   async delete(id: number): Promise<void> {

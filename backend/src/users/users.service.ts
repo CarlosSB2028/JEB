@@ -42,9 +42,12 @@ export class UsersService {
   }
 
   async update(id: number, data: Partial<UserDTO>): Promise<UserDTO> {
-    await this.userRepository.update(id, data);
-    const updatedUser = await this.findOne(id);
-    return updatedUser;
+    const user = await this.userRepository.preload({ id, ...data });
+    if (!user) {
+      throw new Error(`User with ID ${id} not found`);
+    }
+    const savedUser = await this.userRepository.save(user);
+    return new UserDTO(savedUser);
   }
 
   async delete(id: number): Promise<void> {

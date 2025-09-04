@@ -34,9 +34,13 @@ export class StartupsService {
   }
 
   async update(id: number, data: Partial<StartupDTO>): Promise<StartupDTO> {
-    await this.startupRepository.update(id, data);
-    const updatedStartup = await this.findOne(id);
-    return updatedStartup;
+    const startup = await this.startupRepository.findOne({ where: { id } });
+    if (!startup) {
+      throw new Error(`Startup with ID ${id} not found`);
+    }
+    const updated = this.startupRepository.merge(startup, data);
+    const savedStartup = await this.startupRepository.save(updated);
+    return new StartupDTO(savedStartup);
   }
 
   async delete(id: number): Promise<void> {
