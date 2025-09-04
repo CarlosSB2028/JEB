@@ -31,7 +31,7 @@ const NewsFeed: React.FC<NewsFeedProps> = ({ news }) => (
       {news.map(item => (
         <li key={item.id} className={`news-item news-item--${item.type}`}>
           <span className="news-type">{typeLabels[item.type]}</span>
-          <span className="news-title"><i className="fa-solid fa-newspaper" style={{marginRight: '0.35em', opacity: 0.7}}></i>{item.title}</span>
+          <span className="news-title"><i className="fa-solid fa-newspaper news-title-icon"></i>{item.title}</span>
             <span className="news-date">{item.date ? new Date(item.date).toLocaleDateString() : ''}</span>
           <p className="news-description">{item.description}</p>
         </li>
