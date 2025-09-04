@@ -52,7 +52,6 @@ const RegisterPage = () => {
     setMessage('');
     setIsError(false);
 
-    console.log('Sending data to backend:', { name: username, email });
 
   axios.post('http://localhost:3000/users', { name: username, email, password, role })
       .then((response: any) => {
@@ -86,19 +85,16 @@ const RegisterPage = () => {
         if (error.response) {
           console.error('Error response:', error.response.data);
           console.error('Error status:', error.response.status);
-          // Check for unique email constraint error
           if (
             error.response.data.message &&
             (error.response.data.message.includes('UNIQUE constraint failed: user.email') ||
               error.response.data.message.includes('user.email'))
           ) {
             setMessage('You already have an account with this email. See your information below.');
-            // Try to find and highlight the user in the list
             const existing = users.find(u => u.email === email);
             if (existing) {
               setHighlightedUserId(existing.id);
             } else {
-              // If not found, refetch users and try again
               fetchUsers(currentPage);
               setTimeout(() => {
                 const found = users.find(u => u.email === email);

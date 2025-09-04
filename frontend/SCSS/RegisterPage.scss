@@ -1,4 +1,8 @@
 //RegisterPage.scss
+.user-item.highlighted {
+  background: var(--background-color);
+  border: 2px solid #ffc107;
+}
 
 .register-page-container {
   display: flex;
