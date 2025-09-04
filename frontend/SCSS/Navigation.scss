@@ -1,7 +1,7 @@
-  .welcome-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.welcome-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0 15px;
   border-radius: 4px;
   font-weight: 500;
@@ -10,7 +10,8 @@
   height: 100%;
   background: none;
   line-height: 40px;
-  }
+}
+
 .nav-item-text .welcome-message {
   display: flex;
   align-items: center;
@@ -20,6 +21,7 @@
   font-weight: 500;
   padding: 10px 15px;
 }
+
 .logout-btn {
   background: none;
   border: none;
