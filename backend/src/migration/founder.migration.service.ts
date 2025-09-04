@@ -7,8 +7,6 @@ import { StartupDTO } from '../startups/startup.model';
 import { Startup } from 'src/entities/startup.entity';
 import { Founder } from 'src/entities/founder.entity';
 
-
-
 export interface LocalStartup {
   id: number;
   name: string;
@@ -57,30 +55,33 @@ export class FounderMigrationService {
         console.log(`[DEBUG] Fetched founders data for startup id=${startup.id}:`, founders_data.data);
 
         const founders_entity = founders_data.data as LocalStartup;
-        const smth = founders_entity.founders || [];
-        console.log(`[DEBUG] Founders array for startup id=${startup.id}:`, smth);
-        // console.log(`[DEBUG] Founders for startup id=${startup.id}:`, founders_entity);
-        
-        // console.log(`[DEBUG] Current founders in startup entity for id=${startup.id}:`, vari);
+        const foundersList = Array.isArray(founders_entity?.founders)
+          ? founders_entity.founders
+          : [];
+        console.log(`[DEBUG] Founders array for startup id=${startup.id}:`, foundersList);
 
-        // const foundersList = founders_data.data || [];
-        // console.log(`[DEBUG] data before:`, startups.data);
-        // console.log(`[DEBUG] data:`, startup);
-        // console.log(`[DEBUG] Fetched founders for startup id=${startup.id}:`, foundersList);
-    
-        // for (const founder of foundersList) {
-        //   // Save or update founder in DB
-        //   try {
-        //     const existingFounder = await this.foundersService.findOne(founder.id);
-        //     if (existingFounder) {
-        //       await this.foundersService.update(existingFounder.id, founder);
-        //     } else {
-        //       await this.foundersService.create(founder);
-        //     }
-        //   } catch (err) {
-        //     this.logger.error(`[INNER] Failed to process founder ${founder.name} for startup ${startup.id}: ${err.message}`);
-        //   }
-        // }
+        // Only process the founders list. For each founder we try to find an existing
+        // record by name (safer across different id spaces) and update it, otherwise create.
+        for (const f of foundersList) {
+          try {
+            // f may come from external API and contain an `id` and `name` fields.
+            // Use findByName to determine if we already have the founder in local DB.
+            const existing = await this.foundersService.findByName(f.name);
+            const payload = { name: f.name, startupId: startup.id } as any;
+
+            if (existing) {
+              // update existing founder (founder id comes from local DB)
+              await this.foundersService.update(existing.id, payload);
+              this.logger.log(`Updated founder '${f.name}' for startup ${startup.id}`);
+            } else {
+              // create new founder
+              await this.foundersService.create(payload);
+              this.logger.log(`Created founder '${f.name}' for startup ${startup.id}`);
+            }
+          } catch (err) {
+            this.logger.error(`[INNER] Failed to process founder ${f?.name || 'unknown'} for startup ${startup.id}: ${err.message}`);
+          }
+        }
       } catch (err) {
         this.logger.error(`[OUTER] Failed to fetch founders for startup ${startup.id}: ${err.message}`);
       }
