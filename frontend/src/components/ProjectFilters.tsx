@@ -60,18 +60,30 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
   const handleSectorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value, checked } = e.target;
     if (checked) {
-      setSelectedSectors(prev => [...prev, value]);
+      setSelectedSectors(prev => {
+        const newSectors = [...prev, value];
+        return newSectors;
+      });
     } else {
-      setSelectedSectors(prev => prev.filter(sector => sector !== value));
+      setSelectedSectors(prev => {
+        const newSectors = prev.filter(sector => sector !== value);
+        return newSectors;
+      });
     }
   };
 
   const handleMaturityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value, checked } = e.target;
     if (checked) {
-      setSelectedMaturityLevels(prev => [...prev, value]);
+      setSelectedMaturityLevels(prev => {
+        const newMaturityLevels = [...prev, value];
+        return newMaturityLevels;
+      });
     } else {
-      setSelectedMaturityLevels(prev => prev.filter(maturity => maturity !== value));
+      setSelectedMaturityLevels(prev => {
+        const newMaturityLevels = prev.filter(maturity => maturity !== value);
+        return newMaturityLevels;
+      });
     }
   };
 
@@ -117,14 +129,23 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
     }
   }, [initialFilters]);
 
+  useEffect(() => {
+    if (initialFilters) {
+      setSearchTerm(initialFilters.searchTerm || '');
+      setSelectedSectors(initialFilters.selectedSectors || []);
+      setSelectedMaturityLevels(initialFilters.selectedMaturityLevels || []);
+      setSortOrder(initialFilters.sortOrder || null);
+    }
+  }, [initialFilters]);
+
   return (
     <div className="project-filters">
-      <h2>Filtres</h2>
+      <h2>Filters</h2>
       <div className="filter-section">
         <div className="search-filter">
           <input
             type="text"
-            placeholder="Rechercher par nom..."
+            placeholder="Search by name..."
             value={searchTerm}
             onChange={handleSearchChange}
             className="search-input"
@@ -137,15 +158,15 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
             className={`sort-button ${sortOrder ? 'active' : ''}`}
             type="button"
           >
-            Trier par nom {sortOrder === 'asc' ? '↑' : sortOrder === 'desc' ? '↓' : ''}
+            Sort by name {sortOrder === 'asc' ? '↑' : sortOrder === 'desc' ? '↓' : ''}
           </button>
         </div>
       </div>
 
       <div className="filter-section">
-        <h3>Secteurs</h3>
+        <h3> Sectors </h3>
         {loading ? (
-          <p>Chargement des secteurs...</p>
+          <p> Loading sectors... </p>
         ) : (
           <div className="checkbox-group">
             {sectors.map(sector => (
@@ -160,15 +181,15 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
                 <label htmlFor={`sector-${sector}`}>{sector}</label>
               </div>
             ))}
-            {sectors.length === 0 && <p>Aucun secteur disponible</p>}
+            {sectors.length === 0 && <p>No sectors available</p>}
           </div>
         )}
       </div>
 
       <div className="filter-section">
-        <h3>Maturité</h3>
+        <h3>Maturity</h3>
         {loading ? (
-          <p>Chargement des niveaux de maturité...</p>
+          <p>Loading maturity levels...</p>
         ) : (
           <div className="checkbox-group">
             {maturityLevels.map(maturity => (
@@ -183,17 +204,17 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
                 <label htmlFor={`maturity-${maturity}`}>{maturity}</label>
               </div>
             ))}
-            {maturityLevels.length === 0 && <p>Aucun niveau de maturité disponible</p>}
+            {maturityLevels.length === 0 && <p>No maturity levels available</p>}
           </div>
         )}
       </div>
 
       <div className="filter-buttons">
         <button onClick={applyFilters} className="apply-filters-button">
-          Appliquer les filtres
+          Apply Filters
         </button>
         <button onClick={clearFilters} className="clear-filters-button">
-          Effacer les filtres
+          Clear Filters
         </button>
       </div>
     </div>
