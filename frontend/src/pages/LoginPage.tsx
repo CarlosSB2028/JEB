@@ -81,6 +81,15 @@ const LoginPage = () => {
           </div>
           <button type="submit" className="submit-btn">Sign In</button>
         </form>
+        <div className="first-login-link">
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => navigate('/FirstConnexionPage')}
+          >
+            First login ?
+          </button>
+        </div>
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
         )}

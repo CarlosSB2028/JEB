@@ -8,6 +8,7 @@ import ProjectDetailPage from './pages/ProjectDetailPage';
 import Navigation from './components/Navigation';
 import { AuthProvider } from './AuthContext';
 import LoginPage from './pages/LoginPage';
+import FirstConnexionPage from './pages/FirstConnexionPage';
 import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 
@@ -22,6 +23,7 @@ const App: React.FC = () => {
               <Route path="/HomePage" element={<HomePage />} />
               <Route path="/RegisterPage" element={<RegisterPage />} />
               <Route path="/LoginPage" element={<LoginPage />} />
+              <Route path="/FirstConnexionPage" element={<FirstConnexionPage />} />
               <Route path="/ProjectsPage" element={<ProjectPage />} />
               <Route path="/project/:id" element={<ProjectDetailPage />} />
               <Route path="/EventsPage" element={<EventsPage />} />

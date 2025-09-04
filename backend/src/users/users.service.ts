@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
 import { UserDTO } from './user.model';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UsersService {
@@ -15,6 +16,10 @@ export class UsersService {
     return this.userRepository.findOne({
       where: [{ name: identifier }, { email: identifier }],
     });
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return this.userRepository.findOne({ where: { email } });
   }
 
   async findAll(): Promise<UserDTO[]> {
@@ -35,6 +40,10 @@ export class UsersService {
 
   async create(data: Partial<UserDTO>): Promise<UserDTO> {
     try {
+      if (data.password) {
+        const salt = await bcrypt.genSalt(10);
+        data.password = await bcrypt.hash(data.password, salt);
+      }
       const user = this.userRepository.create(data);
       const savedUser = await this.userRepository.save(user);
       return new UserDTO(savedUser);
@@ -45,11 +54,18 @@ export class UsersService {
   }
 
   async update(id: number, data: Partial<UserDTO>): Promise<UserDTO> {
-    const user = await this.userRepository.preload({ id, ...data });
-    if (!user) {
+    if (data.password) {
+      const salt = await bcrypt.genSalt(10);
+      data.password = await bcrypt.hash(data.password, salt);
+    }
+
+    const existing = await this.userRepository.findOne({ where: { id } });
+    if (!existing) {
       throw new Error(`User with ID ${id} not found`);
     }
-    const savedUser = await this.userRepository.save(user);
+
+    Object.assign(existing, data);
+    const savedUser = await this.userRepository.save(existing);
     return new UserDTO(savedUser);
   }
 

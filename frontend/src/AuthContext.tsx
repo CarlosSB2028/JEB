@@ -1,11 +1,6 @@
 import React, { createContext, useState, useContext, ReactNode } from 'react';
-import { User } from './interfaces/User.interface';
-
-interface AuthContextType {
-  user: User | null;
-  login: (user: User) => void;
-  logout: () => void;
-}
+import {User} from "./interfaces/User.interface";
+import {AuthContextType} from "./interfaces/AuthContextType.interface"
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
