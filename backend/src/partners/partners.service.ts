@@ -16,12 +16,11 @@ export class PartnersService {
     return partners.map((partner) => new PartnerDTO(partner));
   }
 
-  async findOne(id: number): Promise<PartnerDTO> {
-    const partner = await this.partnerRepository.findOne({ where: { id } });
-    if (!partner) {
-      throw new Error(`Partner with ID ${id} not found`);
-    }
-    return new PartnerDTO(partner);
+  async findOne(id: number): Promise<PartnerDTO | null> {
+    const partner = await this.partnerRepository.findOne({
+      where: { id },
+    });
+    return partner ? new PartnerDTO(partner) : null;
   }
 
   async create(data: Partial<PartnerDTO>): Promise<PartnerDTO> {
@@ -30,10 +29,10 @@ export class PartnersService {
     return new PartnerDTO(savedPartner);
   }
 
-  async update(id: number, data: Partial<PartnerDTO>): Promise<PartnerDTO> {
+  async update(id: number, data: Partial<PartnerDTO>): Promise<PartnerDTO | null> {
     const partner = await this.partnerRepository.findOne({ where: { id } });
     if (!partner) {
-      throw new Error(`Partner with ID ${id} not found`);
+      return null;
     }
     const updatedPartner = await this.partnerRepository.save({ ...partner, ...data });
     return new PartnerDTO(updatedPartner);
