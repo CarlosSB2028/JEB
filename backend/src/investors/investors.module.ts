@@ -3,11 +3,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InvestorsService } from './investors.service';
 import { InvestorsController } from './investors.controller';
 import { Investor } from '../entities/investor.entity';
+import { InvestorMigrationService } from '../migration/investor.migration.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Investor])],
-  providers: [InvestorsService],
+  providers: [InvestorsService, InvestorMigrationService],
   controllers: [InvestorsController],
-  exports: [InvestorsService],
+  exports: [InvestorsService, InvestorMigrationService],
 })
 export class InvestorsModule {}
