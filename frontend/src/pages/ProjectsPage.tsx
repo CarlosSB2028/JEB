@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { ProjectList } from '../interfaces/Project.interface';
 import ProjectCard from '../components/ProjectCard';
 import ProjectFilters, { FilterState } from '../components/ProjectFilters';
+import Pagination from '../components/Pagination';
 import API from '../api/api';
 
 const ProjectsPage: React.FC = () => {
@@ -9,6 +10,9 @@ const ProjectsPage: React.FC = () => {
   const [filteredProjects, setFilteredProjects] = useState<ProjectList[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [projectsPerPage] = useState(16);
 
   const [currentFilters, setCurrentFilters] = useState<FilterState>({
     searchTerm: '',
@@ -47,6 +51,7 @@ const ProjectsPage: React.FC = () => {
       const response = await API.get<ProjectList[]>(`/startups${queryParams}`);
       setProjects(response.data);
       setFilteredProjects(response.data);
+      setCurrentPage(1);
     } catch (error) {
       console.error('Error fetching projects:', error);
       setError('Impossible de charger les projets');
@@ -70,9 +75,42 @@ const ProjectsPage: React.FC = () => {
 
     fetchProjects(filters);
   }, [fetchProjects]);
+  const indexOfLastProject = currentPage * projectsPerPage;
+  const indexOfFirstProject = indexOfLastProject - projectsPerPage;
+  const currentProjects = filteredProjects.slice(indexOfFirstProject, indexOfLastProject);
+  const totalPages = Math.ceil(filteredProjects.length / projectsPerPage);
+
+  const handlePageChange = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+    window.scrollTo(0, 0);
+  };
+
+  const [windowWidth, setWindowWidth] = useState(1200);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    handleResize();
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const calculateMinHeight = () => {
+    const projectsPerRow = windowWidth > 1200 ? 4 : windowWidth > 992 ? 3 : windowWidth > 576 ? 2 : 1;
+    const rowCount = Math.ceil(currentProjects.length / projectsPerRow);
+    return rowCount < 4 ? '500px' : 'auto';
+  };
 
   if (loading) {
-    return <div className="loading">Loading...</div>;
+    return (
+      <div className="loading">
+        <div className="spinner"></div>
+        <div className="text">Loading...</div>
+      </div>
+    );
   }
 
   if (error) {
@@ -100,14 +138,23 @@ const ProjectsPage: React.FC = () => {
           {filteredProjects.length === 0 ? (
             <p className="no-projects">No projects match your criteria</p>
           ) : (
-            <div className="projects-grid">
-              {filteredProjects.map((project) => (
+            <div className="projects-grid" style={{ minHeight: calculateMinHeight() }}>
+              {currentProjects.map((project) => (
                 <ProjectCard key={project.id} project={project} />
               ))}
             </div>
           )}
         </div>
       </div>
+      {filteredProjects.length > 0 && (
+        <div className="pagination-wrapper">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
     </div>
   );
 };
