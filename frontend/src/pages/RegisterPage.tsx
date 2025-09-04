@@ -52,7 +52,7 @@ const RegisterPage = () => {
     axios.post('http://localhost:3000/users', { name: username, email, password })
       .then((response: any) => {
         console.log('Success response:', response.data);
-        setMessage('Profil créé avec succès!');
+  setMessage('Profile created successfully!');
 
         login({
           id: response.data.id || response.data.user?.id || '',
@@ -75,13 +75,13 @@ const RegisterPage = () => {
         if (error.response) {
           console.error('Error response:', error.response.data);
           console.error('Error status:', error.response.status);
-          setMessage(`Erreur: ${error.response.data.message || 'Erreur lors de la création du profil'}`);
+          setMessage(`Error: ${error.response.data.message || 'Error while creating profile'}`);
         } else if (error.request) {
           console.error('Error request:', error.request);
-          setMessage('Erreur: Le serveur ne répond pas. Vérifiez que le backend est en cours d\'exécution.');
+          setMessage('Error: The server is not responding. Make sure the backend is running.');
         } else {
           console.error('Error message:', error.message);
-          setMessage(`Erreur: ${error.message}`);
+          setMessage(`Error: ${error.message}`);
         }
       });
   };
@@ -94,17 +94,17 @@ const RegisterPage = () => {
 
         if (isLastItemOnPage && isLastPage && currentPage > 1) {
           setCurrentPage(prevPage => prevPage - 1);
-          setMessage('Utilisateur supprimé avec succès! Retour à la page précédente.');
+          setMessage('User deleted successfully! Back to previous page.');
         } else {
           fetchUsers(currentPage);
-          setMessage('Utilisateur supprimé avec succès!');
+          setMessage('User deleted successfully!');
         }
 
         setIsError(false);
       })
   .catch((error: any) => {
         console.error('Erreur lors de la suppression de l\'utilisateur:', error);
-        setMessage('Erreur lors de la suppression de l\'utilisateur');
+  setMessage('Error while deleting user');
         setIsError(true);
       });
   };
@@ -112,7 +112,7 @@ const RegisterPage = () => {
   return (
     <div className="register-page-container">
       <div className="register-form-section">
-  <h2>Sign Up</h2>
+        <h2>Sign Up</h2>
         <form onSubmit={handleSubmit} className="register-form">
           <div className="form-group">
             <label htmlFor="username">Username</label>
@@ -145,7 +145,6 @@ const RegisterPage = () => {
               id="password"
               placeholder="Enter a new password"
               value={password}
-              security={password}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
               required
             />
