@@ -34,6 +34,7 @@ CREATE TABLE "user" (
     "id" INTEGER PRIMARY KEY AUTOINCREMENT,
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL UNIQUE,
+    "password" TEXT NOT NULL,
     "role" TEXT NOT NULL,
     "founder_id" INT,
     "investor_id" INT,
@@ -84,4 +85,4 @@ CREATE TABLE "event" (
     "target_audience" TEXT
 );
 
-SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;
+SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;
