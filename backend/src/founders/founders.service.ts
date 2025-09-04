@@ -19,7 +19,7 @@ export class FoundersService {
   async findOne(id: number): Promise<FounderDTO | null> {
     const founder = await this.founderRepository.findOne({
       where: { id },
-      // relations: ['startup'],
+      relations: ['startup'],
     });
     return founder ? new FounderDTO(founder) : null;
   }

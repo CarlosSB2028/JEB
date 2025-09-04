@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { FoundersService } from '../founders/founders.service';
 import { FounderDTO } from '../founders/founder.model';
+import { StartupDTO } from '../startups/startup.model';
 
 @Injectable()
 export class FounderMigrationService {
@@ -17,29 +18,42 @@ export class FounderMigrationService {
     console.log('Founder migration started');
     const apiUrl = this.configService.get<string>('JEB_API_URL');
     const apiKey = this.configService.get<string>('JEB_API_KEY');
-    try {
-      const response = await axios.get(`${apiUrl}/founders`, {
-        headers: {
-          'X-Group-Authorization': apiKey || '',
-        },
-      });
-      const founders = response.data as FounderDTO[];
-
-      for (const founder of founders) {
-        try {
-          const existing = await this.foundersService.findByName(founder.name);
-          if (existing) {
-            await this.foundersService.update(existing.id, founder);
-          } else {
-            await this.foundersService.create(founder);
-          }
-        } catch (err) {
-          this.logger.error(`Failed to process founder ${founder.id}: ${err.message}`);
-        }
+    const startups = await axios.get(`${apiUrl}/startups`, {
+      headers: {
+        'X-Group-Authorization': apiKey || '',
+      },
+    });
+    console.log('[DEBUG] Fetched startups:', startups.data);
+    for (const startup of startups.data as StartupDTO[]) {
+      try {
+        const foundersResponse = await axios.get(`${apiUrl}/startups/${startup.id}/founders`, {
+          headers: {
+            'X-Group-Authorization': apiKey || '',
+          },
+        });
+        const foundersList = Array.isArray(foundersResponse.data)
+          ? foundersResponse.data
+          : foundersResponse.data
+            ? [foundersResponse.data]
+            : [];
+        console.log(`[DEBUG] Fetched founders for startup id=${startup.id}:`, foundersList);
+    
+        // for (const founder of foundersList) {
+        //   // Save or update founder in DB
+        //   try {
+        //     const existingFounder = await this.foundersService.findOne(founder.id);
+        //     if (existingFounder) {
+        //       await this.foundersService.update(existingFounder.id, founder);
+        //     } else {
+        //       await this.foundersService.create(founder);
+        //     }
+        //   } catch (err) {
+        //     this.logger.error(`[INNER] Failed to process founder ${founder.name} for startup ${startup.id}: ${err.message}`);
+        //   }
+        // }
+      } catch (err) {
+        this.logger.error(`[OUTER] Failed to fetch founders for startup ${startup.id}: ${err.message}`);
       }
-      this.logger.log('Founder migration completed');
-    } catch (error) {
-      this.logger.error('Failed to fetch founders from API', error);
     }
   }
 }
