@@ -41,7 +41,7 @@ export class UsersService {
       const savedUser = await this.userRepository.save(user);
       return new UserDTO(savedUser);
     } catch (error) {
-      console.error('Erreur lors de la création de l’utilisateur :', error);
+      console.error('Error while creating user:', error);
       throw error;
     }
   }

@@ -111,8 +111,8 @@ const RegisterPage = () => {
         setIsError(false);
       })
   .catch((error: any) => {
-        console.error('Erreur lors de la suppression de l\'utilisateur:', error);
-  setMessage('Error while deleting user');
+        console.error('Error while deleting user:', error);
+        setMessage('Error while deleting user');
         setIsError(true);
       });
   };
