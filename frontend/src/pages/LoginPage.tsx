@@ -52,7 +52,7 @@ const LoginPage = () => {
   return (
     <div className="register-page-container">
       <div className="register-form-section">
-  <h2>Sign In</h2>
+        <h2>Sign In</h2>
         <form onSubmit={handleSubmit} className="register-form">
           <div className="form-group">
             <label htmlFor="username">Username or Email</label>
@@ -77,7 +77,8 @@ const LoginPage = () => {
             />
           </div>
           <button type="submit" className="submit-btn">Sign In</button>
-        </form>
+        </form>        console.error('Erreur lors de la récupération des utilisateurs:', error);
+        console.error('Error retrieving users:', error);
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
         )}
