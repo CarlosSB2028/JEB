@@ -16,6 +16,7 @@
     font-size: 14px;
     cursor: pointer;
     transition: all 0.2s ease;
+    font-family: 'Open Sans', sans-serif;
 
     &:hover:not(:disabled) {
       background-color: var(--secondary-bg-color);
@@ -32,7 +33,7 @@
     align-items: center;
     gap: 5px;
 
-    .pagination-number {
+      .pagination-number {
       width: 36px;
       height: 36px;
       display: flex;
@@ -45,8 +46,7 @@
       font-size: 14px;
       cursor: pointer;
       transition: all 0.2s ease;
-
-      &:hover {
+      font-family: 'Open Sans', sans-serif;      &:hover {
         background-color: var(--secondary-bg-color);
       }
 

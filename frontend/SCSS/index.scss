@@ -35,7 +35,7 @@
   --text-color: #333;
   --secondary-text-color: #D5A8F2;
   --card-bg-color: #f8cacf;
-  --secondary-card-bg-color: #f6aeae;
+  --secondary-card-bg-color: #f8b6b6;
   --shadow-color: rgba(193, 74, 242, 0.5);
   --primary-color: #f18585;
   --primary-color-hover: #cb90f1;
@@ -90,12 +90,18 @@ body.dark-theme {
 
 // Global styles
 body {
-  font-family: 'Arial', sans-serif;
+  font-family: 'Open Sans', sans-serif;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   background-color: var(--background-color);
   color: var(--text-color);
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+// Apply Montserrat to all headings
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
 }
 
