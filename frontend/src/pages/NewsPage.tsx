@@ -11,9 +11,20 @@ const NewsPage = () => {
 
   useEffect(() => {
     setIsLoading(true);
-    axios.get<NewsItem[]>('http://localhost:3000/news')
+    axios.get('http://localhost:3000/news')
       .then(res => {
-        setNews(res.data);
+  const mappedNews: NewsItem[] = (res.data as any[]).map((item: any) => ({
+          id: item.id,
+          title: item.title,
+          type: item.category?.toLowerCase() || 'update',
+          description:
+            `Lieu: ${item.location || ''}\n` +
+            `Startup ID: ${item.startup_id || ''}\n` +
+            `Catégorie: ${item.category || ''}`,
+          date: item.news_date || '',
+          link: undefined
+        }));
+        setNews(mappedNews);
         setIsLoading(false);
       })
       .catch(err => {
