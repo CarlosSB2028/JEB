@@ -36,9 +36,14 @@ export class UsersService {
   }
 
   async create(data: Partial<UserDTO>): Promise<UserDTO> {
-    const user = this.userRepository.create(data);
-    const savedUser = await this.userRepository.save(user);
-    return new UserDTO(savedUser);
+    try {
+      const user = this.userRepository.create(data);
+      const savedUser = await this.userRepository.save(user);
+      return new UserDTO(savedUser);
+    } catch (error) {
+      console.error('Erreur lors de la création de l’utilisateur :', error);
+      throw error;
+    }
   }
 
   async update(id: number, data: Partial<UserDTO>): Promise<UserDTO> {

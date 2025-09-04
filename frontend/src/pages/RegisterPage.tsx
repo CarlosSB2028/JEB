@@ -24,13 +24,16 @@ const RegisterPage = () => {
   setIsLoading(true);
   axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
     .then((response) => {
-      setUsers(response.data.users);
-      setTotalPages(response.data.pages);
-      setTotalUsers(response.data.total);
+      setUsers(response.data.users || []);
+      setTotalPages(response.data.pages || 1);
+      setTotalUsers(response.data.total || 0);
       setIsLoading(false);
     })
     .catch((error) => {
       console.error('Error retrieving users:', error);
+      setUsers([]);
+      setTotalPages(1);
+      setTotalUsers(0);
       setIsLoading(false);
     });
 };
@@ -50,16 +53,19 @@ const RegisterPage = () => {
 
     console.log('Sending data to backend:', { name: username, email });
 
-    axios.post('http://localhost:3000/users', { name: username, email, password })
+  axios.post('http://localhost:3000/users', { name: username, email, password, role })
       .then((response: any) => {
         console.log('Success response:', response.data);
   setMessage('Profile created successfully!');
 
         login({
-          id: response.data.id || response.data.user?.id || '',
+          id: response.data.id || response.data.user?.id || 0,
           name: response.data.name || response.data.user?.name || username,
           email: response.data.email || response.data.user?.email || email,
           password: '',
+          role: response.data.role || response.data.user?.role || role || '',
+          founderId: response.data.founderId || response.data.user?.founderId || 0,
+          investorId: response.data.investorId || response.data.user?.investorId || 0,
         });
         setUsername('');
         setEmail('');
