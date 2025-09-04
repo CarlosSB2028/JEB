@@ -31,7 +31,12 @@ const ProjectDetailPage: React.FC = () => {
   };
 
   if (loading) {
-    return <div className="loading">Loading...</div>;
+    return (
+      <div className="loading">
+        <div className="spinner"></div>
+        <div className="text">Loading...</div>
+      </div>
+    );
   }
 
   if (error || !project) {
