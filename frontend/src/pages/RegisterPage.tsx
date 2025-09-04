@@ -55,7 +55,6 @@ const RegisterPage = () => {
 
   axios.post('http://localhost:3000/users', { name: username, email, password, role })
       .then((response: any) => {
-        console.log('Success response:', response.data);
         setMessage('Profile created successfully!');
 
         login({
