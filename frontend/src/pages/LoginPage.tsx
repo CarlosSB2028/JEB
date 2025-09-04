@@ -77,8 +77,7 @@ const LoginPage = () => {
             />
           </div>
           <button type="submit" className="submit-btn">Sign In</button>
-        </form>        console.error('Erreur lors de la récupération des utilisateurs:', error);
-        console.error('Error retrieving users:', error);
+        </form>
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
         )}
