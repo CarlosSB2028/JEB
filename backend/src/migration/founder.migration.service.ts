@@ -4,6 +4,28 @@ import axios from 'axios';
 import { FoundersService } from '../founders/founders.service';
 import { FounderDTO } from '../founders/founder.model';
 import { StartupDTO } from '../startups/startup.model';
+import { Startup } from 'src/entities/startup.entity';
+import { Founder } from 'src/entities/founder.entity';
+
+
+
+export interface LocalStartup {
+  id: number;
+  name: string;
+  legal_status: string;
+  address: string;
+  email: string;
+  phone: string;
+  created_at: string;
+  description: string;
+  website_url: string;
+  social_media_url: string;
+  project_status: string;
+  needs: string;
+  sector: string;
+  maturity: string;
+  founders: Founder[];
+}
 
 @Injectable()
 export class FounderMigrationService {
@@ -24,19 +46,27 @@ export class FounderMigrationService {
       },
     });
     console.log('[DEBUG] Fetched startups:', startups.data);
-    for (const startup of startups.data as StartupDTO[]) {
+    for (const startup of startups.data as Startup[]) {
       try {
-        const foundersResponse = await axios.get(`${apiUrl}/startups/${startup.id}/founders`, {
+
+        const founders_data = await axios.get(`${apiUrl}/startups/${startup.id}`, {
           headers: {
             'X-Group-Authorization': apiKey || '',
           },
         });
-        const foundersList = Array.isArray(foundersResponse.data)
-          ? foundersResponse.data
-          : foundersResponse.data
-            ? [foundersResponse.data]
-            : [];
-        console.log(`[DEBUG] Fetched founders for startup id=${startup.id}:`, foundersList);
+        console.log(`[DEBUG] Fetched founders data for startup id=${startup.id}:`, founders_data.data);
+
+        const founders_entity = founders_data.data as LocalStartup;
+        const smth = founders_entity.founders || [];
+        console.log(`[DEBUG] Founders array for startup id=${startup.id}:`, smth);
+        // console.log(`[DEBUG] Founders for startup id=${startup.id}:`, founders_entity);
+        
+        // console.log(`[DEBUG] Current founders in startup entity for id=${startup.id}:`, vari);
+
+        // const foundersList = founders_data.data || [];
+        // console.log(`[DEBUG] data before:`, startups.data);
+        // console.log(`[DEBUG] data:`, startup);
+        // console.log(`[DEBUG] Fetched founders for startup id=${startup.id}:`, foundersList);
     
         // for (const founder of foundersList) {
         //   // Save or update founder in DB
