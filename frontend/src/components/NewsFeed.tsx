@@ -14,16 +14,6 @@ const typeLabels: Record<NewsItem['type'], string> = {
   call: 'Call for Projects',
 };
 
-
-function formatDate(dateStr?: string): string {
-  if (!dateStr) return '';
-  const date = new Date(dateStr);
-  if (!isNaN(date.getTime())) {
-    return date.toLocaleDateString();
-  }
-  return '';
-}
-
 const NewsFeed: React.FC<NewsFeedProps> = ({ news }) => (
   <div className="news-feed">
     <h2>News Feed</h2>
