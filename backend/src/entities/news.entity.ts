@@ -18,6 +18,9 @@ export class News {
   @Column({ type: 'text', nullable: true })
   category?: string;
 
+  @Column({ type: 'int' })
+  startup_id: number;
+
   @ManyToOne(() => Startup, (startup) => startup.news, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'startup_id' })
   startup: Startup;
