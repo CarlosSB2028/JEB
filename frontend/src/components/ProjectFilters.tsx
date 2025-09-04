@@ -210,10 +210,10 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
       </div>
 
       <div className="filter-buttons">
-        <button onClick={applyFilters} className="apply-filters-button">
+        <button onClick={applyFilters} className="filters-buttons">
           Apply Filters
         </button>
-        <button onClick={clearFilters} className="clear-filters-button">
+        <button onClick={clearFilters} className="filters-buttons">
           Clear Filters
         </button>
       </div>
