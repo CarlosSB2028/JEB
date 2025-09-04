@@ -1,8 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, ILike, FindOptionsOrder, In } from 'typeorm';
 import { Startup } from '../entities/startup.entity';
 import { StartupDTO } from './startup.model';
+
+interface FilterOptions {
+  name?: string;
+  sector?: string;
+  maturity?: string;
+  sort?: string;
+}
 
 @Injectable()
 export class StartupsService {
@@ -11,8 +18,44 @@ export class StartupsService {
     private readonly startupRepository: Repository<Startup>,
   ) {}
 
-  async findAll(): Promise<StartupDTO[]> {
-    const startups = await this.startupRepository.find({ relations: ['founders', 'news'] });
+  async findAll(options?: FilterOptions): Promise<StartupDTO[]> {
+    const where: any = {};
+    const order: FindOptionsOrder<Startup> = {};
+
+    if (options?.name) {
+      where.name = ILike(`%${options.name}%`);
+    }
+
+    if (options?.sector) {
+      const sectors = options.sector.split(',');
+      if (sectors.length === 1) {
+        where.sector = sectors[0];
+      } else if (sectors.length > 1) {
+        where.sector = In(sectors);
+      }
+    }
+
+    if (options?.maturity) {
+      const maturityLevels = options.maturity.split(',');
+      if (maturityLevels.length === 1) {
+        where.maturity = maturityLevels[0];
+      } else if (maturityLevels.length > 1) {
+        where.maturity = In(maturityLevels);
+      }
+    }
+
+    if (options?.sort) {
+      const [field, direction] = options.sort.split(':');
+      if (field) {
+        order[field] = (direction === 'desc') ? 'DESC' : 'ASC';
+      }
+    }
+
+    const startups = await this.startupRepository.find({
+      where,
+      order,
+      relations: ['founders', 'news'],
+    });
     return startups.map((startup) => new StartupDTO(startup));
   }
 

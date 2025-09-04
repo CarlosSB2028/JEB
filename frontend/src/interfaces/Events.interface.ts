@@ -1,4 +1,4 @@
-interface Event {
+export interface Event {
   id: number;
   name: string;
   dates: string;
