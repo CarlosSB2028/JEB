@@ -17,33 +17,30 @@ export class NewsDetailsService {
   }
 
   async findOne(id: number): Promise<NewsDetailDTO | null> {
-    const newsDetail = await this.newsDetailRepository.findOne({
-      where: { id },
-      relations: ['startup'],
-    });
-    return newsDetail ? new NewsDetailDTO(newsDetail) : null;
+    const entity = await this.newsDetailRepository.findOne({ where: { id }, relations: ['startup'] });
+    return entity ? new NewsDetailDTO(entity) : null;
   }
 
   async create(data: Partial<NewsDetailDTO>): Promise<NewsDetailDTO | null> {
-    const newsDetail = this.newsDetailRepository.create(data);
-    const savedNewsDetail = await this.newsDetailRepository.save(newsDetail);
-    return new NewsDetailDTO(savedNewsDetail);
+    const mapped: Partial<NewsDetail> & { startup_id?: number } = { ...(data as any) };
+    if (mapped.startup_id) {
+      (mapped as any).startup = { id: mapped.startup_id };
+      delete (mapped as any).startup_id;
+    }
+    const entity = this.newsDetailRepository.create(mapped as Partial<NewsDetail>);
+    const saved = await this.newsDetailRepository.save(entity);
+    return new NewsDetailDTO(saved);
   }
 
   async update(id: number, data: Partial<NewsDetailDTO>): Promise<NewsDetailDTO | null> {
-    await this.newsDetailRepository.update(id, data);
-    const updatedNewsDetail = await this.findOne(id);
-    return updatedNewsDetail;
-  }
-
-  async delete(id: number): Promise<void> {
-    const newsDetail = await this.newsDetailRepository.findOne({ where: { id } });
-    if (!newsDetail) {
-      throw new Error(`NewsDetail with ID ${id} not found`);
+    const mapped: Partial<NewsDetail> & { startup_id?: number } = { ...(data as any) };
+    if (mapped.startup_id) {
+      (mapped as any).startup = { id: mapped.startup_id };
+      delete (mapped as any).startup_id;
     }
-    const result = await this.newsDetailRepository.delete(id);
-    if (result.affected === 0) {
-      throw new Error(`Failed to delete NewsDetail with ID ${id}`);
-    }
+    const preloaded = await this.newsDetailRepository.preload({ id, ...(mapped as any) });
+    if (!preloaded) return null;
+    const saved = await this.newsDetailRepository.save(preloaded);
+    return new NewsDetailDTO(saved);
   }
 }
