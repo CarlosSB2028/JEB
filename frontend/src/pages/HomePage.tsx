@@ -1,6 +1,7 @@
 
 import React from 'react';
 import jebLogo from '../assets/logo.png';
+
 import Card from '../components/Card';
 
 const cardsData = [
