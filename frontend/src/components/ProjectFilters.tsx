@@ -65,10 +65,7 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
         return newSectors;
       });
     } else {
-      setSelectedSectors(prev => {
-        const newSectors = prev.filter(sector => sector !== value);
-        return newSectors;
-      });
+      setSelectedSectors(prev => prev.filter(sector => sector !== value));
     }
   };
 
