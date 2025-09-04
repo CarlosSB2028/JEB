@@ -143,10 +143,19 @@ const RegisterPage = () => {
             />
           </div>
 
-          <div className="form-group">
+            <div className="form-group">
             <label htmlFor="role">Role</label>
-            <input type="text" id="role" placeholder="Entrez votre role" value={role} onChange={(e: ChangeEvent<HTMLInputElement>) => setRole(e.target.value)} required />
-          </div>
+            <select
+              id="role"
+              value={role}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
+              required
+            >
+              <option value="" disabled>Choisissez un rôle</option>
+              <option value="founder">Founder</option>
+              <option value="investor">Investor</option>
+            </select>
+            </div>
 
           <button type="submit" className="submit-btn">Register</button>
         </form>
