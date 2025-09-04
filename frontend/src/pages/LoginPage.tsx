@@ -19,7 +19,7 @@ const LoginPage = () => {
 
     if (!username || !password) {
       setIsError(true);
-      setMessage('Username or email or password missing.');
+      setMessage('Username/email and password are required.');
       return;
     }
 
