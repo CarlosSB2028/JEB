@@ -16,24 +16,21 @@ export class NewsDetailsService {
     return newsDetails.map((item) => new NewsDetailDTO(item));
   }
 
-  async findOne(id: number): Promise<NewsDetailDTO> {
+  async findOne(id: number): Promise<NewsDetailDTO | null> {
     const newsDetail = await this.newsDetailRepository.findOne({
       where: { id },
       relations: ['startup'],
     });
-    if (!newsDetail) {
-      throw new Error(`NewsDetail with ID ${id} not found`);
-    }
-    return new NewsDetailDTO(newsDetail);
+    return newsDetail ? new NewsDetailDTO(newsDetail) : null;
   }
 
-  async create(data: Partial<NewsDetailDTO>): Promise<NewsDetailDTO> {
+  async create(data: Partial<NewsDetailDTO>): Promise<NewsDetailDTO | null> {
     const newsDetail = this.newsDetailRepository.create(data);
     const savedNewsDetail = await this.newsDetailRepository.save(newsDetail);
     return new NewsDetailDTO(savedNewsDetail);
   }
 
-  async update(id: number, data: Partial<NewsDetailDTO>): Promise<NewsDetailDTO> {
+  async update(id: number, data: Partial<NewsDetailDTO>): Promise<NewsDetailDTO | null> {
     await this.newsDetailRepository.update(id, data);
     const updatedNewsDetail = await this.findOne(id);
     return updatedNewsDetail;
