@@ -29,7 +29,7 @@ const RegisterPage = () => {
         setIsLoading(false);
       })
   .catch((error: any) => {
-        console.error('Erreur lors de la récupération des utilisateurs:', error);
+        console.error('Error retrieving users:', error);
         setIsLoading(false);
       });
   };
