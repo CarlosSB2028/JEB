@@ -32,6 +32,7 @@
 :root {
   // Light theme (default)
   --background-color: #eed5fb;
+  --background-color-rgb: 238, 213, 251;
   --text-color: #333;
   --secondary-text-color: #D5A8F2;
   --card-bg-color: #f8cacf;
@@ -45,13 +46,17 @@
   --error-color-rgb: 244, 156, 156;
   --success-color: #c174f2;
   --success-color-rgb: 193, 116, 242;
+
+  --maturity-idea-gradient: radial-gradient(circle, #fcf4ff 0%, #f8cacf 100%);
+  --maturity-prototype-gradient: radial-gradient(circle, #fcf4ff 0%, #f8b0c2 100%);
+  --maturity-mvp-gradient: radial-gradient(circle, #fcf4ff 0%, #f3a0d8 100%);
+  --maturity-pmf-gradient: radial-gradient(circle, #fcf4ff 0%, #e998e9 100%);
 }
 
 // Dark theme class
 body.dark-theme {
-
-
   --background-color: #2c3e50;
+  --background-color-rgb: 44, 62, 80;
   --text-color: #ecf0f1;
   --secondary-text-color: #eff1f1;
   --card-bg-color: #34495e;
@@ -65,6 +70,10 @@ body.dark-theme {
   --error-color-rgb: 231, 76, 60;
   --success-color: #2ecc71;
   --success-color-rgb: 46, 204, 113;
+  --maturity-idea-gradient: radial-gradient(circle, #136ab6 0%, #07315c 100%);
+  --maturity-prototype-gradient: radial-gradient(circle, #4088da 0%, #162d44 100%);
+  --maturity-mvp-gradient: radial-gradient(circle, #2280c5 0%, #0f4269 100%);
+  --maturity-pmf-gradient: radial-gradient(circle, #0779cf 0%, #053c69 100%);
 }
 
 // Import styles
@@ -101,7 +110,6 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-// Apply Montserrat to all headings
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Montserrat', sans-serif;
   font-weight: 600;
