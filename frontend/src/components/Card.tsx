@@ -9,6 +9,8 @@ const Card: React.FC<CardProps> = ({ title, icon, description }) => {
       navigate('/EventsPage');
     } else if (title === 'News') {
       navigate('/NewsPage');
+    } else if (title === 'Projects') {
+      navigate('/ProjectsPage');
     }
   };
 
