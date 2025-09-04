@@ -155,23 +155,7 @@ const RegisterPage = () => {
         </form>
 
         {message && (
-          <div className={`message ${isError ? 'error' : 'success'}`}>
-            {message
-              .replace('Profil créé avec succès!', 'Profile created successfully!')
-              .replace('Erreur', 'Error')
-              .replace('Erreur lors de la création du profil', 'Error while creating profile')
-              .replace('Cet email est déjà utilisé', 'This email is already used')
-              .replace('Le serveur ne répond pas. Vérifiez que le backend est en cours d\'exécution.', 'The server is not responding. Make sure the backend is running.')
-              .replace('Utilisateur supprimé avec succès! Retour à la page précédente.', 'User deleted successfully! Back to previous page.')
-              .replace('Utilisateur supprimé avec succès!', 'User deleted successfully!')
-              .replace('Erreur lors de la suppression de l\'utilisateur', 'Error while deleting user')
-              .replace('Aucun utilisateur trouvé', 'No users found')
-              .replace('Chargement...', 'Loading...')
-              .replace('Liste des utilisateurs', 'User List')
-              .replace('utilisateur', 'user')
-              .replace('au total', 'in total')
-            }
-          </div>
+          <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
         )}
       </div>
 
