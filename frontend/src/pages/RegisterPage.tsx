@@ -19,6 +19,7 @@ const RegisterPage = () => {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalUsers, setTotalUsers] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [highlightedUserId, setHighlightedUserId] = useState<number | null>(null);
 
  const fetchUsers = (page: number = 1) => {
   setIsLoading(true);
@@ -56,7 +57,7 @@ const RegisterPage = () => {
   axios.post('http://localhost:3000/users', { name: username, email, password, role })
       .then((response: any) => {
         console.log('Success response:', response.data);
-  setMessage('Profile created successfully!');
+        setMessage('Profile created successfully!');
 
         login({
           id: response.data.id || response.data.user?.id || 0,
@@ -71,7 +72,9 @@ const RegisterPage = () => {
         setEmail('');
         setPassword('');
         setRole('');
-        fetchUsers(currentPage);
+        setHighlightedUserId(null);
+        setCurrentPage(1);
+        fetchUsers(1);
         setTimeout(() => {
           navigate('/HomePage');
         }, 1000);
@@ -83,7 +86,28 @@ const RegisterPage = () => {
         if (error.response) {
           console.error('Error response:', error.response.data);
           console.error('Error status:', error.response.status);
-          setMessage(`Error: ${error.response.data.message || 'Error while creating profile'}`);
+          // Check for unique email constraint error
+          if (
+            error.response.data.message &&
+            (error.response.data.message.includes('UNIQUE constraint failed: user.email') ||
+              error.response.data.message.includes('user.email'))
+          ) {
+            setMessage('You already have an account with this email. See your information below.');
+            // Try to find and highlight the user in the list
+            const existing = users.find(u => u.email === email);
+            if (existing) {
+              setHighlightedUserId(existing.id);
+            } else {
+              // If not found, refetch users and try again
+              fetchUsers(currentPage);
+              setTimeout(() => {
+                const found = users.find(u => u.email === email);
+                if (found) setHighlightedUserId(found.id);
+              }, 500);
+            }
+          } else {
+            setMessage(`Error: ${error.response.data.message || 'Error while creating profile'}`);
+          }
         } else if (error.request) {
           console.error('Error request:', error.request);
           setMessage('Error: The server is not responding. Make sure the backend is running.');
@@ -194,7 +218,10 @@ const RegisterPage = () => {
             </div>
             <ul className="users-list">
               {users.map(user => (
-                <li key={user.id} className="user-item">
+                <li
+                  key={user.id}
+                  className={`user-item${highlightedUserId === user.id ? ' highlighted' : ''}`}
+                >
                   <div className="user-info">
                     <h3>{user.name}</h3>
                     <p>{user.email}</p>

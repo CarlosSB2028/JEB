@@ -65,4 +65,19 @@ export class UsersService {
       throw new Error(`Failed to delete user with ID ${id}`);
     }
   }
+
+  async findAllPaginated(page: number, limit: number): Promise<{ users: UserDTO[]; pages: number; total: number }> {
+    const [users, total] = await this.userRepository.findAndCount({
+      relations: ['founder', 'investor'],
+      skip: (page - 1) * limit,
+      take: limit,
+      order: { id: 'ASC' },
+    });
+    const pages = Math.ceil(total / limit) || 1;
+    return {
+      users: users.map((user) => new UserDTO(user)),
+      pages,
+      total,
+    };
+  }
 }
