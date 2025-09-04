@@ -1,10 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { StartupsService } from './startups.service';
 import { StartupDTO } from './startup.model';
+import { StartupMigrationService } from '../migration/startup.migration.service';
 
 @Controller('startups')
 export class StartupsController {
-  constructor(private readonly startupsService: StartupsService) {}
+  constructor(
+    private readonly startupsService: StartupsService,
+    private readonly startupMigrationService: StartupMigrationService
+  ) {}
 
   @Get()
   async findAll(): Promise<StartupDTO[]> {
@@ -12,7 +16,7 @@ export class StartupsController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: number): Promise<StartupDTO> {
+  async findOne(@Param('id') id: number): Promise<StartupDTO | null> {
     return this.startupsService.findOne(id);
   }
 
@@ -29,5 +33,10 @@ export class StartupsController {
   @Delete(':id')
   async delete(@Param('id') id: number): Promise<void> {
     return this.startupsService.delete(id);
+  }
+
+  @Post('migrate')
+  async migrate() {
+    return this.startupMigrationService.migrateStartups();
   }
 }
