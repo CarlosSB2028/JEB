@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 import '../../SCSS/index.scss';
 
 const Navigation = () => {
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -32,16 +35,40 @@ const Navigation = () => {
             <i className="fa-solid fa-house"></i>
           </NavLink>
         </li>
-        <li className="nav-item nav-item-text">
-          <NavLink to="/LoginPage" className={({ isActive }) => isActive ? 'active' : ''}>
-            <p>Sign In</p>
-          </NavLink>
-        </li>
-        <li className="nav-item nav-item-text">
-          <NavLink to="/RegisterPage" className={({ isActive }) => isActive ? 'active' : ''}>
-            <p>Sign Up</p>
-          </NavLink>
-        </li>
+        {!user && (
+          <>
+            <li className="nav-item nav-item-text">
+              <NavLink to="/LoginPage" className={({ isActive }) => isActive ? 'active' : ''}>
+                <p>Sign In</p>
+              </NavLink>
+            </li>
+            <li className="nav-item nav-item-text">
+              <NavLink to="/RegisterPage" className={({ isActive }) => isActive ? 'active' : ''}>
+                <p>Sign Up</p>
+              </NavLink>
+            </li>
+          </>
+        )}
+        {user && (
+          <>
+            <li className="nav-item nav-item-text">
+              <button
+                type="button"
+                className="logout-btn"
+                onClick={() => {
+                  logout();
+                  navigate('/HomePage');
+                }}
+                onMouseDown={e => e.preventDefault()}
+              >
+                <p>Disconnect</p>
+              </button>
+            </li>
+            <li className="nav-item nav-item-text">
+                <span className="welcome-btn">Welcome, {user.name} !</span>
+            </li>
+          </>
+        )}
       </ul>
       <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
         <i className={isDarkTheme ? "fa-solid fa-sun" : "fa-solid fa-moon"}></i>
