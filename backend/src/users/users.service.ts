@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
 import { UserDTO } from './user.model';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UsersService {
@@ -41,6 +42,10 @@ export class UsersService {
 
   async create(data: Partial<UserDTO>): Promise<UserDTO> {
     try {
+      if (data.password) {
+        const salt = await bcrypt.genSalt(10);
+        data.password = await bcrypt.hash(data.password, salt);
+      }
       const user = this.userRepository.create(data);
       const savedUser = await this.userRepository.save(user);
       return new UserDTO(savedUser);
@@ -51,6 +56,11 @@ export class UsersService {
   }
 
   async update(id: number, data: Partial<UserDTO>): Promise<UserDTO> {
+    if (data.password) {
+      const salt = await bcrypt.genSalt(10);
+      data.password = await bcrypt.hash(data.password, salt);
+    }
+
     const existing = await this.userRepository.findOne({ where: { id } });
     if (!existing) {
       throw new Error(`User with ID ${id} not found`);
