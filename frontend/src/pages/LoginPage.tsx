@@ -34,6 +34,9 @@ const LoginPage = () => {
         name: user.name || username,
         email: user.email || '',
         password: '',
+        role: user.role || '',
+        founderId: user.founderId || '',
+        investorId: user.investorId || '',
       });
       setMessage('Sign in successful!');
       setTimeout(() => {
