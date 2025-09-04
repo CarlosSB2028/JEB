@@ -23,8 +23,7 @@ const NewsFeed: React.FC<NewsFeedProps> = ({ news }) => {
         {news.map(item => (
           <li
             key={item.id}
-            className="news-item"
-            style={{ cursor: 'pointer' }}
+            className="news-item news-item--clickable"
             onClick={() => window.location.href = `/news/${item.id}`}
           >
             <span className="news-title">{item.title}</span>
