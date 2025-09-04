@@ -17,6 +17,10 @@ export class UsersService {
     });
   }
 
+  async findByEmail(email: string): Promise<User | null> {
+    return this.userRepository.findOne({ where: { email } });
+  }
+
   async findAll(): Promise<UserDTO[]> {
     const users = await this.userRepository.find({ relations: ['founder', 'investor'] });
     console.log("users in backend:" + JSON.stringify(users));

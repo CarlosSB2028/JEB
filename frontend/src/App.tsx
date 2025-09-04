@@ -6,6 +6,7 @@ import EventsPage from './pages/EventsPage';
 import Navigation from './components/Navigation';
 import { AuthProvider } from './AuthContext';
 import LoginPage from './pages/LoginPage';
+import FirstConnexionPage from './pages/FirstConnexionPage';
 
 const App: React.FC = () => {
   return (
@@ -18,7 +19,8 @@ const App: React.FC = () => {
               <Route path="/HomePage" element={<HomePage />} />
               <Route path="/RegisterPage" element={<RegisterPage />} />
               <Route path="/LoginPage" element={<LoginPage />} />
-              <Route path="*" element={<HomePage />} />
+              <Route path="/FirstConnexionPage" element={<FirstConnexionPage />} />
+            <Route path="*" element={<HomePage />} />
             </Routes>
           </main>
         </div>
