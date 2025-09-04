@@ -57,7 +57,6 @@ export class NewsMigrationService {
 
           try {
             for (const detail of details) {
-              // Do NOT set detail.newsId here
               console.log(`[DEBUG] Processing news detail for news id=${news.id}:`, detail);
               if (existing_news_detail) {
                 await this.newsDetailsService.update(existing_news_detail.id, detail);

@@ -10,7 +10,6 @@ import { FoundersModule } from './founders/founders.module';
 import { StartupsModule } from './startups/startups.module';
 import { PartnersModule } from './partners/partners.module';
 import { NewsModule } from './news/news.module';
-// import { NewsDetailsModule } from './newsDetail/newsDetails.module';
 import { EventsModule } from './events/events.module';
 
 import { User } from './entities/user.entity';
@@ -22,7 +21,6 @@ import { News } from './entities/news.entity';
 import { NewsDetail } from './entities/newsDetail.entity';
 import { Event } from './entities/event.entity';
 
-// Alex's controllers (API)
 import { UsersController } from './users/users.controller';
 import { InvestorsController } from './investors.controller';
 import { StartupsController } from './startups.controller';
@@ -54,7 +52,6 @@ import { MigrationService } from './migration/migration.service';
     FoundersModule,
     PartnersModule,
     NewsModule,
-    // NewsDetailsModule,
     EventsModule,
   ],
   controllers: [DataController, InvestorsController, StartupsController, PartnersController, NewsController, EventsController],
