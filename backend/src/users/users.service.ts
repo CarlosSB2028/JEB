@@ -51,11 +51,13 @@ export class UsersService {
   }
 
   async update(id: number, data: Partial<UserDTO>): Promise<UserDTO> {
-    const user = await this.userRepository.preload({ id, ...data });
-    if (!user) {
+    const existing = await this.userRepository.findOne({ where: { id } });
+    if (!existing) {
       throw new Error(`User with ID ${id} not found`);
     }
-    const savedUser = await this.userRepository.save(user);
+
+    Object.assign(existing, data);
+    const savedUser = await this.userRepository.save(existing);
     return new UserDTO(savedUser);
   }
 

@@ -6,10 +6,7 @@ const FirstConnexionPage = () => {
   const [password, setPassword] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
-
-  const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-
 
   useEffect(() => {
   }, []);
@@ -18,46 +15,58 @@ const FirstConnexionPage = () => {
     e.preventDefault();
     setMessage('');
     setIsError(false);
-
-    const targetEmail = email.trim().toLowerCase();
-    const found = users.find(u => u.email.toLowerCase() === targetEmail);
-    if (!found) {
-      setIsError(true);
-      setMessage('Aucun utilisateur trouvé avec cet email.');
-      return;
-    }
+    setIsLoading(true);
 
     try {
+      const emailTrim = email.trim();
+      const getRes = await axios.get(`http://localhost:3000/users/email/${emailTrim}`);
+      const found = getRes.data;
+
+      if (!found || !found.id) {
+        setIsError(true);
+        setMessage('No user found with that email.');
+        return;
+      }
+
       const payload = { password };
       await axios.put(`http://localhost:3000/users/${found.id}`, payload);
-      setMessage('Mot de passe initial enregistré avec succès.');
+
+      setMessage('Initial password set successfully.');
       setEmail('');
       setPassword('');
       setIsError(false);
     } catch (error: any) {
-      console.error('Erreur mise à jour mot de passe', error);
+      console.error('Error updating password', error);
       setIsError(true);
       if (error.response) {
-        setMessage(error.response.data?.message || 'Erreur côté serveur');
+        if (error.response.status === 404) {
+          setMessage('No user found with that email.');
+        } else if (error.response.status === 400) {
+          setMessage('Account already initialized.');
+        } else {
+          setMessage(error.response.data?.message || 'Server error');
+        }
       } else if (error.request) {
-        setMessage('Le serveur ne répond pas. Vérifiez que le backend est démarré.');
+        setMessage('Server not responding. Ensure backend is running.');
       } else {
-        setMessage(error.message || 'Erreur inconnue');
+        setMessage(error.message || 'Unknown error');
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <div className="register-page-container fade-in">
       <div className="register-form-section">
-        <h2>Première connexion</h2>
+        <h2>First login</h2>
         <form onSubmit={handleSubmit} className="register-form">
           <div className="form-group">
-            <label htmlFor="email">Adresse email</label>
+            <label htmlFor="email">Email address</label>
             <input
               type="email"
               id="email"
-              placeholder="Entrez votre adresse email"
+              placeholder="Enter your email address"
               value={email}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
               required
@@ -65,18 +74,20 @@ const FirstConnexionPage = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Mot de passe</label>
+            <label htmlFor="password">Password</label>
             <input
               type="password"
               id="password"
-              placeholder="Entrez un nouveau mot de passe"
+              placeholder="Enter a new password"
               value={password}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
               required
             />
           </div>
 
-          <button type="submit" className="submit-btn">Envoyer</button>
+          <button type="submit" className="submit-btn" disabled={isLoading}>
+            {isLoading ? 'Registering...' : 'Submit'}
+          </button>
         </form>
 
         {message && (
