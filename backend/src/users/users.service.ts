@@ -24,12 +24,10 @@ export class UsersService {
 
   async findAll(): Promise<UserDTO[]> {
     const users = await this.userRepository.find({ relations: ['founder', 'investor'] });
-    console.log("users in backend:" + JSON.stringify(users));
     return users.map((user) => new UserDTO(user));
   }
 
   async findOne(id: number): Promise<UserDTO> {
-    console.log("Looking for user with id:", id);
     const user = await this.userRepository.findOne({
       where: { id },
       relations: ['founder', 'investor'],
