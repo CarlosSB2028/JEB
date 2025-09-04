@@ -18,6 +18,7 @@ const App: React.FC = () => {
               <Route path="/HomePage" element={<HomePage />} />
               <Route path="/RegisterPage" element={<RegisterPage />} />
               <Route path="/LoginPage" element={<LoginPage />} />
+              <Route path="/EventsPage" element={<EventsPage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>
           </main>
