@@ -5,7 +5,7 @@ export class NewsDetailDTO {
   news_date?: string;
   location?: string;
   category?: string;
-  startupId: number;
+  startup_id?: number;
 
   constructor(partial: Partial<NewsDetailDTO>) {
     Object.assign(this, partial);
