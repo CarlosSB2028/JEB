@@ -3,20 +3,25 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import RegisterPage from './pages/RegisterPage';
 import Navigation from './components/Navigation';
+import { AuthProvider } from './AuthContext';
+import LoginPage from './pages/LoginPage';
 
 const App: React.FC = () => {
   return (
     <Router>
-      <div className="App">
-        <Navigation />
-        <main>
-          <Routes>
-            <Route path="/HomePage" element={<HomePage />} />
-            <Route path="/RegisterPage" element={<RegisterPage />} />
-            <Route path="*" element={<HomePage />} />
-          </Routes>
-        </main>
-      </div>
+      <AuthProvider>
+        <div className="App">
+          <Navigation />
+          <main>
+            <Routes>
+              <Route path="/HomePage" element={<HomePage />} />
+              <Route path="/RegisterPage" element={<RegisterPage />} />
+              <Route path="/LoginPage" element={<LoginPage />} />
+              <Route path="*" element={<HomePage />} />
+            </Routes>
+          </main>
+        </div>
+      </AuthProvider>
     </Router>
   );
 };
