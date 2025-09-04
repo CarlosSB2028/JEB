@@ -2,7 +2,6 @@ import { Controller, Get, Query } from '@nestjs/common';
 import axios from 'axios';
 import { ConfigService } from '@nestjs/config';
 
-// Définition de l'interface Startup
 interface Startup {
   id: number;
   name: string;
