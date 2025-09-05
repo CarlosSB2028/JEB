@@ -85,4 +85,12 @@ CREATE TABLE "event" (
     "target_audience" TEXT
 );
 
+CREATE TABLE IF NOT EXISTS founder_startup (
+    founder_id INT NOT NULL,
+    startup_id INT NOT NULL,
+    PRIMARY KEY (founder_id, startup_id),
+    FOREIGN KEY (founder_id) REFERENCES founder(id) ON DELETE CASCADE,
+    FOREIGN KEY (startup_id) REFERENCES startup(id) ON DELETE CASCADE
+);
+
 SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;

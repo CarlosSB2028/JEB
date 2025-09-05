@@ -2,10 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { FoundersService } from '../founders/founders.service';
-import { FounderDTO } from '../founders/founder.model';
-import { StartupDTO } from '../startups/startup.model';
 import { Startup } from 'src/entities/startup.entity';
-import { Founder } from 'src/entities/founder.entity';
+
+export interface LocalFounder {
+  id: number;
+  name: string;
+  startup_id?: number;
+}
 
 export interface LocalStartup {
   id: number;
@@ -22,7 +25,7 @@ export interface LocalStartup {
   needs: string;
   sector: string;
   maturity: string;
-  founders: Founder[];
+  founders: LocalFounder[];
 }
 
 @Injectable()
@@ -34,48 +37,95 @@ export class FounderMigrationService {
     private readonly foundersService: FoundersService,
   ) {}
 
-  async migrateFounders(): Promise<void> {
-    console.log('Founder migration started');
-    const apiUrl = this.configService.get<string>('JEB_API_URL');
-    const apiKey = this.configService.get<string>('JEB_API_KEY');
-    const startups = await axios.get(`${apiUrl}/startups`, {
-      headers: {
-        'X-Group-Authorization': apiKey || '',
-      },
-    });
-    for (const startup of startups.data as Startup[]) {
+  private sleep(ms: number) {
+    return new Promise((res) => setTimeout(res, ms));
+  }
+
+  private async getWithRetry<T>(url: string, headers: Record<string, string>, attempts = 3): Promise<T> {
+    let lastErr: any;
+    for (let i = 0; i < attempts; i++) {
       try {
+        const resp = await axios.get<T>(url, { headers, timeout: 15000 });
+        return resp.data;
+      } catch (e) {
+        const err: any = e;
+        const status = err?.response?.status;
+        const retriable =
+          !status || (status >= 500 && status < 600) || err.code === 'ECONNABORTED' || err.code === 'ECONNRESET';
+        lastErr = err;
+        if (!retriable || i === attempts - 1)
+          break;
+        await this.sleep(300 * (i + 1));
+      }
+    }
+    throw lastErr;
+  }
 
-        const founders_data = await axios.get(`${apiUrl}/startups/${startup.id}`, {
-          headers: {
-            'X-Group-Authorization': apiKey || '',
-          },
-        });
+  async migrateFounders(): Promise<void> {
+    this.logger.log('Founder migration started');
 
-        const founders_entity = founders_data.data as LocalStartup;
-        const foundersList = Array.isArray(founders_entity?.founders)
-          ? founders_entity.founders
-          : [];
+    const apiUrl = this.configService.get<string>('JEB_API_URL')!;
+    const apiKey = this.configService.get<string>('JEB_API_KEY')!;
+    const headers = { 'X-Group-Authorization': apiKey };
 
-        for (const f of foundersList) {
+    const startupsResp = await axios.get(`${apiUrl}/startups`, { headers, timeout: 15000 });
+    const startups = (Array.isArray(startupsResp.data) ? startupsResp.data : []) as Startup[];
+
+    for (const startup of startups) {
+      try {
+        const entity = await this.getWithRetry<LocalStartup>(`${apiUrl}/startups/${startup.id}`, headers);
+        const foundersList = Array.isArray(entity?.founders) ? entity.founders : [];
+
+        const mapByName = new Map<string, LocalFounder>();
+        for (const raw of foundersList) {
+          const name = typeof raw?.name === 'string' ? raw.name.trim() : '';
+          if (!name) continue;
+          const key = name.toLowerCase();
+          if (!mapByName.has(key)) mapByName.set(key, { ...raw, name });
+        }
+        const uniqueFounders = Array.from(mapByName.values());
+
+        for (const f of uniqueFounders) {
           try {
+            const startupId = f.startup_id ?? startup.id;
             const existing = await this.foundersService.findByName(f.name);
-            const payload = { name: f.name, startupId: startup.id } as any;
 
-            if (existing) {
-              await this.foundersService.update(existing.id, payload);
-              this.logger.log(`Updated founder '${f.name}' for startup ${startup.id}`);
+            if (!existing) {
+              try {
+                await this.foundersService.create({ name: f.name, startupId });
+                this.logger.log(`Created founder '${f.name}' and linked to startup ${startupId}`);
+              } catch (err: any) {
+                const raw = err?.response?.data ? JSON.stringify(err.response.data) : (err?.message ?? String(err));
+                if (String(raw).includes('UNIQUE constraint failed: founder_startup.founder_id, founder_startup.startup_id')) {
+                  this.logger.log(`(skip) Already linked on create for '${f.name}' → startup ${startupId}`);
+                } else {
+                  this.logger.error(`[INNER] Failed to create/link founder ${f?.name || 'unknown'} for startup ${startup.id}: ${raw}`);
+                }
+              }
             } else {
-              await this.foundersService.create(payload);
-              this.logger.log(`Created founder '${f.name}' for startup ${startup.id}`);
+              try {
+                await this.foundersService.update(existing.id, { startupId });
+                this.logger.log(`Linked founder '${f.name}' to startup ${startupId}`);
+              } catch (err: any) {
+                const raw = err?.response?.data ? JSON.stringify(err.response.data) : (err?.message ?? String(err));
+                if (String(raw).includes('UNIQUE constraint failed: founder_startup.founder_id, founder_startup.startup_id')) {
+                  this.logger.log(`(skip) Founder '${f.name}' already linked to startup ${startupId}`);
+                } else {
+                  this.logger.error(`[INNER] Failed to link founder ${f?.name || 'unknown'} for startup ${startup.id}: ${raw}`);
+                }
+              }
             }
-          } catch (err) {
-            // this.logger.error(`[INNER] Failed to process founder ${f?.name || 'unknown'} for startup ${startup.id}: ${err.message}`);
+          } catch (err: any) {
+            const msg = err?.response?.data ? JSON.stringify(err.response.data) : err?.message ?? String(err);
+            this.logger.error(`[INNER] Failed to process founder ${f?.name || 'unknown'} for startup ${startup.id}: ${msg}`);
           }
         }
-      } catch (err) {
-        this.logger.error(`[OUTER] Failed to fetch founders for startup ${startup.id}: ${err.message}`);
+      } catch (err: any) {
+        const msg = err?.response?.data ? JSON.stringify(err.response.data) : err?.message ?? String(err);
+        this.logger.error(`[OUTER] Failed to fetch founders for startup ${startup.id}: ${msg}`);
       }
+
+      await this.sleep(100); // léger throttle entre startups
     }
   }
 }
