@@ -163,6 +163,20 @@ export const eventConfig: EntityManagementConfig<Event> = {
     location: entity.location,
     poster: entity.poster,
   }),
+  transformForApi: (formData) => ({
+    name: formData.title,
+    dates: formData.date,
+    description: formData.description,
+    location: formData.location,
+  }),
+  transformFromApi: (apiData) => ({
+    id: apiData.id,
+    title: apiData.name,
+    description: apiData.description,
+    date: apiData.dates,
+    location: apiData.location || '',
+    poster: '',
+  }),
 };
 
 export const newsConfig: EntityManagementConfig<News> = {
