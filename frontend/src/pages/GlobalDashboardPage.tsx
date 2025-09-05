@@ -43,17 +43,42 @@ interface ModalProps {
   children: React.ReactNode;
 }
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
+  React.useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+
+      document.body.classList.add('modal-open');
+      window.scrollTo(0, 0);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+      }, 50);
+    }
+    else {
+      document.body.style.overflow = 'auto';
+
+      document.body.classList.remove('modal-open');
+    }
+    return () => {
+      document.body.style.overflow = 'auto';
+      document.body.classList.remove('modal-open');
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
+  const handleModalClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
+    <div className="dashboard-modal-overlay" onClick={onClose}>
+      <div className="dashboard-modal-content" onClick={handleModalClick}>
+        <div className="dashboard-modal-header">
           <h2>{title}</h2>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <button className="dashboard-modal-close" onClick={onClose}>×</button>
         </div>
-        <div className="modal-body">
+        <div className="dashboard-modal-body">
           {children}
         </div>
       </div>
@@ -213,12 +238,15 @@ const GlobalDashboardPage = () => {
           ]);
 
           const startupsData = Array.isArray(startupsResponse.data) ? startupsResponse.data : [];
-          const eventsData = Array.isArray(eventsResponse.data) ? eventsResponse.data : [];
+          const eventsRawData = Array.isArray(eventsResponse.data) ? eventsResponse.data : [];
           const newsData = Array.isArray(newsResponse.data) ? newsResponse.data : [];
+          const eventsData = eventsRawData.map(eventData =>
+            eventConfig.transformFromApi ? eventConfig.transformFromApi(eventData) : eventData
+          ) as Event[];
 
           setUsers(usersData);
           setStartups(startupsData as Startup[]);
-          setEvents(eventsData as Event[]);
+          setEvents(eventsData);
           setNews(newsData as News[]);
 
           const userRoleChartData = prepareUserRoleData(usersData);
