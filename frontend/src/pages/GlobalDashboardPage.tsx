@@ -27,11 +27,11 @@ interface Startup {
   id: number;
   name: string;
   email: string;
+  legal_status?: string;
+  address?: string;
+  phone?: string;
   sector?: string;
   maturity?: string;
-  description?: string;
-  website?: string;
-  founding_date?: string;
 }
 
 interface Event {
@@ -108,7 +108,7 @@ const GlobalDashboardPage = () => {
     const roleCount: Record<string, number> = {};
 
     users.forEach(user => {
-      const role = user.role || 'Undefined';
+      const role = user.role || 'Other';
       roleCount[role] = (roleCount[role] || 0) + 1;
     });
 
@@ -118,7 +118,7 @@ const GlobalDashboardPage = () => {
       'investor': '#E67E22',
       'founder': '#8E44AD',
       'partner': '#F1C40F',
-      'Undefined': '#95A5A6'
+      'Other': '#95A5A6'
     };
 
     const data: PieChartData[] = Object.keys(roleCount).map(role => ({
@@ -137,7 +137,7 @@ const GlobalDashboardPage = () => {
   const prepareProjectMaturityData = (projects: Startup[]) => {
     const maturityCount: Record<string, number> = {};
     projects.forEach(project => {
-      let maturity = project.maturity || 'Undefined';
+      let maturity = project.maturity || 'Other';
 
       if (maturity.toLowerCase().includes('product') && maturity.toLowerCase().includes('market')) {
         maturity = 'Product-Market Fit';
@@ -151,7 +151,7 @@ const GlobalDashboardPage = () => {
       'MVP': '#2ECC71',
       'Prototype': '#E67E22',
       'Product-Market Fit': '#9B59B6',
-      'Undefined': '#95A5A6'
+      'Other': '#95A5A6'
     };
 
     const data: PieChartData[] = Object.keys(maturityCount).map(maturity => {
@@ -439,14 +439,14 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [formData, setFormData] = useState<Partial<Startup & { email: string }>>({
+  const [formData, setFormData] = useState<Partial<Startup>>({
     name: '',
     email: '',
+    legal_status: '',
+    address: '',
+    phone: '',
     sector: '',
-    maturity: '',
-    description: '',
-    website: '',
-    founding_date: ''
+    maturity: ''
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -464,11 +464,11 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
     setFormData({
       name: startup.name,
       email: startup.email || '',
+      legal_status: startup.legal_status || '',
+      address: startup.address || '',
+      phone: startup.phone || '',
       sector: startup.sector || '',
-      maturity: startup.maturity || '',
-      description: startup.description || '',
-      website: startup.website || '',
-      founding_date: startup.founding_date || ''
+      maturity: startup.maturity || ''
     });
     setIsEditModalOpen(true);
   };
@@ -477,11 +477,11 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
     setFormData({
       name: '',
       email: '',
+      legal_status: '',
+      address: '',
+      phone: '',
       sector: '',
-      maturity: '',
-      description: '',
-      website: '',
-      founding_date: ''
+      maturity: ''
     });
     setIsAddModalOpen(true);
   };
@@ -494,15 +494,23 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
   const handleSubmitAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      console.log('Sending data to create project:', formData);
       const token = localStorage.getItem('token');
-      await axios.post('http://localhost:3000/startups', formData, {
+      const response = await axios.post('http://localhost:3000/startups', formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      console.log('Project created successfully:', response.data);
       setIsAddModalOpen(false);
       onDataChange();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error adding project:', error);
-      alert('Failed to add project. Please try again.');
+      let errorMessage = 'Failed to add project. Please try again.';
+      if (error.response) {
+        console.error('Response status:', error.response.status);
+        console.error('Response data:', error.response.data);
+        errorMessage = `Error ${error.response.status}: ${error.response.data.message || 'Unknown error'}`;
+      }
+      alert(errorMessage);
     }
   };
 
@@ -511,15 +519,23 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
     if (!selectedStartup) return;
 
     try {
+      console.log('Sending data to update project:', formData);
       const token = localStorage.getItem('token');
-      await axios.put(`http://localhost:3000/startups/${selectedStartup.id}`, formData, {
+      const response = await axios.put(`http://localhost:3000/startups/${selectedStartup.id}`, formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      console.log('Project updated successfully:', response.data);
       setIsEditModalOpen(false);
       onDataChange();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating project:', error);
-      alert('Failed to update project. Please try again.');
+      let errorMessage = 'Failed to update project. Please try again.';
+      if (error.response) {
+        console.error('Response status:', error.response.status);
+        console.error('Response data:', error.response.data);
+        errorMessage = `Error ${error.response.status}: ${error.response.data.message || 'Unknown error'}`;
+      }
+      alert(errorMessage);
     }
   };
 
@@ -601,24 +617,24 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
               <span className="value">{selectedStartup.email || 'N/A'}</span>
             </div>
             <div className="detail-item">
+              <span className="label">Legal Status:</span>
+              <span className="value">{selectedStartup.legal_status || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Address:</span>
+              <span className="value">{selectedStartup.address || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Phone:</span>
+              <span className="value">{selectedStartup.phone || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
               <span className="label">Sector:</span>
               <span className="value">{selectedStartup.sector || 'N/A'}</span>
             </div>
             <div className="detail-item">
               <span className="label">Maturity:</span>
               <span className="value">{selectedStartup.maturity || 'N/A'}</span>
-            </div>
-            <div className="detail-item">
-              <span className="label">Description:</span>
-              <span className="value">{selectedStartup.description || 'N/A'}</span>
-            </div>
-            <div className="detail-item">
-              <span className="label">Website:</span>
-              <span className="value">{selectedStartup.website || 'N/A'}</span>
-            </div>
-            <div className="detail-item">
-              <span className="label">Founding Date:</span>
-              <span className="value">{selectedStartup.founding_date || 'N/A'}</span>
             </div>
           </div>
         )}
@@ -653,6 +669,36 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
             />
           </div>
           <div className="form-group">
+            <label htmlFor="legal_status">Legal Status</label>
+            <input
+              type="text"
+              id="legal_status"
+              name="legal_status"
+              value={formData.legal_status}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="address">Address</label>
+            <input
+              type="text"
+              id="address"
+              name="address"
+              value={formData.address}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="phone">Phone</label>
+            <input
+              type="text"
+              id="phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
             <label htmlFor="sector">Sector</label>
             <input
               type="text"
@@ -675,37 +721,6 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
                 <option key={option} value={option}>{option}</option>
               ))}
             </select>
-          </div>
-          <div className="form-group">
-            <label htmlFor="description">Description</label>
-            <textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={handleInputChange}
-              rows={3}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="website">Website</label>
-            <input
-              type="url"
-              id="website"
-              name="website"
-              value={formData.website}
-              onChange={handleInputChange}
-              placeholder="https://example.com"
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="founding_date">Founding Date</label>
-            <input
-              type="date"
-              id="founding_date"
-              name="founding_date"
-              value={formData.founding_date}
-              onChange={handleInputChange}
-            />
           </div>
           <div className="form-actions">
             <button type="button" className="cancel-btn" onClick={() => setIsAddModalOpen(false)}>
@@ -747,6 +762,36 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
             />
           </div>
           <div className="form-group">
+            <label htmlFor="edit-legal_status">Legal Status</label>
+            <input
+              type="text"
+              id="edit-legal_status"
+              name="legal_status"
+              value={formData.legal_status}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-address">Address</label>
+            <input
+              type="text"
+              id="edit-address"
+              name="address"
+              value={formData.address}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-phone">Phone</label>
+            <input
+              type="text"
+              id="edit-phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
             <label htmlFor="edit-sector">Sector</label>
             <input
               type="text"
@@ -769,37 +814,6 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
                 <option key={option} value={option}>{option}</option>
               ))}
             </select>
-          </div>
-          <div className="form-group">
-            <label htmlFor="edit-description">Description</label>
-            <textarea
-              id="edit-description"
-              name="description"
-              value={formData.description}
-              onChange={handleInputChange}
-              rows={3}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="edit-website">Website</label>
-            <input
-              type="url"
-              id="edit-website"
-              name="website"
-              value={formData.website}
-              onChange={handleInputChange}
-              placeholder="https://example.com"
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="edit-founding_date">Founding Date</label>
-            <input
-              type="date"
-              id="edit-founding_date"
-              name="founding_date"
-              value={formData.founding_date}
-              onChange={handleInputChange}
-            />
           </div>
           <div className="form-actions">
             <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
