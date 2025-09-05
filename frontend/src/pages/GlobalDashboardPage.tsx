@@ -17,6 +17,11 @@ interface User {
   email: string;
   role: string;
 }
+interface PaginatedUsersResponse {
+  users: User[];
+  pages: number;
+  total: number;
+}
 
 interface Startup {
   id: number;
@@ -76,22 +81,40 @@ const GlobalDashboardPage = () => {
             }
           };
 
-          const [usersResponse, startupsResponse, eventsResponse, newsResponse] = await Promise.all([
-            axios.get('http://localhost:3000/users', config),
-            axios.get('http://localhost:3000/startups', config),
-            axios.get('http://localhost:3000/events', config),
-            axios.get('http://localhost:3000/news', config)
+          let usersData: User[] = [];
+
+          try {
+            const usersResponse = await axios.get<PaginatedUsersResponse>('http://localhost:3000/users?limit=1000', config);
+
+            const responseData = usersResponse.data;
+            if (responseData && responseData.users && Array.isArray(responseData.users)) {
+              usersData = responseData.users;
+            } else {
+              if (user) {
+                usersData = [{ id: 1, name: user.name || 'Current User', email: user.email || '', role: user.role || 'user' }];
+              }
+            }
+          } catch (error) {
+            console.error('Error fetching users:', error);
+            if (user) {
+              usersData = [{ id: 1, name: user.name || 'Current User', email: user.email || '', role: user.role || 'user' }];
+            }
+          }
+
+          const [startupsResponse, eventsResponse, newsResponse] = await Promise.all([
+            axios.get<Startup[]>('http://localhost:3000/startups', config),
+            axios.get<Event[]>('http://localhost:3000/events', config),
+            axios.get<News[]>('http://localhost:3000/news', config)
           ]);
 
-          setUsers(usersResponse.data as User[]);
-          setStartups(startupsResponse.data as Startup[]);
-          setEvents(eventsResponse.data as Event[]);
-          setNews(newsResponse.data as News[]);
+          const startupsData = Array.isArray(startupsResponse.data) ? startupsResponse.data : [];
+          const eventsData = Array.isArray(eventsResponse.data) ? eventsResponse.data : [];
+          const newsData = Array.isArray(newsResponse.data) ? newsResponse.data : [];
 
-          const usersData = usersResponse.data as User[];
-          const startupsData = startupsResponse.data as Startup[];
-          const eventsData = eventsResponse.data as Event[];
-          const newsData = newsResponse.data as News[];
+          setUsers(usersData);
+          setStartups(startupsData as Startup[]);
+          setEvents(eventsData as Event[]);
+          setNews(newsData as News[]);
 
           const kpisData: KPI[] = [
             {
@@ -132,7 +155,7 @@ const GlobalDashboardPage = () => {
     };
 
     fetchDashboardData();
-  }, [dataChanged, initialLoad]);
+  }, [dataChanged, initialLoad, user]);
 
   const renderManagementComponent = () => {
     switch (activeTab) {
@@ -163,33 +186,47 @@ const GlobalDashboardPage = () => {
       )}
       <div className="kpi-container">
         <h2>Dashboard Statistics</h2>
-        <div className="kpi-chart-container">
-          <div className="kpi-chart">
-            {kpis.map((kpi, index) => {
-              const maxValue = Math.max(...kpis.map(k => Number(k.value)));
-              const heightPercentage = maxValue > 0
-                ? (Number(kpi.value) / maxValue) * 90
-                : 0;
-              return (
-                <div
-                  key={index}
-                  className={`kpi-bar ${kpi.color}`}
-                  style={{ height: `${heightPercentage}%` }}
-                  data-value={kpi.value}
-                  title={`${kpi.title}: ${kpi.value}`}
-                />
-              );
-            })}
+        {kpis.length > 0 ? (
+          <div className="kpi-chart-container">
+            <div className="kpi-chart">
+              {kpis.map((kpi, index) => {
+                const maxValue = Math.max(...kpis.map(k => Number(k.value) || 0));
+                const numValue = Number(kpi.value) || 0;
+
+                const heightPercentage = maxValue > 0
+                  ? 10 + (Math.sqrt(numValue) / Math.sqrt(maxValue)) * 80
+                  : 10;
+
+                return (
+                  <div
+                    key={index}
+                    className={`kpi-bar ${kpi.color}`}
+                    style={{
+                      height: `${heightPercentage}%`,
+                      minHeight: '20px'
+                    }}
+                    data-value={numValue}
+                    title={`${kpi.title}: ${numValue}`}
+                  >
+                    <span className="kpi-value-label">{numValue}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="kpi-legend">
+              {kpis.map((kpi, index) => (
+                <div key={index} className="kpi-legend-item">
+                  <div className={`legend-color ${kpi.color}`}></div>
+                  <span>{kpi.title}: {Number(kpi.value) || 0}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="kpi-legend">
-            {kpis.map((kpi, index) => (
-              <div key={index} className="kpi-legend-item">
-                <div className={`legend-color ${kpi.color}`}></div>
-                <span>{kpi.title}</span>
-              </div>
-            ))}
+        ) : (
+          <div className="no-data-message">
+            <p>No data available. Please check your connection to the API.</p>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="management-tabs">
@@ -228,13 +265,11 @@ const GlobalDashboardPage = () => {
   );
 };
 
-// Composants de gestion pour chaque section
 const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], onDataChange: () => void }) => {
   return (
     <div className="management-section">
       <h2>Projects Management</h2>
       <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add Project</button>
-      
       <table className="data-table">
         <thead>
           <tr>
@@ -270,7 +305,6 @@ const EventsManagement = ({ events, onDataChange }: { events: Event[], onDataCha
     <div className="management-section">
       <h2>Events Management</h2>
       <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add Event</button>
-      
       <table className="data-table">
         <thead>
           <tr>
@@ -306,7 +340,6 @@ const NewsManagement = ({ news, onDataChange }: { news: News[], onDataChange: ()
     <div className="management-section">
       <h2>News Management</h2>
       <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add News</button>
-      
       <table className="data-table">
         <thead>
           <tr>
@@ -342,7 +375,6 @@ const UsersManagement = ({ users, onDataChange }: { users: User[], onDataChange:
     <div className="management-section">
       <h2>User Management</h2>
       <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add User</button>
-      
       <table className="data-table">
         <thead>
           <tr>
