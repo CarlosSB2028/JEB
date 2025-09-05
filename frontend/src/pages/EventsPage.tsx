@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import '../../SCSS/EventsPage.scss';
+import { Event } from '../interfaces/Events.interface';
 
 const EventsPage: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([]);
