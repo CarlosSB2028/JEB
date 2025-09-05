@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { Modal } from './Modal';
+import { Modal } from '../pages/GlobalDashboardPage';
 import '../../SCSS/EntityManagement.scss';
 
 export interface BaseEntity {
@@ -32,6 +32,8 @@ export interface EntityManagementConfig<T extends BaseEntity> {
   }[];
   emptyEntity: () => Partial<T>;
   entityToFormData: (entity: T) => Partial<T>;
+  transformForApi?: (formData: Partial<T>) => any;
+  transformFromApi?: (apiData: any) => Partial<T>;
 }
 
 interface EntityManagementProps<T extends BaseEntity> {
@@ -83,7 +85,8 @@ export function EntityManagement<T extends BaseEntity>({
     try {
       console.log(`Sending data to create ${config.entityType}:`, formData);
       const token = localStorage.getItem('token');
-      const response = await axios.post(`http://localhost:3000/${config.apiEndpoint}`, formData, {
+      const dataToSend = config.transformForApi ? config.transformForApi(formData) : formData;
+      const response = await axios.post(`http://localhost:3000/${config.apiEndpoint}`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
       console.log(`${config.entityType} created successfully:`, response.data);
@@ -108,7 +111,8 @@ export function EntityManagement<T extends BaseEntity>({
     try {
       console.log(`Sending data to update ${config.entityType}:`, formData);
       const token = localStorage.getItem('token');
-      const response = await axios.put(`http://localhost:3000/${config.apiEndpoint}/${selectedEntity.id}`, formData, {
+      const dataToSend = config.transformForApi ? config.transformForApi(formData) : formData;
+      const response = await axios.put(`http://localhost:3000/${config.apiEndpoint}/${selectedEntity.id}`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
       console.log(`${config.entityType} updated successfully:`, response.data);
@@ -161,7 +165,7 @@ export function EntityManagement<T extends BaseEntity>({
             {config.columns.map(column => (
               <th key={column.key.toString()}>{column.header}</th>
             ))}
-            <th>Actions</th>
+            <th style={{ textAlign: 'center' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -196,7 +200,7 @@ export function EntityManagement<T extends BaseEntity>({
         title={`View ${config.entityType} Details`}
       >
         {selectedEntity && (
-          <div className="view-details">
+          <div className="dashboard-view-details">
             <div className="detail-item">
               <span className="label">ID:</span>
               <span className="value">{selectedEntity.id}</span>
@@ -219,9 +223,9 @@ export function EntityManagement<T extends BaseEntity>({
         onClose={() => setIsAddModalOpen(false)}
         title={`Add New ${config.entityType}`}
       >
-        <form onSubmit={handleSubmitAdd} className="modal-form">
+        <form onSubmit={handleSubmitAdd} className="dashboard-modal-form">
           {config.formFields.map(field => (
-            <div key={field.key.toString()} className="form-group">
+            <div key={field.key.toString()} className="dashboard-form-group">
               <label htmlFor={field.key.toString()}>{field.label} {field.required && '*'}</label>
               {field.type === 'textarea' ? (
                 <textarea
@@ -260,11 +264,11 @@ export function EntityManagement<T extends BaseEntity>({
               )}
             </div>
           ))}
-          <div className="form-actions">
-            <button type="button" className="cancel-btn" onClick={() => setIsAddModalOpen(false)}>
+          <div className="dashboard-form-actions">
+            <button type="button" className="dashboard-cancel-btn" onClick={() => setIsAddModalOpen(false)}>
               Cancel
             </button>
-            <button type="submit" className="submit-btn">
+            <button type="submit" className="dashboard-submit-btn">
               Add {config.entityType}
             </button>
           </div>
@@ -275,9 +279,9 @@ export function EntityManagement<T extends BaseEntity>({
         onClose={() => setIsEditModalOpen(false)}
         title={`Edit ${config.entityType}`}
       >
-        <form onSubmit={handleSubmitEdit} className="modal-form">
+        <form onSubmit={handleSubmitEdit} className="dashboard-modal-form">
           {config.formFields.map(field => (
-            <div key={field.key.toString()} className="form-group">
+            <div key={field.key.toString()} className="dashboard-form-group">
               <label htmlFor={`edit-${field.key.toString()}`}>{field.label} {field.required && '*'}</label>
               {field.type === 'textarea' ? (
                 <textarea
@@ -316,11 +320,11 @@ export function EntityManagement<T extends BaseEntity>({
               )}
             </div>
           ))}
-          <div className="form-actions">
-            <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+          <div className="dashboard-form-actions">
+            <button type="button" className="dashboard-cancel-btn" onClick={() => setIsEditModalOpen(false)}>
               Cancel
             </button>
-            <button type="submit" className="submit-btn">
+            <button type="submit" className="dashboard-submit-btn">
               Update {config.entityType}
             </button>
           </div>
@@ -331,14 +335,14 @@ export function EntityManagement<T extends BaseEntity>({
         onClose={() => setIsDeleteModalOpen(false)}
         title="Confirm Delete"
       >
-        <div className="delete-confirmation">
+        <div className="dashboard-delete-confirmation">
           <p>Are you sure you want to delete {config.entityType} "{selectedEntity?.name || selectedEntity?.title}"?</p>
           <p className="warning">This action cannot be undone.</p>
-          <div className="form-actions">
-            <button className="cancel-btn" onClick={() => setIsDeleteModalOpen(false)}>
+          <div className="dashboard-form-actions">
+            <button className="dashboard-cancel-btn" onClick={() => setIsDeleteModalOpen(false)}>
               Cancel
             </button>
-            <button className="delete-btn" onClick={handleDelete}>
+            <button className="dashboard-delete-btn" onClick={handleDelete}>
               Delete
             </button>
           </div>
