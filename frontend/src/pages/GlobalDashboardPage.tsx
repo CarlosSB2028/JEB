@@ -26,8 +26,12 @@ interface PaginatedUsersResponse {
 interface Startup {
   id: number;
   name: string;
+  email: string;
   sector?: string;
   maturity?: string;
+  description?: string;
+  website?: string;
+  founding_date?: string;
 }
 
 interface Event {
@@ -35,6 +39,9 @@ interface Event {
   name: string;
   dates?: string;
   location?: string;
+  description?: string;
+  capacity?: number;
+  organizer?: string;
 }
 
 interface News {
@@ -42,6 +49,9 @@ interface News {
   title: string;
   news_date?: string;
   category?: string;
+  content?: string;
+  author?: string;
+  image_url?: string;
 }
 
 interface PieChartData {
@@ -50,6 +60,31 @@ interface PieChartData {
   color: string;
   percentage?: number;
 }
+
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}
+
+const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>{title}</h2>
+          <button className="modal-close" onClick={onClose}>×</button>
+        </div>
+        <div className="modal-body">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const GlobalDashboardPage = () => {
   const { user } = useAuth();
@@ -399,15 +434,125 @@ const GlobalDashboardPage = () => {
 };
 
 const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], onDataChange: () => void }) => {
+  const [selectedStartup, setSelectedStartup] = useState<Startup | null>(null);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [formData, setFormData] = useState<Partial<Startup & { email: string }>>({
+    name: '',
+    email: '',
+    sector: '',
+    maturity: '',
+    description: '',
+    website: '',
+    founding_date: ''
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const openViewModal = (startup: Startup) => {
+    setSelectedStartup(startup);
+    setIsViewModalOpen(true);
+  };
+
+  const openEditModal = (startup: Startup) => {
+    setSelectedStartup(startup);
+    setFormData({
+      name: startup.name,
+      email: startup.email || '',
+      sector: startup.sector || '',
+      maturity: startup.maturity || '',
+      description: startup.description || '',
+      website: startup.website || '',
+      founding_date: startup.founding_date || ''
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const openAddModal = () => {
+    setFormData({
+      name: '',
+      email: '',
+      sector: '',
+      maturity: '',
+      description: '',
+      website: '',
+      founding_date: ''
+    });
+    setIsAddModalOpen(true);
+  };
+
+  const openDeleteModal = (startup: Startup) => {
+    setSelectedStartup(startup);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleSubmitAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post('http://localhost:3000/startups', formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsAddModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error adding project:', error);
+      alert('Failed to add project. Please try again.');
+    }
+  };
+
+  const handleSubmitEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedStartup) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(`http://localhost:3000/startups/${selectedStartup.id}`, formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsEditModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error updating project:', error);
+      alert('Failed to update project. Please try again.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedStartup) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`http://localhost:3000/startups/${selectedStartup.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsDeleteModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error deleting project:', error);
+      alert('Failed to delete project. Please try again.');
+    }
+  };
+
+  const maturityOptions = ['Idea', 'MVP', 'Prototype', 'Product-Market Fit'];
+
   return (
     <div className="management-section">
       <h2>Projects Management</h2>
-      <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add Project</button>
+      <button className="add-button" onClick={openAddModal}>
+        <i className="fa-solid fa-plus"></i> Add Project
+      </button>
       <table className="data-table">
         <thead>
           <tr>
             <th>ID</th>
             <th>Name</th>
+            <th>Email</th>
             <th>Sector</th>
             <th>Maturity</th>
             <th>Actions</th>
@@ -418,26 +563,385 @@ const ProjectsManagement = ({ startups, onDataChange }: { startups: Startup[], o
             <tr key={startup.id}>
               <td>{startup.id}</td>
               <td>{startup.name}</td>
+              <td>{startup.email || 'N/A'}</td>
               <td>{startup.sector || 'N/A'}</td>
               <td>{startup.maturity || 'N/A'}</td>
               <td className="actions">
-                <button className="action-btn view"><i className="fa-solid fa-eye"></i></button>
-                <button className="action-btn edit" onClick={onDataChange}><i className="fa-solid fa-pen"></i></button>
-                <button className="action-btn delete" onClick={onDataChange}><i className="fa-solid fa-trash"></i></button>
+                <button className="action-btn view" onClick={() => openViewModal(startup)}>
+                  <i className="fa-solid fa-eye"></i>
+                </button>
+                <button className="action-btn edit" onClick={() => openEditModal(startup)}>
+                  <i className="fa-solid fa-pen"></i>
+                </button>
+                <button className="action-btn delete" onClick={() => openDeleteModal(startup)}>
+                  <i className="fa-solid fa-trash"></i>
+                </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <Modal
+        isOpen={isViewModalOpen}
+        onClose={() => setIsViewModalOpen(false)}
+        title="View Project Details"
+      >
+        {selectedStartup && (
+          <div className="view-details">
+            <div className="detail-item">
+              <span className="label">ID:</span>
+              <span className="value">{selectedStartup.id}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Name:</span>
+              <span className="value">{selectedStartup.name}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Email:</span>
+              <span className="value">{selectedStartup.email || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Sector:</span>
+              <span className="value">{selectedStartup.sector || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Maturity:</span>
+              <span className="value">{selectedStartup.maturity || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Description:</span>
+              <span className="value">{selectedStartup.description || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Website:</span>
+              <span className="value">{selectedStartup.website || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Founding Date:</span>
+              <span className="value">{selectedStartup.founding_date || 'N/A'}</span>
+            </div>
+          </div>
+        )}
+      </Modal>
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add New Project"
+      >
+        <form onSubmit={handleSubmitAdd} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="name">Name *</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="email">Email *</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+              placeholder="contact@project.com"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="sector">Sector</label>
+            <input
+              type="text"
+              id="sector"
+              name="sector"
+              value={formData.sector}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="maturity">Maturity</label>
+            <select
+              id="maturity"
+              name="maturity"
+              value={formData.maturity}
+              onChange={handleInputChange}
+            >
+              <option value="">Select Maturity</option>
+              {maturityOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+              rows={3}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="website">Website</label>
+            <input
+              type="url"
+              id="website"
+              name="website"
+              value={formData.website}
+              onChange={handleInputChange}
+              placeholder="https://example.com"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="founding_date">Founding Date</label>
+            <input
+              type="date"
+              id="founding_date"
+              name="founding_date"
+              value={formData.founding_date}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsAddModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Add Project
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        title="Edit Project"
+      >
+        <form onSubmit={handleSubmitEdit} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="edit-name">Name *</label>
+            <input
+              type="text"
+              id="edit-name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-email">Email *</label>
+            <input
+              type="email"
+              id="edit-email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+              placeholder="contact@project.com"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-sector">Sector</label>
+            <input
+              type="text"
+              id="edit-sector"
+              name="sector"
+              value={formData.sector}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-maturity">Maturity</label>
+            <select
+              id="edit-maturity"
+              name="maturity"
+              value={formData.maturity}
+              onChange={handleInputChange}
+            >
+              <option value="">Select Maturity</option>
+              {maturityOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-description">Description</label>
+            <textarea
+              id="edit-description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+              rows={3}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-website">Website</label>
+            <input
+              type="url"
+              id="edit-website"
+              name="website"
+              value={formData.website}
+              onChange={handleInputChange}
+              placeholder="https://example.com"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-founding_date">Founding Date</label>
+            <input
+              type="date"
+              id="edit-founding_date"
+              name="founding_date"
+              value={formData.founding_date}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Update Project
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        title="Confirm Delete"
+      >
+        <div className="delete-confirmation">
+          <p>Are you sure you want to delete project "{selectedStartup?.name}"?</p>
+          <p className="warning">This action cannot be undone.</p>
+          <div className="form-actions">
+            <button className="cancel-btn" onClick={() => setIsDeleteModalOpen(false)}>
+              Cancel
+            </button>
+            <button className="delete-btn" onClick={handleDelete}>
+              Delete
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
 
 const EventsManagement = ({ events, onDataChange }: { events: Event[], onDataChange: () => void }) => {
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [formData, setFormData] = useState<Partial<Event>>({
+    name: '',
+    dates: '',
+    location: '',
+    description: '',
+    capacity: undefined,
+    organizer: ''
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const openViewModal = (event: Event) => {
+    setSelectedEvent(event);
+    setIsViewModalOpen(true);
+  };
+
+  const openEditModal = (event: Event) => {
+    setSelectedEvent(event);
+    setFormData({
+      name: event.name,
+      dates: event.dates || '',
+      location: event.location || '',
+      description: event.description || '',
+      capacity: event.capacity,
+      organizer: event.organizer || ''
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const openAddModal = () => {
+    setFormData({
+      name: '',
+      dates: '',
+      location: '',
+      description: '',
+      capacity: undefined,
+      organizer: ''
+    });
+    setIsAddModalOpen(true);
+  };
+
+  const openDeleteModal = (event: Event) => {
+    setSelectedEvent(event);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleSubmitAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post('http://localhost:3000/events', formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsAddModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error adding event:', error);
+      alert('Failed to add event. Please try again.');
+    }
+  };
+
+  const handleSubmitEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedEvent) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(`http://localhost:3000/events/${selectedEvent.id}`, formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsEditModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error updating event:', error);
+      alert('Failed to update event. Please try again.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedEvent) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`http://localhost:3000/events/${selectedEvent.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsDeleteModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error deleting event:', error);
+      alert('Failed to delete event. Please try again.');
+    }
+  };
+
   return (
     <div className="management-section">
       <h2>Events Management</h2>
-      <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add Event</button>
+      <button className="add-button" onClick={openAddModal}>
+        <i className="fa-solid fa-plus"></i> Add Event
+      </button>
       <table className="data-table">
         <thead>
           <tr>
@@ -456,23 +960,349 @@ const EventsManagement = ({ events, onDataChange }: { events: Event[], onDataCha
               <td>{event.dates || 'N/A'}</td>
               <td>{event.location || 'N/A'}</td>
               <td className="actions">
-                <button className="action-btn view"><i className="fa-solid fa-eye"></i></button>
-                <button className="action-btn edit" onClick={onDataChange}><i className="fa-solid fa-pen"></i></button>
-                <button className="action-btn delete" onClick={onDataChange}><i className="fa-solid fa-trash"></i></button>
+                <button className="action-btn view" onClick={() => openViewModal(event)}>
+                  <i className="fa-solid fa-eye"></i>
+                </button>
+                <button className="action-btn edit" onClick={() => openEditModal(event)}>
+                  <i className="fa-solid fa-pen"></i>
+                </button>
+                <button className="action-btn delete" onClick={() => openDeleteModal(event)}>
+                  <i className="fa-solid fa-trash"></i>
+                </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <Modal
+        isOpen={isViewModalOpen}
+        onClose={() => setIsViewModalOpen(false)}
+        title="View Event Details"
+      >
+        {selectedEvent && (
+          <div className="view-details">
+            <div className="detail-item">
+              <span className="label">ID:</span>
+              <span className="value">{selectedEvent.id}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Name:</span>
+              <span className="value">{selectedEvent.name}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Dates:</span>
+              <span className="value">{selectedEvent.dates || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Location:</span>
+              <span className="value">{selectedEvent.location || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Description:</span>
+              <span className="value">{selectedEvent.description || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Capacity:</span>
+              <span className="value">{selectedEvent.capacity || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Organizer:</span>
+              <span className="value">{selectedEvent.organizer || 'N/A'}</span>
+            </div>
+          </div>
+        )}
+      </Modal>
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add New Event"
+      >
+        <form onSubmit={handleSubmitAdd} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="name">Event Name *</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="dates">Dates</label>
+            <input
+              type="text"
+              id="dates"
+              name="dates"
+              value={formData.dates}
+              onChange={handleInputChange}
+              placeholder="e.g. June 10-12, 2025"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="location">Location</label>
+            <input
+              type="text"
+              id="location"
+              name="location"
+              value={formData.location}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+              rows={3}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="capacity">Capacity</label>
+            <input
+              type="number"
+              id="capacity"
+              name="capacity"
+              value={formData.capacity === undefined ? '' : formData.capacity}
+              onChange={handleInputChange}
+              min="1"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="organizer">Organizer</label>
+            <input
+              type="text"
+              id="organizer"
+              name="organizer"
+              value={formData.organizer}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsAddModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Add Event
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        title="Edit Event"
+      >
+        <form onSubmit={handleSubmitEdit} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="edit-name">Event Name *</label>
+            <input
+              type="text"
+              id="edit-name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-dates">Dates</label>
+            <input
+              type="text"
+              id="edit-dates"
+              name="dates"
+              value={formData.dates}
+              onChange={handleInputChange}
+              placeholder="e.g. June 10-12, 2025"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-location">Location</label>
+            <input
+              type="text"
+              id="edit-location"
+              name="location"
+              value={formData.location}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-description">Description</label>
+            <textarea
+              id="edit-description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+              rows={3}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-capacity">Capacity</label>
+            <input
+              type="number"
+              id="edit-capacity"
+              name="capacity"
+              value={formData.capacity === undefined ? '' : formData.capacity}
+              onChange={handleInputChange}
+              min="1"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-organizer">Organizer</label>
+            <input
+              type="text"
+              id="edit-organizer"
+              name="organizer"
+              value={formData.organizer}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Update Event
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        title="Confirm Delete"
+      >
+        <div className="delete-confirmation">
+          <p>Are you sure you want to delete event "{selectedEvent?.name}"?</p>
+          <p className="warning">This action cannot be undone.</p>
+          <div className="form-actions">
+            <button className="cancel-btn" onClick={() => setIsDeleteModalOpen(false)}>
+              Cancel
+            </button>
+            <button className="delete-btn" onClick={handleDelete}>
+              Delete
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
 
 const NewsManagement = ({ news, onDataChange }: { news: News[], onDataChange: () => void }) => {
+  const [selectedNews, setSelectedNews] = useState<News | null>(null);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [formData, setFormData] = useState<Partial<News>>({
+    title: '',
+    news_date: '',
+    category: '',
+    content: '',
+    author: '',
+    image_url: ''
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const openViewModal = (newsItem: News) => {
+    setSelectedNews(newsItem);
+    setIsViewModalOpen(true);
+  };
+
+  const openEditModal = (newsItem: News) => {
+    setSelectedNews(newsItem);
+    setFormData({
+      title: newsItem.title,
+      news_date: newsItem.news_date || '',
+      category: newsItem.category || '',
+      content: newsItem.content || '',
+      author: newsItem.author || '',
+      image_url: newsItem.image_url || ''
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const openAddModal = () => {
+    setFormData({
+      title: '',
+      news_date: '',
+      category: '',
+      content: '',
+      author: '',
+      image_url: ''
+    });
+    setIsAddModalOpen(true);
+  };
+
+  const openDeleteModal = (newsItem: News) => {
+    setSelectedNews(newsItem);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleSubmitAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post('http://localhost:3000/news', formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsAddModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error adding news:', error);
+      alert('Failed to add news. Please try again.');
+    }
+  };
+
+  const handleSubmitEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedNews) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(`http://localhost:3000/news/${selectedNews.id}`, formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsEditModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error updating news:', error);
+      alert('Failed to update news. Please try again.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedNews) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`http://localhost:3000/news/${selectedNews.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsDeleteModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error deleting news:', error);
+      alert('Failed to delete news. Please try again.');
+    }
+  };
+
+  const categoryOptions = ['Technology', 'Business', 'Event', 'Finance', 'Other'];
+
   return (
     <div className="management-section">
       <h2>News Management</h2>
-      <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add News</button>
+      <button className="add-button" onClick={openAddModal}>
+        <i className="fa-solid fa-plus"></i> Add News
+      </button>
       <table className="data-table">
         <thead>
           <tr>
@@ -491,23 +1321,360 @@ const NewsManagement = ({ news, onDataChange }: { news: News[], onDataChange: ()
               <td>{item.news_date || 'N/A'}</td>
               <td>{item.category || 'N/A'}</td>
               <td className="actions">
-                <button className="action-btn view"><i className="fa-solid fa-eye"></i></button>
-                <button className="action-btn edit" onClick={onDataChange}><i className="fa-solid fa-pen"></i></button>
-                <button className="action-btn delete" onClick={onDataChange}><i className="fa-solid fa-trash"></i></button>
+                <button className="action-btn view" onClick={() => openViewModal(item)}>
+                  <i className="fa-solid fa-eye"></i>
+                </button>
+                <button className="action-btn edit" onClick={() => openEditModal(item)}>
+                  <i className="fa-solid fa-pen"></i>
+                </button>
+                <button className="action-btn delete" onClick={() => openDeleteModal(item)}>
+                  <i className="fa-solid fa-trash"></i>
+                </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <Modal
+        isOpen={isViewModalOpen}
+        onClose={() => setIsViewModalOpen(false)}
+        title="View News Details"
+      >
+        {selectedNews && (
+          <div className="view-details">
+            <div className="detail-item">
+              <span className="label">ID:</span>
+              <span className="value">{selectedNews.id}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Title:</span>
+              <span className="value">{selectedNews.title}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Date:</span>
+              <span className="value">{selectedNews.news_date || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Category:</span>
+              <span className="value">{selectedNews.category || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Author:</span>
+              <span className="value">{selectedNews.author || 'N/A'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Content:</span>
+              <span className="value">{selectedNews.content || 'N/A'}</span>
+            </div>
+            {selectedNews.image_url && (
+              <div className="detail-item">
+                <span className="label">Image:</span>
+                <span className="value">
+                  <a href={selectedNews.image_url} target="_blank" rel="noopener noreferrer">
+                    View Image
+                  </a>
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add News"
+      >
+        <form onSubmit={handleSubmitAdd} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="title">Title *</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              value={formData.title}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="news_date">Date</label>
+            <input
+              type="date"
+              id="news_date"
+              name="news_date"
+              value={formData.news_date}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="category">Category</label>
+            <select
+              id="category"
+              name="category"
+              value={formData.category}
+              onChange={handleInputChange}
+            >
+              <option value="">Select Category</option>
+              {categoryOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="author">Author</label>
+            <input
+              type="text"
+              id="author"
+              name="author"
+              value={formData.author}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="content">Content</label>
+            <textarea
+              id="content"
+              name="content"
+              value={formData.content}
+              onChange={handleInputChange}
+              rows={5}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="image_url">Image URL</label>
+            <input
+              type="url"
+              id="image_url"
+              name="image_url"
+              value={formData.image_url}
+              onChange={handleInputChange}
+              placeholder="https://example.com/image.jpg"
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsAddModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Add News
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        title="Edit News"
+      >
+        <form onSubmit={handleSubmitEdit} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="edit-title">Title *</label>
+            <input
+              type="text"
+              id="edit-title"
+              name="title"
+              value={formData.title}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-news_date">Date</label>
+            <input
+              type="date"
+              id="edit-news_date"
+              name="news_date"
+              value={formData.news_date}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-category">Category</label>
+            <select
+              id="edit-category"
+              name="category"
+              value={formData.category}
+              onChange={handleInputChange}
+            >
+              <option value="">Select Category</option>
+              {categoryOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-author">Author</label>
+            <input
+              type="text"
+              id="edit-author"
+              name="author"
+              value={formData.author}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-content">Content</label>
+            <textarea
+              id="edit-content"
+              name="content"
+              value={formData.content}
+              onChange={handleInputChange}
+              rows={5}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-image_url">Image URL</label>
+            <input
+              type="url"
+              id="edit-image_url"
+              name="image_url"
+              value={formData.image_url}
+              onChange={handleInputChange}
+              placeholder="https://example.com/image.jpg"
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Update News
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        title="Confirm Delete"
+      >
+        <div className="delete-confirmation">
+          <p>Are you sure you want to delete news "{selectedNews?.title}"?</p>
+          <p className="warning">This action cannot be undone.</p>
+          <div className="form-actions">
+            <button className="cancel-btn" onClick={() => setIsDeleteModalOpen(false)}>
+              Cancel
+            </button>
+            <button className="delete-btn" onClick={handleDelete}>
+              Delete
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
 
 const UsersManagement = ({ users, onDataChange }: { users: User[], onDataChange: () => void }) => {
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [formData, setFormData] = useState<Partial<User & { password: string }>>({
+    name: '',
+    email: '',
+    role: '',
+    password: ''
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const openViewModal = (user: User) => {
+    setSelectedUser(user);
+    setIsViewModalOpen(true);
+  };
+
+  const openEditModal = (user: User) => {
+    setSelectedUser(user);
+    setFormData({
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      password: ''
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const openAddModal = () => {
+    setFormData({
+      name: '',
+      email: '',
+      role: '',
+      password: ''
+    });
+    setIsAddModalOpen(true);
+  };
+
+  const openDeleteModal = (user: User) => {
+    setSelectedUser(user);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleSubmitAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post('http://localhost:3000/users', formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsAddModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error adding user:', error);
+      alert('Failed to add user. Please try again.');
+    }
+  };
+
+  const handleSubmitEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser) return;
+
+    const dataToSend = { ...formData };
+    if (!dataToSend.password) {
+      delete dataToSend.password;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(`http://localhost:3000/users/${selectedUser.id}`, dataToSend, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsEditModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error updating user:', error);
+      alert('Failed to update user. Please try again.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedUser) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`http://localhost:3000/users/${selectedUser.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsDeleteModalOpen(false);
+      onDataChange();
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      alert('Failed to delete user. Please try again.');
+    }
+  };
+
+  const roleOptions = ['admin', 'user', 'investor', 'founder', 'partner'];
+
   return (
     <div className="management-section">
       <h2>User Management</h2>
-      <button className="add-button" onClick={onDataChange}><i className="fa-solid fa-plus"></i> Add User</button>
+      <button className="add-button" onClick={openAddModal}>
+        <i className="fa-solid fa-plus"></i> Add User
+      </button>
       <table className="data-table">
         <thead>
           <tr>
@@ -526,14 +1693,192 @@ const UsersManagement = ({ users, onDataChange }: { users: User[], onDataChange:
               <td>{user.email}</td>
               <td>{user.role}</td>
               <td className="actions">
-                <button className="action-btn view"><i className="fa-solid fa-eye"></i></button>
-                <button className="action-btn edit" onClick={onDataChange}><i className="fa-solid fa-pen"></i></button>
-                <button className="action-btn delete" onClick={onDataChange}><i className="fa-solid fa-trash"></i></button>
+                <button className="action-btn view" onClick={() => openViewModal(user)}>
+                  <i className="fa-solid fa-eye"></i>
+                </button>
+                <button className="action-btn edit" onClick={() => openEditModal(user)}>
+                  <i className="fa-solid fa-pen"></i>
+                </button>
+                <button className="action-btn delete" onClick={() => openDeleteModal(user)}>
+                  <i className="fa-solid fa-trash"></i>
+                </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <Modal
+        isOpen={isViewModalOpen}
+        onClose={() => setIsViewModalOpen(false)}
+        title="View User Details"
+      >
+        {selectedUser && (
+          <div className="view-details">
+            <div className="detail-item">
+              <span className="label">ID:</span>
+              <span className="value">{selectedUser.id}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Name:</span>
+              <span className="value">{selectedUser.name}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Email:</span>
+              <span className="value">{selectedUser.email}</span>
+            </div>
+            <div className="detail-item">
+              <span className="label">Role:</span>
+              <span className="value">{selectedUser.role}</span>
+            </div>
+          </div>
+        )}
+      </Modal>
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add User"
+      >
+        <form onSubmit={handleSubmitAdd} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="name">Name *</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="email">Email *</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="role">Role *</label>
+            <select
+              id="role"
+              name="role"
+              value={formData.role}
+              onChange={handleInputChange}
+              required
+            >
+              <option value="">Select Role</option>
+              {roleOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="password">Password *</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              value={formData.password}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsAddModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Add User
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        title="Edit User"
+      >
+        <form onSubmit={handleSubmitEdit} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="edit-name">Name *</label>
+            <input
+              type="text"
+              id="edit-name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-email">Email *</label>
+            <input
+              type="email"
+              id="edit-email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-role">Role *</label>
+            <select
+              id="edit-role"
+              name="role"
+              value={formData.role}
+              onChange={handleInputChange}
+              required
+            >
+              <option value="">Select Role</option>
+              {roleOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="edit-password">Password (Leave blank to keep unchanged)</label>
+            <input
+              type="password"
+              id="edit-password"
+              name="password"
+              value={formData.password}
+              onChange={handleInputChange}
+              placeholder="••••••••"
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="submit-btn">
+              Update User
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        title="Confirm Delete"
+      >
+        <div className="delete-confirmation">
+          <p>Are you sure you want to delete user "{selectedUser?.name}"?</p>
+          <p className="warning">This action cannot be undone.</p>
+          <div className="form-actions">
+            <button className="cancel-btn" onClick={() => setIsDeleteModalOpen(false)}>
+              Cancel
+            </button>
+            <button className="delete-btn" onClick={handleDelete}>
+              Delete
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
