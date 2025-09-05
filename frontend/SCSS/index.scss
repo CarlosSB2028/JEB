@@ -1,26 +1,66 @@
 // Main SCSS file that imports all other SCSS files
+// Import fonts
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../src/assets/Montserrat.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../src/assets/Montserrat-Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Open Sans';
+  src: url('../src/assets/OpenSans.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Open Sans';
+  src: url('../src/assets/OpenSans-Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+}
+
 // Variables for theme colors
 :root {
   // Light theme (default)
-  --background-color: #f0f0f0;
+  --background-color: #eed5fb;
+  --background-color-rgb: 238, 213, 251;
   --text-color: #333;
-  --card-bg-color: #fafafa;
-  --shadow-color: rgba(0, 0, 0, 0.1);
-  --primary-color: #3498db;
-  --primary-color-hover: #2980b9;
-  --primary-color-rgb: 52, 152, 219;
-  --secondary-bg-color: #e0e0e0;
-  --error-color: #e74c3c;
-  --error-color-rgb: 231, 76, 60;
-  --success-color: #2ecc71;
-  --success-color-rgb: 46, 204, 113;
+  --secondary-text-color: #D5A8F2;
+  --card-bg-color: #f8cacf;
+  --secondary-card-bg-color: #f8b6b6;
+  --shadow-color: rgba(193, 74, 242, 0.5);
+  --primary-color: #f18585;
+  --primary-color-hover: #cb90f1;
+  --primary-color-rgb: 241, 133, 133;
+  --secondary-bg-color: #e4bef8;
+  --error-color: #f49c9c;
+  --error-color-rgb: 244, 156, 156;
+  --success-color: #c174f2;
+  --success-color-rgb: 193, 116, 242;
+
+  --maturity-idea-gradient: radial-gradient(circle, #fcf4ff 0%, #f8cacf 100%);
+  --maturity-prototype-gradient: radial-gradient(circle, #fcf4ff 0%, #f8b0c2 100%);
+  --maturity-mvp-gradient: radial-gradient(circle, #fcf4ff 0%, #f3a0d8 100%);
+  --maturity-pmf-gradient: radial-gradient(circle, #fcf4ff 0%, #e998e9 100%);
 }
 
 // Dark theme class
 body.dark-theme {
   --background-color: #2c3e50;
+  --background-color-rgb: 44, 62, 80;
   --text-color: #ecf0f1;
+  --secondary-text-color: #eff1f1;
   --card-bg-color: #34495e;
+  --secondary-card-bg-color: #304166;
   --shadow-color: rgba(0, 0, 0, 0.3);
   --primary-color: #3498db;
   --primary-color-hover: #2980b9;
@@ -30,6 +70,11 @@ body.dark-theme {
   --error-color-rgb: 231, 76, 60;
   --success-color: #2ecc71;
   --success-color-rgb: 46, 204, 113;
+
+  --maturity-idea-gradient: radial-gradient(circle, #136ab6 0%, #07315c 100%);
+  --maturity-prototype-gradient: radial-gradient(circle, #4088da 0%, #162d44 100%);
+  --maturity-mvp-gradient: radial-gradient(circle, #2280c5 0%, #0f4269 100%);
+  --maturity-pmf-gradient: radial-gradient(circle, #0779cf 0%, #053c69 100%);
 }
 
 // Import styles
@@ -38,6 +83,8 @@ body.dark-theme {
 @import './RegisterPage.scss';
 @import './Pagination.scss';
 @import './Modal.scss';
+@import './ProjectsPage.scss';
+@import './EventsPage.scss';
 
 // visual animation
 .fade-in {
@@ -55,12 +102,17 @@ body.dark-theme {
 
 // Global styles
 body {
-  font-family: 'Arial', sans-serif;
+  font-family: 'Open Sans', sans-serif;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   background-color: var(--background-color);
   color: var(--text-color);
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
 }
 

@@ -21,6 +21,7 @@
   color: var(--text-color);
   margin-top: 1rem;
   text-align: center;
+  font-family: 'Open Sans', sans-serif;
 }
 
 .homepage-navigation {
@@ -37,6 +38,7 @@
     font-size: 2rem;
     color: var(--text-color);
     margin-bottom: 1rem;
+    font-family: 'Montserrat', sans-serif;
   }
 }
 
@@ -48,7 +50,7 @@
 }
 
 .homepage-card {
-  background: var(--card-bg-color);
+  background: var(--secondary-card-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px var(--shadow-color);
   padding: 2rem 1.5rem;
@@ -67,6 +69,7 @@
 }
 
 .homepage-card-icon {
+  color: var(--primary-color);
   font-size: 2.5rem;
   margin-bottom: 1rem;
 }
@@ -76,10 +79,12 @@
   font-weight: 600;
   color: var(--primary-color);
   margin-bottom: 0.5rem;
+  font-family: 'Montserrat', sans-serif;
 }
 
 .homepage-card-desc {
   font-size: 1rem;
   color: var(--text-color);
   margin-bottom: 0.5rem;
+  font-family: 'Open Sans', sans-serif;
 }

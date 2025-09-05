@@ -1,8 +1,13 @@
 import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 import axios from 'axios';
 import Pagination from '../components/Pagination';
+import { User } from '../interfaces/User.interface';
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
   const [username, setUsername] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [message, setMessage] = useState<string>('');
@@ -14,28 +19,25 @@ const RegisterPage = () => {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalUsers, setTotalUsers] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [highlightedUserId, setHighlightedUserId] = useState<number | null>(null);
 
-  const fetchUsers = (page: number = 1) => {
-    setIsLoading(true);
-    axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
-      .then(response => {
-        console.log('Response from backend:', response.data);
-        if (!response.data || !Array.isArray(response.data)) {
-          setUsers([]);
-          setTotalPages(1);
-          setTotalUsers(0);
-        } else {
-          setUsers(response.data);
-          setTotalPages(response.data.pages);
-          setTotalUsers(response.data.total);
-        }
-        setIsLoading(false);
-      })
-      .catch(error => {
-        console.error('Erreur lors de la récupération des utilisateurs:', error);
-        setIsLoading(false);
-      });
-  };
+ const fetchUsers = (page: number = 1) => {
+  setIsLoading(true);
+  axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
+    .then((response) => {
+      setUsers(response.data.users || []);
+      setTotalPages(response.data.pages || 1);
+      setTotalUsers(response.data.total || 0);
+      setIsLoading(false);
+    })
+    .catch((error) => {
+      console.error('Error retrieving users:', error);
+      setUsers([]);
+      setTotalPages(1);
+      setTotalUsers(0);
+      setIsLoading(false);
+    });
+};
 
   useEffect(() => {
     fetchUsers(currentPage);
@@ -50,30 +52,63 @@ const RegisterPage = () => {
     setMessage('');
     setIsError(false);
 
-    axios.post('http://localhost:3000/users', { name: username, email, password, role})
-      .then(response => {
-        console.log('Success response:', response.data);
-        setMessage('Profil créé avec succès!');
+
+  axios.post('http://localhost:3000/users', { name: username, email, password, role })
+      .then((response: any) => {
+        setMessage('Profile created successfully!');
+
+        login({
+          id: response.data.id || response.data.user?.id || 0,
+          name: response.data.name || response.data.user?.name || username,
+          email: response.data.email || response.data.user?.email || email,
+          password: '',
+          role: response.data.role || response.data.user?.role || role || '',
+          founderId: response.data.founderId || response.data.user?.founderId || 0,
+          investorId: response.data.investorId || response.data.user?.investorId || 0,
+        });
         setUsername('');
         setEmail('');
         setPassword('');
         setRole('');
-        fetchUsers(currentPage);
+        setHighlightedUserId(null);
+        setCurrentPage(1);
+        fetchUsers(1);
+        setTimeout(() => {
+          navigate('/HomePage');
+        }, 1000);
       })
-      .catch(error => {
+  .catch((error: any) => {
         setIsError(true);
         console.error('Error details:', error);
 
         if (error.response) {
           console.error('Error response:', error.response.data);
           console.error('Error status:', error.response.status);
-          setMessage(`Erreur: ${error.response.data.message || 'Erreur lors de la création du profil'}`);
+          if (
+            error.response.data.message &&
+            (error.response.data.message.includes('UNIQUE constraint failed: user.email') ||
+              error.response.data.message.includes('user.email'))
+          ) {
+            setMessage('You already have an account with this email. See your information below.');
+            const existing = users.find(u => u.email === email);
+            if (existing) {
+              setHighlightedUserId(existing.id);
+            } else {
+              fetchUsers(currentPage);
+              setTimeout(() => {
+                const found = users.find(u => u.email === email);
+                if (found) setHighlightedUserId(found.id);
+              }, 500);
+            }
+          } else {
+            setMessage(`Error: ${error.response.data.message || 'Error while creating profile'}`);
+          }
         } else if (error.request) {
           console.error('Error request:', error.request);
-          setMessage('Erreur: Le serveur ne répond pas. Vérifiez que le backend est en cours d\'exécution.');
+          setMessage('Error: The server is not responding. Make sure the backend is running.');
         } else {
           console.error('Error message:', error.message);
-          setMessage(`Erreur: ${error.message}`);
+          setMessage(`Error: ${error.message}`);
         }
       });
   };
@@ -86,17 +121,17 @@ const RegisterPage = () => {
 
         if (isLastItemOnPage && isLastPage && currentPage > 1) {
           setCurrentPage(prevPage => prevPage - 1);
-          setMessage('Utilisateur supprimé avec succès! Retour à la page précédente.');
+          setMessage('User deleted successfully! Back to previous page.');
         } else {
           fetchUsers(currentPage);
-          setMessage('Utilisateur supprimé avec succès!');
+          setMessage('User deleted successfully!');
         }
 
         setIsError(false);
       })
-      .catch(error => {
-        console.error('Erreur lors de la suppression de l\'utilisateur:', error);
-        setMessage('Erreur lors de la suppression de l\'utilisateur');
+  .catch((error: any) => {
+        console.error('Error while deleting user:', error);
+        setMessage('Error while deleting user');
         setIsError(true);
       });
   };
@@ -104,14 +139,14 @@ const RegisterPage = () => {
   return (
   <div className="register-page-container fade-in">
       <div className="register-form-section">
-        <h2>Ajouter un utilisateur</h2>
+        <h2>Sign Up</h2>
         <form onSubmit={handleSubmit} className="register-form">
           <div className="form-group">
-            <label htmlFor="username">Nom d'utilisateur</label>
+            <label htmlFor="username">Username</label>
             <input
               type="text"
               id="username"
-              placeholder="Entrez votre nom d'utilisateur"
+              placeholder="Enter your username"
               value={username}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
               required
@@ -119,11 +154,11 @@ const RegisterPage = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="email">Adresse email</label>
+            <label htmlFor="email">Email address</label>
             <input
               type="email"
               id="email"
-              placeholder="Entrez votre adresse email"
+              placeholder="Enter your email address"
               value={email}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
               required
@@ -131,57 +166,57 @@ const RegisterPage = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Mot de passe</label>
+            <label htmlFor="password">Password</label>
             <input
               type="password"
               id="password"
-              placeholder="Entrez un nouveau mot de passe"
+              placeholder="Enter a new password"
               value={password}
-              security={password}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
               required
             />
           </div>
 
-            <div className="form-group">
+          <div className="form-group">
             <label htmlFor="role">Role</label>
             <select
               id="role"
               value={role}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
-              required
-            >
-              <option value="" disabled>Choisissez un rôle</option>
-              <option value="founder">Founder</option>
-              <option value="investor">Investor</option>
-            </select>
-            </div>
+               onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
+               required
+              >
+                <option value="" disabled>Select a role</option>
+                <option value="founder">Founder</option>
+                <option value="investor">Investor</option>
+               </select>
+             </div>
 
-          <button type="submit" className="submit-btn">Register</button>
+              <button type="submit" className="submit-btn">Sign Up</button>
         </form>
 
 
         {message && (
-          <div className={`message ${isError ? 'error' : 'success'}`}>
-            {message}
-          </div>
+          <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
         )}
       </div>
 
       <div className="users-container">
-        <h2>Liste des utilisateurs</h2>
+  <h2>User List</h2>
         {isLoading ? (
-          <p className="loading">Chargement...</p>
+          <p className="loading">Loading...</p>
         ) : users.length === 0 ? (
-          <p className="no-users">Aucun utilisateur trouvé</p>
+          <p className="no-users">No users found</p>
         ) : (
           <>
             <div className="users-count">
-              {totalUsers} utilisateur{totalUsers > 1 ? 's' : ''} au total
+              {totalUsers} user{totalUsers > 1 ? 's' : ''} in total
             </div>
             <ul className="users-list">
               {users.map(user => (
-                <li key={user.id} className="user-item">
+                <li
+                  key={user.id}
+                  className={`user-item${highlightedUserId === user.id ? ' highlighted' : ''}`}
+                >
                   <div className="user-info">
                     <h3>{user.name}</h3>
                     <p>{user.email}</p>
@@ -190,7 +225,7 @@ const RegisterPage = () => {
                     className="delete-btn"
                     onClick={() => handleDeleteUser(user.id.toString())}
                   >
-                    Supprimer
+                    Delete
                   </button>
                 </li>
               ))}

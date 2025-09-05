@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query } from '@nestjs/common';
 import { StartupsService } from './startups.service';
 import { StartupDTO } from './startup.model';
 import { StartupMigrationService } from '../migration/startup.migration.service';
@@ -11,8 +11,18 @@ export class StartupsController {
   ) {}
 
   @Get()
-  async findAll(): Promise<StartupDTO[]> {
-    return this.startupsService.findAll();
+  async findAll(
+    @Query('name') name?: string,
+    @Query('sector') sector?: string,
+    @Query('maturity') maturity?: string,
+    @Query('sort') sort?: string,
+  ): Promise<StartupDTO[]> {
+    return this.startupsService.findAll({
+      name,
+      sector,
+      maturity,
+      sort,
+    });
   }
 
   @Get(':id')

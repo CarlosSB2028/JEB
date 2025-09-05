@@ -6,7 +6,12 @@ export default defineConfig({
   server: {
     port: 8080,
     proxy: {
+      '/startups': 'http://localhost:3000',
       '/events': 'http://localhost:3000',
+      '/partners': 'http://localhost:3000',
+      '/investors': 'http://localhost:3000',
+      '/auth': 'http://localhost:3000',
+      '/users': 'http://localhost:3000',
     },
   }
 });

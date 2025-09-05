@@ -1,5 +1,4 @@
 //RegisterPage.scss
-
 .register-page-container {
   display: flex;
   width: 100%;
@@ -17,6 +16,7 @@
   h2 {
     color: var(--text-color);
     margin-bottom: 20px;
+    font-family: 'Montserrat', sans-serif;
   }
 }
 
@@ -38,6 +38,7 @@
       font-weight: 600;
       font-size: 14px;
       color: var(--text-color);
+      font-family: 'Open Sans', sans-serif;
     }
 
     input {
@@ -47,6 +48,7 @@
       font-size: 16px;
       background-color: var(--background-color);
       color: var(--text-color);
+      font-family: 'Open Sans', sans-serif;
 
       &:focus {
         outline: none;
@@ -66,6 +68,7 @@
     font-weight: 600;
     cursor: pointer;
     margin-top: 10px;
+    font-family: 'Montserrat', sans-serif;
 
     &:hover {
       background-color: var(--primary-color-hover);
@@ -96,6 +99,7 @@
     margin-bottom: 20px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--secondary-bg-color);
+    font-family: 'Montserrat', sans-serif;
   }
 
   .no-users {
@@ -140,6 +144,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        font-family: 'Montserrat', sans-serif;
       }
 
       p {
@@ -150,12 +155,13 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        font-family: 'Open Sans', sans-serif;
       }
     }
 
     .delete-btn {
-      background-color: var(--error-color);
-      color: white;
+      background-color: var(--primary-color);
+      color: var(--text-color);
       border: none;
       border-radius: 4px;
       padding: 6px 8px;
@@ -166,8 +172,7 @@
       flex-shrink: 0;
 
       &:hover {
-        background-color: darken(#e74c3c, 10%);
-        box-shadow: 0 2px 4px rgba(var(--error-color-rgb), 0.3);
+        background-color: var(--primary-color-hover);
       }
 
       &:active {
@@ -198,5 +203,29 @@
     background-color: rgba(var(--error-color-rgb), 0.15);
     color: var(--error-color);
     border: 1px solid var(--error-color);
+  }
+}
+
+.first-login-link {
+  margin-top: 12px;
+
+  .link-button {
+    background: none;
+    border: none;
+    color: #007bff;
+    cursor: pointer;
+    padding: 0;
+    font-size: 17px;
+    font-family: 'Montserrat', sans-serif;
+    text-decoration: underline;
+
+    &:hover {
+      color: darken(#007bff, 10%);
+      text-decoration: none;
+    }
+
+    &:active {
+      color: darken(#007bff, 20%);
+    }
   }
 }

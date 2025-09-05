@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
 import { UserDTO } from './user.model';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UsersService {
@@ -24,7 +25,6 @@ export class UsersService {
 
   async findAll(): Promise<UserDTO[]> {
     const users = await this.userRepository.find({ relations: ['founder', 'investor'] });
-    console.log("users in backend:" + JSON.stringify(users));
     return users.map((user) => new UserDTO(user));
   }
 
@@ -38,17 +38,33 @@ export class UsersService {
   }
 
   async create(data: Partial<UserDTO>): Promise<UserDTO | null> {
-    const user = this.userRepository.create(data);
-    const savedUser = await this.userRepository.save(user);
-    return new UserDTO(savedUser);
+    try {
+      if (data.password) {
+        const salt = await bcrypt.genSalt(10);
+        data.password = await bcrypt.hash(data.password, salt);
+      }
+      const user = this.userRepository.create(data);
+      const savedUser = await this.userRepository.save(user);
+      return new UserDTO(savedUser);
+    } catch (error) {
+      console.error('Error while creating user:', error);
+      throw error;
+    }
   }
 
   async update(id: number, data: Partial<UserDTO>): Promise<UserDTO> {
-    const user = await this.userRepository.preload({ id, ...data });
-    if (!user) {
+    if (data.password) {
+      const salt = await bcrypt.genSalt(10);
+      data.password = await bcrypt.hash(data.password, salt);
+    }
+
+    const existing = await this.userRepository.findOne({ where: { id } });
+    if (!existing) {
       throw new Error(`User with ID ${id} not found`);
     }
-    const savedUser = await this.userRepository.save(user);
+
+    Object.assign(existing, data);
+    const savedUser = await this.userRepository.save(existing);
     return new UserDTO(savedUser);
   }
 
@@ -61,5 +77,20 @@ export class UsersService {
     if (result.affected === 0) {
       throw new Error(`Failed to delete user with ID ${id}`);
     }
+  }
+
+  async findAllPaginated(page: number, limit: number): Promise<{ users: UserDTO[]; pages: number; total: number }> {
+    const [users, total] = await this.userRepository.findAndCount({
+      relations: ['founder', 'investor'],
+      skip: (page - 1) * limit,
+      take: limit,
+      order: { id: 'ASC' },
+    });
+    const pages = Math.ceil(total / limit) || 1;
+    return {
+      users: users.map((user) => new UserDTO(user)),
+      pages,
+      total,
+    };
   }
 }
