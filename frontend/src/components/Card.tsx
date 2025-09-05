@@ -1,6 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
+interface CardProps {
+  title: string;
+  icon: React.ReactNode;
+  description: string;
+}
+
 const Card: React.FC<CardProps> = ({ title, icon, description }) => {
   const navigate = useNavigate();
 
@@ -11,6 +17,8 @@ const Card: React.FC<CardProps> = ({ title, icon, description }) => {
       navigate('/NewsPage');
     } else if (title === 'Projects') {
       navigate('/ProjectsPage');
+    } else if (title === 'Admin Dashboard') {
+      navigate('/dashboard');
     }
   };
 
@@ -18,7 +26,7 @@ const Card: React.FC<CardProps> = ({ title, icon, description }) => {
     <div
       className="homepage-card"
       onClick={handleClick}
-      style={{ cursor: (title === 'Events' || title === 'News') ? 'pointer' : 'default' }}
+      style={{ cursor: (title === 'Events' || title === 'News' || title === 'Projects' || title === 'Admin Dashboard') ? 'pointer' : 'default' }}
     >
       <div className="homepage-card-icon">{icon}</div>
       <h3 className="homepage-card-title">{title}</h3>
