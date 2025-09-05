@@ -1,0 +1,146 @@
+@import 'variables';
+
+.management-section {
+  background-color: var(--card-bg-color);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 8px var(--shadow-color);
+
+  h2 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    font-family: 'Montserrat', sans-serif;
+    color: var(--title-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .add-button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 0.7rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: var(--primary-hover);
+    }
+
+    i {
+      font-size: 0.9rem;
+    }
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: var(--secondary-bg-color);
+      font-weight: 600;
+      color: var(--table-header-color, var(--text-color));
+    }
+
+    tr:nth-child(even) {
+      background-color: var(--table-row-alt, rgba(0, 0, 0, 0.02));
+    }
+
+    tr:hover {
+      background-color: var(--table-row-hover, rgba(0, 0, 0, 0.05));
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+
+      &.view {
+        color: var(--view-color, #3498db);
+        &:hover {
+          background-color: var(--view-bg-hover, rgba(52, 152, 219, 0.1));
+        }
+      }
+
+      &.edit {
+        color: var(--edit-color, #f39c12);
+        &:hover {
+          background-color: var(--edit-bg-hover, rgba(243, 156, 18, 0.1));
+        }
+      }
+
+      &.delete {
+        color: var(--delete-color, #e74c3c);
+        &:hover {
+          background-color: var(--delete-bg-hover, rgba(231, 76, 60, 0.1));
+        }
+      }
+
+      i {
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .management-section {
+    padding: 1rem;
+
+    .data-table {
+      font-size: 0.85rem;
+
+      th, td {
+        padding: 0.6rem 0.5rem;
+      }
+
+      .actions {
+        flex-direction: row;
+        gap: 0.3rem;
+      }
+
+      .action-btn {
+        width: 28px;
+        height: 28px;
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .management-section {
+    .data-table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+}
