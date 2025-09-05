@@ -28,16 +28,43 @@ const LoginPage = () => {
         identifier: username,
         password: password,
       });
-      const user = (response.data as any).user || {};
-      login({
-        id: user.id || '',
-        name: user.name || username,
-        email: user.email || '',
-        password: '',
-        role: user.role || '',
-        founderId: user.founderId || '',
-        investorId: user.investorId || '',
-      });
+      const token = (response.data as any).access_token;
+
+      if (token) {
+        localStorage.setItem('token', token);
+        try {
+          const userEmail = username.includes('@') ? username : `${username}@example.com`;
+          const userResponse = await axios.get(`http://localhost:3000/users/email/${encodeURIComponent(userEmail)}`, {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+          if (userResponse.data) {
+            const userData = userResponse.data as any;
+            login({
+              id: userData.id || 1,
+              name: userData.name || "user",
+              email: userData.email || userEmail,
+              password: '',
+              role: userData.role || 'user',
+              founderId: userData.founderId || 0,
+              investorId: userData.investorId || 0,
+            });
+          }
+        } catch (userError) {
+          console.error("Error fetching user details:", userError);
+        }
+      } else {
+        console.error('No token received');
+        setIsError(true);
+        setMessage('Error during login. No token received.');
+        return;
+      }
+
+      setMessage('Sign in successful!');
+      setTimeout(() => {
+        navigate('/HomePage');
+      }, 1000);
       setMessage('Sign in successful!');
       setTimeout(() => {
         navigate('/HomePage');

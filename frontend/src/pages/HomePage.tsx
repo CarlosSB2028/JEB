@@ -1,6 +1,7 @@
 
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import jebLogo from '../assets/logo.png';
+import { useAuth } from '../AuthContext';
 
 import Card from '../components/Card';
 
@@ -32,7 +33,27 @@ const cardsData = [
   }
 ];
 
+const adminCard = {
+  title: 'Admin Dashboard',
+  icon: <i className="fa-solid fa-lock"></i>,
+  description: 'Access administrative tools and manage platform content.'
+};
+
 const HomePage = () => {
+  const { user } = useAuth();
+
+  const { isAdmin, displayCards } = useMemo(() => {
+    const isAdmin = user?.role === 'admin';
+    let cards = [...cardsData];
+
+    if (isAdmin) {
+      console.log('Adding admin card at the beginning');
+      cards = [adminCard, ...cardsData];
+    }
+
+    return { isAdmin, displayCards: cards };
+  }, [user]);
+
   return (
     <div className="fade-in">
       <div className="homepage-container">
@@ -40,11 +61,16 @@ const HomePage = () => {
         <div className="homepage-slogan">
           Where ideas meet opportunities
         </div>
+        {user && (
+          <div className="user-info">
+            Logged in as: {user.name} {isAdmin ? '(Admin)' : ''}
+          </div>
+        )}
       </div>
       <div className="homepage-navigation">
         <h2>Navigation</h2>
         <div className="homepage-cards-grid">
-          {cardsData.map((card, idx) => (
+          {displayCards.map((card, idx) => (
             <Card key={idx} title={card.title} icon={card.icon} description={card.description} />
           ))}
         </div>
