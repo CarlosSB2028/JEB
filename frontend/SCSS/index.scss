@@ -51,6 +51,11 @@
   --maturity-prototype-gradient: radial-gradient(circle, #fcf4ff 0%, #f8b0c2 100%);
   --maturity-mvp-gradient: radial-gradient(circle, #fcf4ff 0%, #f3a0d8 100%);
   --maturity-pmf-gradient: radial-gradient(circle, #fcf4ff 0%, #e998e9 100%);
+
+  --edit-button-bg: #b9f3c1;
+  --edit-button-icon: #2196f3;
+  --delete-button-bg: #fa899a;
+  --delete-button-icon: #2196f3;
 }
 
 // Dark theme class
@@ -75,6 +80,11 @@ body.dark-theme {
   --maturity-prototype-gradient: radial-gradient(circle, #4088da 0%, #162d44 100%);
   --maturity-mvp-gradient: radial-gradient(circle, #2280c5 0%, #0f4269 100%);
   --maturity-pmf-gradient: radial-gradient(circle, #0779cf 0%, #053c69 100%);
+
+  --edit-button-bg: #b9f3c1;
+  --edit-button-icon: #2196f3;
+  --delete-button-bg: #fa899a;
+  --delete-button-icon: #2196f3;
 }
 
 // Import styles
