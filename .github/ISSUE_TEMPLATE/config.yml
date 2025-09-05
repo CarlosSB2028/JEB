@@ -33,3 +33,56 @@ issue_templates:
         attributes:
           label: 🛠 Technical Notes
           description: "Mention technical considerations, frameworks, or dependencies."
+
+  - name: "Bug Report"
+    description: "Report an issue or unexpected behavior"
+    title: "[BUG] "
+    labels: ["bug"]
+    assignees: []
+    body:
+      - type: markdown
+        attributes:
+          value: "## 🐛 Bug Report\nPlease provide as much detail as possible."
+      - type: textarea
+        id: description
+        attributes:
+          label: 🔎 Description
+          description: "Describe the bug in detail."
+      - type: textarea
+        id: expected
+        attributes:
+          label: 🎯 Expected Behavior
+          description: "What should have happened?"
+      - type: textarea
+        id: current
+        attributes:
+          label: ⚡ Current Behavior
+          description: "What actually happened?"
+      - type: textarea
+        id: steps
+        attributes:
+          label: 🪜 Steps to Reproduce
+          description: "Provide the steps to reproduce the issue."
+          value: |
+            1. Step 1  
+            2. Step 2  
+            3. Step 3
+      - type: textarea
+        id: screenshots
+        attributes:
+          label: 📸 Screenshots / Logs
+          description: "Attach screenshots, logs, or error messages if available."
+      - type: textarea
+        id: acceptance_criteria
+        attributes:
+          label: ✅ Acceptance Criteria
+          description: "Conditions that confirm the bug is fixed."
+          value: |
+            - [ ] Bug can be reproduced
+            - [ ] Expected behavior is validated
+            - [ ] Tests pass successfully
+      - type: textarea
+        id: technical_notes
+        attributes:
+          label: 🛠 Technical Notes
+          description: "Environment details, technical hints, or config info."
