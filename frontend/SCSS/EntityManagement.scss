@@ -92,16 +92,18 @@
       }
 
       &.edit {
-        color: var(--edit-color, #f39c12);
+        color: var(--edit-button-icon);
+        background-color: var(--edit-button-bg);
         &:hover {
-          background-color: var(--edit-bg-hover, rgba(243, 156, 18, 0.1));
+          opacity: 0.85;
         }
       }
 
       &.delete {
-        color: var(--delete-color, #e74c3c);
+        color: var(--edit-button-icon);
+        background-color: var(--delete-button-bg);
         &:hover {
-          background-color: var(--delete-bg-hover, rgba(231, 76, 60, 0.1));
+          opacity: 0.85;
         }
       }
 
