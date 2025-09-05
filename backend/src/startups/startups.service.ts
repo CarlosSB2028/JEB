@@ -59,15 +59,17 @@ export class StartupsService {
     return startups.map((startup) => new StartupDTO(startup));
   }
 
-  async findOne(id: number): Promise<StartupDTO> {
+  async findOne(id: number): Promise<StartupDTO | null> {
     const startup = await this.startupRepository.findOne({
       where: { id },
-      relations: ['founders', 'news'],
+      relations: ['founders', 'news', 'newsDetails'],
     });
-    if (!startup) {
-      throw new Error(`Startup with ID ${id} not found`);
-    }
-    return new StartupDTO(startup);
+    return startup ? new StartupDTO(startup) : null;
+  }
+
+  async findByEmail(email: string): Promise<StartupDTO | null> {
+    const startup = await this.startupRepository.findOne({ where: { email } });
+    return startup ? new StartupDTO(startup) : null;
   }
 
   async create(data: Partial<StartupDTO>): Promise<StartupDTO> {

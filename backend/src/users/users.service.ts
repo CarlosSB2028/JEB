@@ -18,8 +18,9 @@ export class UsersService {
     });
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    return this.userRepository.findOne({ where: { email } });
+  async findByEmail(email: string): Promise<UserDTO | null> {
+    const user = await this.userRepository.findOne({ where: { email } });
+    return user ? new UserDTO(user) : null;
   }
 
   async findAll(): Promise<UserDTO[]> {
@@ -27,18 +28,16 @@ export class UsersService {
     return users.map((user) => new UserDTO(user));
   }
 
-  async findOne(id: number): Promise<UserDTO> {
+  async findOne(id: number): Promise<UserDTO | null> {
+    console.log("Looking for user with id:", id);
     const user = await this.userRepository.findOne({
       where: { id },
       relations: ['founder', 'investor'],
     });
-    if (!user) {
-      throw new Error(`User with ID ${id} not found`);
-    }
-    return new UserDTO(user);
+    return user ? new UserDTO(user) : null;
   }
 
-  async create(data: Partial<UserDTO>): Promise<UserDTO> {
+  async create(data: Partial<UserDTO>): Promise<UserDTO | null> {
     try {
       if (data.password) {
         const salt = await bcrypt.genSalt(10);

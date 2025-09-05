@@ -16,21 +16,18 @@ export class InvestorsService {
     return investors.map((investor) => new InvestorDTO(investor));
   }
 
-  async findOne(id: number): Promise<InvestorDTO> {
+  async findOne(id: number): Promise<InvestorDTO | null> {
     const investor = await this.investorRepository.findOne({ where: { id } });
-    if (!investor) {
-      throw new Error(`Investor with ID ${id} not found`);
-    }
-    return new InvestorDTO(investor);
+    return investor ? new InvestorDTO(investor) : null;
   }
 
-  async create(data: Partial<InvestorDTO>): Promise<InvestorDTO> {
+  async create(data: Partial<InvestorDTO>): Promise<InvestorDTO | null> {
     const investor = this.investorRepository.create(data);
     const savedInvestor = await this.investorRepository.save(investor);
     return new InvestorDTO(savedInvestor);
   }
 
-  async update(id: number, data: Partial<InvestorDTO>): Promise<InvestorDTO> {
+  async update(id: number, data: Partial<InvestorDTO>): Promise<InvestorDTO | null> {
     await this.investorRepository.update(id, data);
     const updatedInvestor = await this.findOne(id);
     return updatedInvestor;

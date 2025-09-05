@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, Unique, OneToMany } from 'typeorm';
 import { Founder } from './founder.entity';
 import { News } from './news.entity';
+import { NewsDetail } from './newsDetail.entity';
 
 @Entity('startup')
 @Unique(['email'])
@@ -34,4 +35,7 @@ export class Startup {
 
     @OneToMany(() => News, (news) => news.startup, { cascade: true })
     news: News[];
+
+    @OneToMany(() => NewsDetail, (newsDetail) => newsDetail.startup, { cascade: true })
+    newsDetail: NewsDetail[];
 }

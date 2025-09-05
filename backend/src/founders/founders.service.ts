@@ -16,15 +16,18 @@ export class FoundersService {
     return founders.map((founder) => new FounderDTO(founder));
   }
 
-  async findOne(id: number): Promise<FounderDTO> {
+  async findOne(id: number): Promise<FounderDTO | null> {
     const founder = await this.founderRepository.findOne({
       where: { id },
       relations: ['startup'],
     });
-    if (!founder) {
-      throw new Error(`Founder with ID ${id} not found`);
-    }
-    return new FounderDTO(founder);
+    return founder ? new FounderDTO(founder) : null;
+  }
+
+  async findByName(name: string): Promise<FounderDTO | null> {
+    console.log("Searching founder by name:", name);
+    const founder = await this.founderRepository.findOne({ where: { name } });
+    return founder ? new FounderDTO(founder) : null;
   }
 
   async create(data: Partial<FounderDTO>): Promise<FounderDTO> {
@@ -33,11 +36,12 @@ export class FoundersService {
     return new FounderDTO(savedFounder);
   }
 
-  async update(id: number, data: Partial<FounderDTO>): Promise<FounderDTO> {
+  async update(id: number, data: Partial<FounderDTO>): Promise<FounderDTO | null> {
     await this.founderRepository.update(id, data);
     const updatedFounder = await this.findOne(id);
     return updatedFounder;
   }
+
   async delete(id: number): Promise<void> {
     const founder = await this.founderRepository.findOne({ where: { id } });
     if (!founder) {

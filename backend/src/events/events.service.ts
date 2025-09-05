@@ -16,12 +16,14 @@ export class EventsService {
     return events.map((event) => new EventDTO(event));
   }
 
-  async findOne(id: number): Promise<EventDTO> {
+  async findOne(id: number): Promise<EventDTO | null> {
     const event = await this.eventRepository.findOne({ where: { id } });
-    if (!event) {
-      throw new Error(`Event with ID ${id} not found`);
-    }
-    return new EventDTO(event);
+    return event ? new EventDTO(event) : null;
+  }
+
+  async findByID(id: number): Promise<EventDTO | null> {
+    const event = await this.eventRepository.findOne({ where: { id } });
+    return event ? new EventDTO(event) : null;
   }
 
   async create(data: Partial<EventDTO>): Promise<EventDTO> {
@@ -30,7 +32,7 @@ export class EventsService {
     return new EventDTO(savedEvent);
   }
 
-  async update(id: number, data: Partial<EventDTO>): Promise<EventDTO> {
+  async update(id: number, data: Partial<EventDTO>): Promise<EventDTO | null> {
     await this.eventRepository.update(id, data);
     const updatedEvent = await this.findOne(id);
     return updatedEvent;
