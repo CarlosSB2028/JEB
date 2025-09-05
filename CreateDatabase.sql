@@ -85,4 +85,14 @@ CREATE TABLE "event" (
     "target_audience" TEXT
 );
 
+CREATE TABLE "messages" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "content" TEXT NOT NULL,
+    "senderId" INTEGER NOT NULL,
+    "receiverId" INTEGER NOT NULL,
+    "createdAt" TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY("senderId") REFERENCES "user"("id"),
+    FOREIGN KEY("receiverId") REFERENCES "user"("id")
+);
+
 SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;
