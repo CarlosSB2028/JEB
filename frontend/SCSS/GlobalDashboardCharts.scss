@@ -26,9 +26,17 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
-  height: 250px;
+  height: 300px;
   padding: 0 1rem;
   position: relative;
+  background-color: rgba(240, 240, 240, 0.3);
+  border-radius: 4px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 100% 50px;
 
   &::after {
     content: '';
@@ -36,7 +44,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    height: 1px;
+    height: 2px;
     background-color: rgba(0, 0, 0, 0.2);
   }
 }
@@ -48,33 +56,55 @@
   border-radius: 4px 4px 0 0;
   transition: all 0.3s ease;
   cursor: pointer;
+  min-height: 20px !important;
+  margin: 0 15px;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
 
   &.blue {
-    background-color: rgba(65, 105, 225, 0.7);
+    background-color: rgba(65, 105, 225, 0.9);
     &:hover {
       background-color: rgba(65, 105, 225, 1);
+      transform: scaleY(1.05);
     }
   }
 
   &.green {
-    background-color: rgba(46, 204, 113, 0.7);
+    background-color: rgba(46, 204, 113, 0.9);
     &:hover {
       background-color: rgba(46, 204, 113, 1);
+      transform: scaleY(1.05);
     }
   }
 
   &.orange {
-    background-color: rgba(230, 126, 34, 0.7);
+    background-color: rgba(230, 126, 34, 0.9);
     &:hover {
       background-color: rgba(230, 126, 34, 1);
+      transform: scaleY(1.05);
     }
   }
 
   &.purple {
-    background-color: rgba(142, 68, 173, 0.7);
+    background-color: rgba(142, 68, 173, 0.9);
     &:hover {
       background-color: rgba(142, 68, 173, 1);
+      transform: scaleY(1.05);
     }
+  }
+
+  .kpi-value-label {
+    position: absolute;
+    top: -30px;
+    color: #333;
+    font-weight: bold;
+    font-size: 1rem;
+    background-color: rgba(255, 255, 255, 0.8);
+    padding: 2px 6px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   }
 
   &:hover::after {
@@ -107,35 +137,57 @@
 
 .kpi-legend {
   display: flex;
-  justify-content: space-around;
-  margin-top: 1.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+  padding: 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+
+  .kpi-legend-item {
+    display: flex;
+    align-items: center;
+    margin: 0 1rem;
+
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      margin-right: 0.5rem;
+      border-radius: 4px;
+
+      &.blue {
+        background-color: rgba(65, 105, 225, 0.9);
+      }
+
+      &.green {
+        background-color: rgba(46, 204, 113, 0.9);
+      }
+
+      &.orange {
+        background-color: rgba(230, 126, 34, 0.9);
+      }
+
+      &.purple {
+        background-color: rgba(142, 68, 173, 0.9);
+      }
+    }
+
+    span {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+  }
 }
 
-.kpi-legend-item {
-  display: flex;
-  align-items: center;
-  font-size: 0.9rem;
+.no-data-message {
+  padding: 2rem;
+  text-align: center;
+  background-color: rgba(240, 240, 240, 0.3);
+  border-radius: 8px;
+  border: 1px dashed rgba(0, 0, 0, 0.2);
+  margin: 2rem 0;
 
-  .legend-color {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    margin-right: 0.5rem;
-
-    &.blue {
-      background-color: rgba(65, 105, 225, 0.7);
-    }
-
-    &.green {
-      background-color: rgba(46, 204, 113, 0.7);
-    }
-
-    &.orange {
-      background-color: rgba(230, 126, 34, 0.7);
-    }
-
-    &.purple {
-      background-color: rgba(142, 68, 173, 0.7);
-    }
+  p {
+    font-size: 1rem;
+    color: #666;
+    margin: 0;
   }
 }
