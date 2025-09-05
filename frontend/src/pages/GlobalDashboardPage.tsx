@@ -308,7 +308,7 @@ const GlobalDashboardPage = () => {
 
   return (
     <div className="dashboard-container fade-in">
-      <h1>Global Admin Dashboard</h1>
+      <h1 className="global-dashboard-title">Global Admin Dashboard</h1>
       {loading && !initialLoad && (
         <div className="refresh-indicator">
           <i className="fa-solid fa-sync fa-spin"></i> Refreshing data...
@@ -346,7 +346,7 @@ const GlobalDashboardPage = () => {
               {kpis.map((kpi, index) => (
                 <div key={index} className="kpi-legend-item">
                   <div className={`legend-color ${kpi.color}`}></div>
-                  <span>{kpi.title}: {Number(kpi.value) || 0}</span>
+                  <span>{kpi.title}</span>
                 </div>
               ))}
             </div>
