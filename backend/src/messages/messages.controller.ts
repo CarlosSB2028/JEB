@@ -1,0 +1,73 @@
+import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { MessagesService } from './messages.service';
+import { MessageDTO } from './message.model';
+
+@Controller('messages')
+export class MessagesController {
+    constructor(
+        private readonly messagesService: MessagesService,
+    ) {}
+
+    @Get()
+    async findAll(): Promise<MessageDTO[] | null> {
+        const messages = await this.messagesService.findAll();
+        if (!messages) return null;
+        return messages.map((msg: any) => ({
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.senderId,
+            receiverId: msg.receiverId,
+            timestamp: msg.timestamp,
+        } as MessageDTO));
+    }
+
+    @Get(':id')
+    async findOne(@Param('id') id: number): Promise<MessageDTO | null> {
+        const msg = await this.messagesService.findOne(id);
+        if (!msg) return null;
+        return {
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.sender.id,
+            receiverId: msg.receiver.id,
+            timestamp: msg.createdAt,
+        } as MessageDTO;
+    }
+
+    @Post()
+    async create(@Body() data: Partial<MessageDTO>): Promise<MessageDTO | null> {
+        if (!data.senderId || !data.receiverId || !data.content) return null;
+        const msg = await this.messagesService.createMessage({
+            senderId: { id: data.senderId } as any,
+            receiverId: { id: data.receiverId } as any,
+            content: data.content,
+        });
+        if (!msg) return null;
+        return {
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.sender?.id ?? msg.sender,
+            receiverId: msg.receiver?.id ?? msg.receiver,
+            timestamp: msg.createdAt ?? msg.createdAt,
+        } as MessageDTO;
+    }
+
+    @Put(':id')
+    async update(@Param('id') id: number, @Body() data: Partial<MessageDTO>): Promise<MessageDTO | null> {
+        await this.messagesService.update(id, data);
+        const msg = await this.messagesService.findOne(id);
+        if (!msg) return null;
+        return {
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.sender?.id ?? msg.sender ?? msg.sender,
+            receiverId: msg.receiver?.id ?? msg.receiver ?? msg.receiver,
+            timestamp: msg.createdAt ?? msg.createdAt,
+        } as MessageDTO;
+    }
+
+    @Delete(':id')
+    async delete(@Param('id') id: number): Promise<void> {
+        await this.messagesService.delete(id);
+    }
+}
