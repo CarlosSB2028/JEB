@@ -1,8 +1,4 @@
 blank_issues_enabled: false
-contact_links:
-  - name: 📄 Documentation
-    url: https://github.com/<YOUR_ORG>/<YOUR_REPO>/wiki
-    about: "Read the project documentation and guidelines before opening an issue."
 issue_templates:
   - name: "Feature Request"
     description: "Request a new feature or improvement"
