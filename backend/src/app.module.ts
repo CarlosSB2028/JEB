@@ -20,6 +20,7 @@ import { Partner } from './entities/partner.entity';
 import { News } from './entities/news.entity';
 import { NewsDetail } from './entities/newsDetail.entity';
 import { Event } from './entities/event.entity';
+import { Message } from './entities/message.entity';
 
 import { APIInvestorsController } from './investors.controller';
 import { APIStartupsController } from './startups.controller';
@@ -48,7 +49,7 @@ import { MigrationService } from './migration/migration.service';
         useFactory: (configService: ConfigService) => ({
             type: 'sqlite',
             database: configService.get<string>('DATABASE_URL'),
-            entities: [User, Founder, Investor, Startup, Partner, News, NewsDetail, Event],
+            entities: [User, Founder, Investor, Startup, Partner, News, NewsDetail, Event, Message],
             autoLoadEntities: true,
             synchronize: true,
             logging: true,
