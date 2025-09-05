@@ -27,18 +27,15 @@ export class NewsMigrationService {
         },
       });
       const newsList = response.data as NewsDTO[];
-      console.log('[DEBUG] Fetched newsList:', newsList);
 
       for (const news of newsList) {
         try {
 
-          console.log(`[DEBUG] Processing news id=${news.id}`);
           const responseDetail = await axios.get(`${apiUrl}/news/${news.id}`, {
             headers: {
               'X-Group-Authorization': apiKey || '',
             },
           });
-          console.log(`[DEBUG] Fetched news detail for news id=${news.id}:`, responseDetail.data);
 
           const details: NewsDetailDTO[] = Array.isArray(responseDetail.data)
             ? responseDetail.data
@@ -57,7 +54,6 @@ export class NewsMigrationService {
 
           try {
             for (const detail of details) {
-              console.log(`[DEBUG] Processing news detail for news id=${news.id}:`, detail);
               if (existing_news_detail) {
                 await this.newsDetailsService.update(existing_news_detail.id, detail);
               } else {

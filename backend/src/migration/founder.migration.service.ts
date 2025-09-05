@@ -43,7 +43,6 @@ export class FounderMigrationService {
         'X-Group-Authorization': apiKey || '',
       },
     });
-    console.log('[DEBUG] Fetched startups:', startups.data);
     for (const startup of startups.data as Startup[]) {
       try {
 
@@ -52,13 +51,11 @@ export class FounderMigrationService {
             'X-Group-Authorization': apiKey || '',
           },
         });
-        console.log(`[DEBUG] Fetched founders data for startup id=${startup.id}:`, founders_data.data);
 
         const founders_entity = founders_data.data as LocalStartup;
         const foundersList = Array.isArray(founders_entity?.founders)
           ? founders_entity.founders
           : [];
-        console.log(`[DEBUG] Founders array for startup id=${startup.id}:`, foundersList);
 
         for (const f of foundersList) {
           try {
