@@ -18,6 +18,7 @@ export class FoundersService {
         id: f.id,
         name: f.name,
         startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
       }),
     );
   }
@@ -32,6 +33,7 @@ export class FoundersService {
         id: f.id,
         name: f.name,
         startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
       })
       : null;
   }
@@ -46,6 +48,7 @@ export class FoundersService {
         id: f.id,
         name: f.name,
         startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
       })
       : null;
   }
@@ -67,6 +70,7 @@ export class FoundersService {
       id: reloaded!.id,
       name: reloaded!.name,
       startupId: reloaded!.startups?.[0]?.id ?? null,
+      startupIds: Array.isArray(reloaded!.startups) ? reloaded!.startups.map((s) => s.id) : [],
     });
   }
 
@@ -84,21 +88,27 @@ export class FoundersService {
 
       const alreadyLinked = linked?.some((s) => s.id === data.startupId);
       if (!alreadyLinked) {
-        try {
-          await this.founderRepository
-            .createQueryBuilder()
-            .relation(Founder, 'startups')
-            .of(id)
-            .add(data.startupId);
-        } catch (err: any) {
-          const msg = String(err?.message ?? err);
-          if (!msg.includes('UNIQUE constraint failed: founder_startup.founder_id, founder_startup.startup_id')) {
-            throw err;
-          }
-        }
+        await this.founderRepository
+          .createQueryBuilder()
+          .relation(Founder, 'startups')
+          .of(id)
+          .add(data.startupId);
       }
     }
-    return this.findOne(id);
+
+    const f = await this.founderRepository.findOne({
+      where: { id },
+      relations: ['startups'],
+    });
+
+    return f
+      ? new FounderDTO({
+        id: f.id,
+        name: f.name,
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+      })
+      : null;
   }
 
   async delete(id: number): Promise<void> {

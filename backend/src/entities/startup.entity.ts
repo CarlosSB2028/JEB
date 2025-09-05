@@ -30,7 +30,7 @@ export class Startup {
     @Column({ type: 'text', nullable: true })
     maturity?: string;
 
-    @ManyToMany(() => Founder, (f) => f.startups)
+    @ManyToMany(() => Founder, (f) => f.startups, { cascade: false })
     founders: Founder[];
 
     @OneToMany(() => News, (news) => news.startup, { cascade: true })
