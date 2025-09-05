@@ -43,4 +43,8 @@ export class NewsDetailsService {
     const saved = await this.newsDetailRepository.save(preloaded);
     return new NewsDetailDTO(saved);
   }
+
+  async delete(id: number): Promise<void> {
+    await this.newsDetailRepository.delete(id);
+  }
 }

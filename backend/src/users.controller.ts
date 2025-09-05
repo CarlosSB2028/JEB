@@ -2,8 +2,8 @@ import { Controller, Get } from '@nestjs/common';
 import axios from 'axios';
 import { ConfigService } from '@nestjs/config';
 
-@Controller('data')
-export class DataController {
+@Controller('users')
+export class APIUsersController {
   constructor(private configService: ConfigService) {}
   @Get()
   async getData() {
