@@ -21,7 +21,7 @@
 }
 
 .api-resource-btn:hover:not(:disabled) {
-  background: #217dbb;
+  background: var(--primary-color-hover);
 }
 
 .api-resource-error {
@@ -128,7 +128,7 @@
   padding: 0.6rem;
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  background-color: var(--input-bg-color, #fff);
+  background-color: var(--input-bg-color, var(--card-bg-color));
   color: var(--text-color);
   font-family: inherit;
   font-size: 0.9rem;
@@ -160,30 +160,32 @@
 }
 
 .cancel-btn {
-  background-color: var(--cancel-btn-color, #e0e0e0);
-  color: var(--cancel-btn-text, #333);
+  background-color: var(--cancel-btn-color, var(--secondary-bg-color));
+  color: var(--text-color);
 }
 
 .submit-btn {
-  background-color: var(--primary-color, #3498db);
+  background-color: var(--primary-color);
   color: white;
 }
 
 .delete-btn {
-  background-color: var(--error-color, #e74c3c);
+  background-color: var(--error-color);
   color: white;
 }
 
 .cancel-btn:hover {
-  background-color: var(--cancel-btn-hover, #d0d0d0);
+  background-color: var(--cancel-btn-hover, var(--secondary-bg-color));
+  opacity: 0.9;
 }
 
 .submit-btn:hover {
-  background-color: var(--primary-hover, #217dbb);
+  background-color: var(--primary-hover);
 }
 
 .delete-btn:hover {
-  background-color: var(--error-hover, #c0392b);
+  background-color: var(--error-hover, var(--error-color));
+  opacity: 0.9;
 }
 
 .view-details {
@@ -201,11 +203,12 @@
 .detail-item .label {
   font-weight: 600;
   font-size: 0.9rem;
-  color: var(--label-color, #555);
+  color: var(--text-color);
 }
 
 .detail-item .value {
   font-size: 1rem;
+  color: var(--text-color);
 }
 
 .delete-confirmation {
@@ -214,7 +217,7 @@
 }
 
 .delete-confirmation .warning {
-  color: var(--error-color, #e74c3c);
+  color: var(--error-color);
   font-weight: 500;
   margin-bottom: 1.5rem;
 }
