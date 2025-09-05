@@ -1,3 +1,5 @@
+import { Message } from "./Messages.interface";
+
 export interface User {
   id: number;
   name: string;
@@ -6,4 +8,5 @@ export interface User {
   role: string;
   founderId: number;
   investorId: number;
+  messages: Message[];
 }
