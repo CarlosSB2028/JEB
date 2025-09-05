@@ -1,7 +1,7 @@
-import {User} from "../../../backend/src/entities/user.entity";
+import {User} from "./User.interface";
 
 export interface AuthContextType {
   user: User | null;
-  login: (user: { id: any; name: any; email: any; password: string }) => void;
+  login: (user: User) => void;
   logout: () => void;
 }
