@@ -3,7 +3,7 @@ import axios from 'axios';
 import { ConfigService } from '@nestjs/config';
 
 @Controller('events')
-export class EventsController {
+export class APIEventsController {
   constructor(private configService: ConfigService) {}
   @Get()
   async getEvents() {

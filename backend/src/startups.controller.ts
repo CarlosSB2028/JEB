@@ -14,7 +14,7 @@ interface Startup {
 }
 
 @Controller('startups')
-export class StartupsController {
+export class APIStartupsController {
   constructor(private configService: ConfigService) {}
 
   @Get()
