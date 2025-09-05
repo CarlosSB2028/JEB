@@ -1,10 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { FoundersService } from './founders.service';
 import { FounderDTO } from './founder.model';
+import { FounderMigrationService } from '../migration/founder.migration.service';
 
 @Controller('founders')
 export class FoundersController {
-  constructor(private readonly foundersService: FoundersService) {}
+  constructor(
+    private readonly foundersService: FoundersService,
+    private readonly founderMigrationService: FounderMigrationService,
+  ) {}
 
   @Get()
   async findAll(): Promise<FounderDTO[]> {
@@ -12,7 +16,7 @@ export class FoundersController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: number): Promise<FounderDTO> {
+  async findOne(@Param('id') id: number): Promise<FounderDTO | null> {
     return this.foundersService.findOne(id);
   }
 
@@ -22,12 +26,17 @@ export class FoundersController {
   }
 
   @Put(':id')
-  async update(@Param('id') id: number, @Body() data: Partial<FounderDTO>): Promise<FounderDTO> {
+  async update(@Param('id') id: number, @Body() data: Partial<FounderDTO>): Promise<FounderDTO | null> {
     return this.foundersService.update(id, data);
   }
 
   @Delete(':id')
   async delete(@Param('id') id: number): Promise<void> {
     return this.foundersService.delete(id);
+  }
+
+  @Post('migrate')
+  async migrate(): Promise<void> {
+    return this.founderMigrationService.migrateFounders();
   }
 }

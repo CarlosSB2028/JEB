@@ -1,10 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Query, NotFoundException, BadRequestException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UserDTO } from './user.model';
+import { UserMigrationService } from '../migration/user.migration.service';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly userMigrationService: UserMigrationService,
+  ) {}
 
   @Get()
   async findAll(
@@ -26,17 +30,17 @@ export class UsersController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: number): Promise<UserDTO> {
+  async findOne(@Param('id') id: number): Promise<UserDTO | null> {
     return this.usersService.findOne(id);
   }
 
   @Post()
-  async create(@Body() data: Partial<UserDTO>): Promise<UserDTO> {
+  async create(@Body() data: Partial<UserDTO>): Promise<UserDTO | null> {
     return this.usersService.create(data);
   }
 
   @Put(':id')
-  async update(@Param('id') id: number, @Body() data: Partial<UserDTO>): Promise<UserDTO> {
+  async update(@Param('id') id: number, @Body() data: Partial<UserDTO>): Promise<UserDTO | null> {
     if (data.password) {
       const existing = await this.usersService.findOne(id);
       if (!existing) {
@@ -52,5 +56,10 @@ export class UsersController {
   @Delete(':id')
   async delete(@Param('id') id: number): Promise<void> {
     return this.usersService.delete(id);
+  }
+
+  @Post('migrate')
+  async migrate(): Promise<void> {
+    return this.userMigrationService.migrateUsers();
   }
 }
