@@ -57,7 +57,7 @@ const NewsDetailPage: React.FC = () => {
         <span>-</span>
         <span>{news.type}</span>
       </div>
-      <ReactMarkdown children={news.description || ''} />
+      <ReactMarkdown>{news.description || ''}</ReactMarkdown>
       {news.link && (
         <p><a href={news.link} target="_blank" rel="noopener noreferrer">Lien</a></p>
       )}
