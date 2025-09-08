@@ -39,6 +39,7 @@
   --secondary-card-bg-color: #f8b6b6;
   --shadow-color: rgba(193, 74, 242, 0.5);
   --primary-color: #f18585;
+  --primary-color-dark: #d66d6d;
   --primary-color-hover: #cb90f1;
   --primary-color-rgb: 241, 133, 133;
   --secondary-bg-color: #e4bef8;
@@ -96,6 +97,7 @@ body.dark-theme {
 @import './ProjectsPage.scss';
 @import './EventsPage.scss';
 @import './EntityManagement.scss';
+@import './MessagingPage.scss';
 
 body.modal-open {
   .nav-container {
