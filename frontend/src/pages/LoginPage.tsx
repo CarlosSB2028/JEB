@@ -33,7 +33,7 @@ const LoginPage = () => {
       if (token) {
         localStorage.setItem('token', token);
         try {
-          const userEmail = username.includes('@') ? username : `${username}@example.com`;
+          const userEmail = username.includes('@') ? username : "";
           const userResponse = await axios.get(`http://localhost:3000/users/email/${encodeURIComponent(userEmail)}`, {
             headers: {
               Authorization: `Bearer ${token}`
@@ -43,6 +43,7 @@ const LoginPage = () => {
             const userData = userResponse.data as any;
             login({
               id: userData.id || 1,
+              username: userData.username || userData.name || userEmail || "user",
               name: userData.name || "user",
               email: userData.email || userEmail,
               password: '',
