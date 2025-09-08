@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { Message } from '../entities/message.entity';
+import { User } from 'src/entities/user.entity';
 
 @Injectable()
 export class MessagesService {
@@ -34,6 +35,44 @@ export class MessagesService {
         { receiver: { id: userId } },
       ],
       relations: ['sender', 'receiver'],
+    });
+  }
+
+  async getConversationPartners(userId: number): Promise<User[]> {
+    const sentMessages = await this.messageRepo
+      .createQueryBuilder('message')
+      .select('DISTINCT message.receiverId', 'partnerId')
+      .where('message.senderId = :userId', { userId })
+      .getRawMany();
+
+    const receivedMessages = await this.messageRepo
+      .createQueryBuilder('message')
+      .select('DISTINCT message.senderId', 'partnerId')
+      .where('message.receiverId = :userId', { userId })
+      .getRawMany();
+
+    const partnerIds = new Set<number>();
+    sentMessages.forEach(msg => partnerIds.add(msg.partnerId));
+    receivedMessages.forEach(msg => partnerIds.add(msg.partnerId));
+
+    if (partnerIds.size === 0) return [];
+    const users = await this.messageRepo.manager
+      .getRepository(User)
+      .findBy({
+      id: In(Array.from(partnerIds)),
+      });
+
+    return users;
+  }
+
+  async getLastMessageBetweenUsers(userId1: number, userId2: number): Promise<Message | null> {
+    return this.messageRepo.findOne({
+      where: [
+        { sender: { id: userId1 }, receiver: { id: userId2 } },
+        { sender: { id: userId2 }, receiver: { id: userId1 } },
+      ],
+      relations: ['sender', 'receiver'],
+      order: { createdAt: 'DESC' },
     });
   }
 

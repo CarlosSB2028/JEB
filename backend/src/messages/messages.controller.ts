@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { MessagesService } from './messages.service';
 import { MessageDTO } from './message.model';
+import { UserDTO } from 'src/users/user.model';
+import { get } from 'axios';
 
 @Controller('messages')
 export class MessagesController {
@@ -34,6 +36,19 @@ export class MessagesController {
         } as MessageDTO;
     }
 
+    @Get('convs/:id')
+    async getConversationPartners(@Param('id') id: number): Promise<UserDTO[]> {
+        const users = await this.messagesService.getConversationPartners(id);
+        return users.map((user: any) => ({
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            password: user.password ?? '',
+            name: user.name ?? '',
+            role: user.role ?? '',
+        } as UserDTO));
+    }
+
     @Get('user/:id')
     async findByUser(@Param('id') id: number): Promise<MessageDTO[]> {
     const msgs = await this.messagesService.findByUser(id);
@@ -59,6 +74,22 @@ export class MessagesController {
             receiverId: msg.receiver?.id ?? msg.receiver,
             timestamp: msg.createdAt,
         } as MessageDTO));
+    }
+
+    @Get('lastmsg/:id/:id2')
+    async getLastMessage(
+        @Param('id') id: number,
+        @Param('id2') id2: number
+    ): Promise<MessageDTO | null> {
+        const msg = await this.messagesService.getLastMessageBetweenUsers(id, id2);
+        if (!msg) return null;
+        return {
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.sender?.id ?? msg.sender,
+            receiverId: msg.receiver?.id ?? msg.receiver,
+            timestamp: msg.createdAt,
+        } as MessageDTO;
     }
 
     @Post()

@@ -9,6 +9,6 @@ import { User } from '../entities/user.entity';
   imports: [TypeOrmModule.forFeature([Message, User])],
   providers: [MessagesService],
   controllers: [MessagesController],
-  exports: [MessagesService], // Export the service for use in other modules
+  exports: [MessagesService],
 })
 export class MessagesModule {}

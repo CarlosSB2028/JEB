@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../AuthContext';
+import axios from 'axios';
 
 const MessagingPage: React.FC = () => {
   const { user } = useAuth();
@@ -7,35 +8,89 @@ const MessagingPage: React.FC = () => {
   const [message, setMessage] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const [conversations, setConversations] = useState([
-    { id: '1', name: 'John Doe', lastMessage: 'Hello there!', unread: 2 },
-    { id: '2', name: 'Jane Smith', lastMessage: 'When is the next meeting?', unread: 0 },
-    { id: '3', name: 'Team Alpha', lastMessage: 'Project updates', unread: 5 },
-  ]);
+  const [userConversations, setUserConversations] = useState<any>(null);
 
-  const [messages, setMessages] = useState<{[key: string]: Array<{id: string, sender: string, text: string, timestamp: Date}>}>({
-    '1': [
-      { id: 'm1', sender: 'John Doe', text: 'Hello there!', timestamp: new Date('2025-09-07T10:30:00') },
-      { id: 'm2', sender: user?.name || 'Me', text: 'Hi John! How are you?', timestamp: new Date('2025-09-07T10:32:00') },
-      { id: 'm3', sender: 'John Doe', text: 'I\'m doing great! How about you?', timestamp: new Date('2025-09-07T10:35:00') }
-    ],
-    '2': [
-      { id: 'm4', sender: 'Jane Smith', text: 'When is the next meeting?', timestamp: new Date('2025-09-06T15:20:00') },
-      { id: 'm5', sender: user?.name || 'Me', text: 'It\'s scheduled for tomorrow at 2 PM.', timestamp: new Date('2025-09-06T15:25:00') }
-    ],
-    '3': [
-      { id: 'm6', sender: 'Alex', text: 'Project updates', timestamp: new Date('2025-09-05T09:10:00') },
-      { id: 'm7', sender: 'Sarah', text: 'I\'ve completed the UI design.', timestamp: new Date('2025-09-05T09:15:00') },
-      { id: 'm8', sender: user?.name || 'Me', text: 'Great work! I\'ll review it today.', timestamp: new Date('2025-09-05T09:20:00') }
-    ]
-  });
+  const [conversations, setConversations] = useState<Array<{ id: string, name: string, lastMessage: string, unread: number }>>([]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    fetch(`http://localhost:3000/messages/convs/${user.id}`)
+      .then(res => res.json())
+      .then(data => {
+        setUserConversations(data);
+        const mappedConvs = (data || [])
+          .filter((conv: any) => String(conv.id) !== String(user.id))
+          .map((conv: any) => ({
+            id: String(conv.id),
+            name: conv.name || conv.participantName || 'Unknown',
+            lastMessage: 'Loading...',
+            unread: conv.unreadCount || 0,
+          }));
+        setConversations(mappedConvs);
+
+        (data || [])
+          .filter((conv: any) => String(conv.id) !== String(user.id))
+          .forEach((conv: any) => {
+            fetch(`http://localhost:3000/messages/lastmsg/${user.id}/${conv.id}`)
+              .then(res => res.json())
+              .then(msgData => {
+                setConversations(prev =>
+                  prev.map(c =>
+                    c.id === String(conv.id)
+                      ? { ...c, lastMessage: msgData?.content || 'No messages yet' }
+                      : c
+                  )
+                );
+              })
+              .catch(() => {
+                setConversations(prev =>
+                  prev.map(c =>
+                    c.id === String(conv.id)
+                      ? { ...c, lastMessage: 'No messages yet' }
+                      : c
+                  )
+                );
+              });
+          });
+      })
+      .catch(err => {
+        console.error('Error fetching conversation:', err);
+      });
+  }, [user?.id]);
+
+  const [messages, setMessages] = useState<{[key: string]: Array<{id: string, sender: string, text: string, timestamp: Date}>}>({});
+
+  useEffect(() => {
+    if (!selectedConversation || !user?.id) return;
+    // Fetch messages for the selected conversation
+    fetch(`http://localhost:3000/messages/conversation/${user.id}/${selectedConversation}`)
+      .then(res => res.json())
+      .then(data => {
+        // Map backend messages to local format
+        const mappedMsgs = (data || []).map((msg: any) => ({
+          id: String(msg.id),
+          sender: msg.senderId !== undefined ? String(msg.senderId) : (msg.sender || 'Unknown'),
+          senderName: msg.senderName || msg.sender || 'Unknown',
+          text: msg.content || msg.text || '',
+          timestamp: new Date(msg.timestamp || msg.createdAt || Date.now()),
+        }));
+        setMessages(prev => ({
+          ...prev,
+          [selectedConversation]: mappedMsgs,
+        }));
+      })
+      .catch(err => {
+        console.error('Error fetching messages:', err);
+      });
+  }, [selectedConversation, user?.id]);
 
   const handleSendMessage = () => {
     if (message.trim() === '' || !selectedConversation) return;
 
     const newMessage = {
       id: `m${Date.now()}`,
-      sender: user?.name || 'Me',
+      sender: String(user?.id),
+      senderName: user?.name || 'Me',
       text: message,
       timestamp: new Date()
     };
@@ -52,6 +107,15 @@ const MessagingPage: React.FC = () => {
     ));
 
     setMessage('');
+
+    axios.post('http://localhost:3000/messages', {
+      senderId: user?.id,
+      receiverId: parseInt(selectedConversation),
+      content: message
+    }).catch(err => {
+      console.error('Error sending message:', err);
+    });
+    console.log('Message sent from:', user?.name, 'to conversation ID:', selectedConversation, 'Content:', message);
   };
 
   const startNewConversation = () => {
@@ -117,11 +181,10 @@ const MessagingPage: React.FC = () => {
             <div className="chat-header">
               <h3>{conversations.find(c => c.id === selectedConversation)?.name}</h3>
             </div>
-            <div className="messages-container">
               {messages[selectedConversation]?.map(msg => (
                 <div
                   key={msg.id}
-                  className={`message ${msg.sender === (user?.name || 'Me') ? 'own-message' : 'other-message'}`}
+                  className={`message ${msg.sender === String(user?.id) ? 'own-message' : 'other-message'}`}
                 >
                   <div className="message-content">
                     <div className="message-text">{msg.text}</div>
@@ -132,7 +195,6 @@ const MessagingPage: React.FC = () => {
                 </div>
               ))}
               <div ref={messagesEndRef} />
-            </div>
             <div className="message-input-container">
               <input
                 type="text"
