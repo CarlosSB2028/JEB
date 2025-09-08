@@ -1,49 +1,16 @@
 import React from 'react';
-import { EntityManagement, EntityManagementConfig, BaseEntity } from './EntityManagement';
+import { EntityManagement } from './EntityManagement';
 import { formatDate } from '../utils/formatters';
+import { BaseEntity } from '../interfaces/BaseEntity.interface';
+import { EntityManagementConfig } from '../interfaces/EntityManagementConfig.interface';
+import { Startup } from '../interfaces/Startup.interface';
+import { Event } from '../interfaces/Event.interface';
+import { News } from '../interfaces/News.interface';
+import { User } from '../interfaces/User.interface';
+import { EntityConfig } from '../interfaces/EntityConfig.interface';
 
-export interface Startup extends BaseEntity {
-  name: string;
-  description: string;
-  email: string;
-  website: string;
-  logo: string;
-  industry: string;
-  founding_date: string;
-  funds_raised: number;
-  legal_status: string;
-  address: string;
-  phone: string;
-}
+export type { Startup, Event, News, User };
 
-export interface Event extends BaseEntity {
-  title: string;
-  description: string;
-  date: string;
-  location: string;
-  poster: string;
-}
-
-export interface News extends BaseEntity {
-  title: string;
-  summary: string;
-  content: string;
-  publication_date: string;
-  image: string;
-}
-
-export interface User extends BaseEntity {
-  username: string;
-  email: string;
-  role: string;
-  name?: string;
-}
-
-interface EntityConfig<T extends BaseEntity> {
-  config: EntityManagementConfig<T>;
-  data: T[];
-  onRefresh: () => void;
-}
 
 export const ProjectsManagement: React.FC<EntityConfig<Startup>> = ({ config, data, onRefresh }) => {
   return <EntityManagement<Startup> config={config} entities={data} onDataChange={onRefresh} />;
