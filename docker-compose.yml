@@ -8,8 +8,7 @@ services:
       - NODE_ENV=production
       - TYPEORM_DATABASE=/data/sqlite/app.sqlite
     command: >
-      sh -lc "mkdir -p /data/sqlite &&
-              (test -f dist/main.js && node dist/main.js || node dist/src/main.js)"
+      sh -lc "mkdir -p /data/sqlite && node dist/main.js"
     volumes:
       - ./backend/data/sqlite:/data/sqlite
     ports:
