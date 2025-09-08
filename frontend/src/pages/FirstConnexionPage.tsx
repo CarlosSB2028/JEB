@@ -1,4 +1,4 @@
-import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
+import React, { useState, FormEvent, ChangeEvent } from 'react';
 import axios from 'axios';
 
 const FirstConnexionPage = () => {
@@ -16,7 +16,11 @@ const FirstConnexionPage = () => {
 
     try {
       const emailTrim = email.trim();
-      const getRes = await axios.get(`http://localhost:3000/users/email/${emailTrim}`);
+      interface UserResponse {
+        id: string;
+        [key: string]: any;
+      }
+      const getRes = await axios.get<UserResponse>(`http://localhost:3000/users/email/${emailTrim}`);
       const found = getRes.data;
 
       if (!found || !found.id) {

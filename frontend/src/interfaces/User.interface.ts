@@ -1,9 +1,12 @@
-export interface User {
+import { BaseEntity } from './BaseEntity.interface';
+
+export interface User extends BaseEntity {
   id: number;
-  name: string;
+  username: string;
+  name?: string;
   email: string;
-  password: string;
+  password?: string;
   role: string;
-  founderId: number;
-  investorId: number;
+  founderId?: number;
+  investorId?: number;
 }

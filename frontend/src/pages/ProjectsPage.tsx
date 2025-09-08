@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { ProjectList } from '../interfaces/Project.interface';
 import ProjectCard from '../components/ProjectCard';
-import ProjectFilters, { FilterState } from '../components/ProjectFilters';
+import ProjectFilters from '../components/ProjectFilters';
+import { FilterState } from '../interfaces/Filter.interface';
 import Pagination from '../components/Pagination';
 import API from '../api/api';
 
