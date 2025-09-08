@@ -1,0 +1,453 @@
+// GlobalDashboardCharts.scss
+
+.kpi-container {
+  background-color: var(--card-bg-color);
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  margin-bottom: 2rem;
+
+  h2 {
+    color: var(--text-color);
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-family: 'Montserrat', sans-serif;
+  }
+}
+
+.kpi-chart-container {
+  display: flex;
+  flex-direction: column;
+  height: 300px;
+  margin-top: 2rem;
+}
+
+.kpi-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 300px;
+  padding: 0 1rem;
+  position: relative;
+  background-color: rgba(240, 240, 240, 0.3);
+  border-radius: 4px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 100% 50px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: rgba(0, 0, 0, 0.2);
+  }
+}
+
+.kpi-bar {
+  position: relative;
+  width: 60px;
+  background-color: #f0f0f0;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  min-height: 20px !important;
+  margin: 0 15px;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+
+  transform-origin: bottom;
+
+  &.blue {
+    background-color: rgba(65, 105, 225, 0.9);
+    &:hover {
+      background-color: rgba(65, 105, 225, 1);
+      transform: scaleY(1.05);
+    }
+  }
+
+  &.green {
+    background-color: rgba(46, 204, 113, 0.9);
+    &:hover {
+      background-color: rgba(46, 204, 113, 1);
+      transform: scaleY(1.05);
+    }
+  }
+
+  &.orange {
+    background-color: rgba(230, 126, 34, 0.9);
+    &:hover {
+      background-color: rgba(230, 126, 34, 1);
+      transform: scaleY(1.05);
+    }
+  }
+
+  &.purple {
+    background-color: rgba(142, 68, 173, 0.9);
+    &:hover {
+      background-color: rgba(142, 68, 173, 1);
+      transform: scaleY(1.05);
+    }
+  }
+
+  .kpi-value-label {
+    position: absolute;
+    top: -30px;
+    color: #333;
+    font-weight: bold;
+    font-size: 1rem;
+    background-color: rgba(255, 255, 255, 0.8);
+    padding: 2px 6px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  &:hover::after {
+    content: attr(data-value);
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-weight: bold;
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  &:hover::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+    z-index: 5;
+  }
+}
+
+.kpi-legend {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  padding: 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+
+  .kpi-legend-item {
+    display: flex;
+    align-items: center;
+    margin: 0 1rem;
+
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      margin-right: 0.5rem;
+      border-radius: 4px;
+
+      &.blue {
+        background-color: rgba(65, 105, 225, 0.9);
+      }
+
+      &.green {
+        background-color: rgba(46, 204, 113, 0.9);
+      }
+
+      &.orange {
+        background-color: rgba(230, 126, 34, 0.9);
+      }
+
+      &.purple {
+        background-color: rgba(142, 68, 173, 0.9);
+      }
+    }
+
+    span {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+  }
+}
+
+.no-data-message {
+  padding: 2rem;
+  text-align: center;
+  background-color: rgba(240, 240, 240, 0.3);
+  border-radius: 8px;
+  border: 1px dashed rgba(0, 0, 0, 0.2);
+  margin: 2rem 0;
+
+  p {
+    font-size: 1rem;
+    color: #666;
+    margin: 0;
+  }
+}
+
+.pie-charts-container {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  gap: 2rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+}
+
+.pie-chart-wrapper {
+  flex: 1;
+  background-color: var(--card-bg-color, #fff);
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-family: 'Montserrat', sans-serif;
+    color: var(--text-color, #333);
+    text-align: center;
+    font-size: 1.2rem;
+  }
+}
+
+.pie-chart {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  margin: 0 auto 2rem auto;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1) inset;
+  }
+}
+
+.pie-chart-legend {
+  margin-top: 1rem;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 10px;
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.8rem;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: rgba(0,0,0,0.05);
+    }
+
+    .color-box {
+      width: 15px;
+      height: 15px;
+      margin-right: 0.8rem;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .label {
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+
+      .count {
+        font-weight: bold;
+        margin-left: 0.5rem;
+        color: var(--primary-color, #4169E1);
+      }
+    }
+  }
+
+  .no-data {
+    text-align: center;
+    color: #999;
+    font-style: italic;
+    padding: 1rem 0;
+  }
+}
+
+.management-tabs {
+  background-color: var(--card-bg-color, #fff);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 2rem;
+  overflow: hidden;
+}
+
+.tab-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  background-color: #f8f9fa;
+
+  button {
+    padding: 1rem 1.5rem;
+    border: none;
+    background: none;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    i {
+      font-size: 1.1rem;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      background-color: var(--primary-color, #4169E1);
+      transition: width 0.3s ease;
+    }
+
+    &:hover {
+      color: var(--primary-color, #4169E1);
+      background-color: rgba(65, 105, 225, 0.05);
+
+      &::after {
+        width: 50%;
+      }
+    }
+
+    &.active {
+      color: var(--primary-color, #4169E1);
+      background-color: rgba(65, 105, 225, 0.1);
+
+      &::after {
+        width: 80%;
+      }
+    }
+  }
+}
+
+.tab-content {
+  padding: 1.5rem;
+}
+
+.management-section {
+  h2 {
+    margin-top: 0;
+    color: var(--text-color, #333);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .add-button {
+    padding: 0.6rem 1.2rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+
+    i {
+      font-size: 1rem;
+    }
+
+    &:hover {
+    background-color: var(--primary-color-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  .action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    margin: 0 3px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.view {
+      background-color: rgba(52, 152, 219, 0.1);
+      color: #3498DB;
+
+      &:hover {
+        background-color: #3498DB;
+        color: white;
+      }
+    }
+
+    &.edit {
+      background-color: rgba(46, 204, 113, 0.1);
+      color: #2ECC71;
+
+      &:hover {
+        background-color: #2ECC71;
+        color: white;
+      }
+    }
+
+    &.delete {
+      background-color: rgba(231, 76, 60, 0.1);
+      color: #E74C3C;
+
+      &:hover {
+        background-color: #E74C3C;
+        color: white;
+      }
+    }
+  }
+}

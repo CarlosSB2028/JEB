@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, Unique, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, Unique, ManyToMany, OneToMany } from 'typeorm';
 import { Founder } from './founder.entity';
 import { News } from './news.entity';
 import { NewsDetail } from './newsDetail.entity';
@@ -30,12 +30,12 @@ export class Startup {
     @Column({ type: 'text', nullable: true })
     maturity?: string;
 
-    @OneToMany(() => Founder, (founder) => founder.startup, { cascade: true })
+    @ManyToMany(() => Founder, (f) => f.startups, { cascade: false })
     founders: Founder[];
 
     @OneToMany(() => News, (news) => news.startup, { cascade: true })
     news: News[];
 
-    @OneToMany(() => NewsDetail, (newsDetail) => newsDetail.startup, { cascade: true })
+    @OneToMany(() => NewsDetail, (nd) => nd.startup, { cascade: true })
     newsDetail: NewsDetail[];
 }

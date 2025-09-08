@@ -12,34 +12,103 @@ export class FoundersService {
   ) {}
 
   async findAll(): Promise<FounderDTO[]> {
-    const founders = await this.founderRepository.find({ relations: ['startup'] });
-    return founders.map((founder) => new FounderDTO(founder));
+    const founders = await this.founderRepository.find({ relations: ['startups'] });
+    return founders.map((f) =>
+      new FounderDTO({
+        id: f.id,
+        name: f.name,
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+      }),
+    );
   }
 
   async findOne(id: number): Promise<FounderDTO | null> {
-    const founder = await this.founderRepository.findOne({
+    const f = await this.founderRepository.findOne({
       where: { id },
-      relations: ['startup'],
+      relations: ['startups'],
     });
-    return founder ? new FounderDTO(founder) : null;
+    return f
+      ? new FounderDTO({
+        id: f.id,
+        name: f.name,
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+      })
+      : null;
   }
 
   async findByName(name: string): Promise<FounderDTO | null> {
-    console.log("Searching founder by name:", name);
-    const founder = await this.founderRepository.findOne({ where: { name } });
-    return founder ? new FounderDTO(founder) : null;
+    const f = await this.founderRepository.findOne({
+      where: { name },
+      relations: ['startups'],
+    });
+    return f
+      ? new FounderDTO({
+        id: f.id,
+        name: f.name,
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+      })
+      : null;
   }
 
   async create(data: Partial<FounderDTO>): Promise<FounderDTO> {
-    const founder = this.founderRepository.create(data);
-    const savedFounder = await this.founderRepository.save(founder);
-    return new FounderDTO(savedFounder);
+    const entity = this.founderRepository.create({ name: data.name });
+    const saved = await this.founderRepository.save(entity);
+
+    if (data.startupId) {
+      await this.update(saved.id, { startupId: data.startupId });
+    }
+
+    const reloaded = await this.founderRepository.findOne({
+      where: { id: saved.id },
+      relations: ['startups'],
+    });
+
+    return new FounderDTO({
+      id: reloaded!.id,
+      name: reloaded!.name,
+      startupId: reloaded!.startups?.[0]?.id ?? null,
+      startupIds: Array.isArray(reloaded!.startups) ? reloaded!.startups.map((s) => s.id) : [],
+    });
   }
 
   async update(id: number, data: Partial<FounderDTO>): Promise<FounderDTO | null> {
-    await this.founderRepository.update(id, data);
-    const updatedFounder = await this.findOne(id);
-    return updatedFounder;
+    if (typeof data.name === 'string') {
+      await this.founderRepository.update(id, { name: data.name });
+    }
+
+    if (data.startupId) {
+      const linked = await this.founderRepository
+        .createQueryBuilder()
+        .relation(Founder, 'startups')
+        .of(id)
+        .loadMany();
+
+      const alreadyLinked = linked?.some((s) => s.id === data.startupId);
+      if (!alreadyLinked) {
+        await this.founderRepository
+          .createQueryBuilder()
+          .relation(Founder, 'startups')
+          .of(id)
+          .add(data.startupId);
+      }
+    }
+
+    const f = await this.founderRepository.findOne({
+      where: { id },
+      relations: ['startups'],
+    });
+
+    return f
+      ? new FounderDTO({
+        id: f.id,
+        name: f.name,
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+      })
+      : null;
   }
 
   async delete(id: number): Promise<void> {

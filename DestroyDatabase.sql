@@ -6,4 +6,5 @@ DROP TABLE IF EXISTS "news";
 DROP TABLE IF EXISTS "partner";
 DROP TABLE IF EXISTS "newsDetail";
 DROP TABLE IF EXISTS "event";
+DROP TABLE IF EXISTS "founder_startup";
 DROP TABLE IF EXISTS "message";

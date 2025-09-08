@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, JoinTable } from 'typeorm';
 import { Startup } from './startup.entity';
 
 @Entity('founder')
@@ -9,7 +9,11 @@ export class Founder {
   @Column({ type: 'text' })
   name: string;
 
-  @ManyToOne(() => Startup, (startup) => startup.founders, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'startup_id' })
-  startup: Startup;
+  @ManyToMany(() => Startup, (s) => s.founders, { cascade: false })
+  @JoinTable({
+    name: 'founder_startup',
+    joinColumn: { name: 'founder_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'startup_id', referencedColumnName: 'id' },
+  })
+  startups: Startup[];
 }

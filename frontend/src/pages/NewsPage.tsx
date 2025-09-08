@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import NewsFeed from '../components/NewsFeed';
 import { NewsItem } from '../interfaces/NewsItem';

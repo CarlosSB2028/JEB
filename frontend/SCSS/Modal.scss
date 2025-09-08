@@ -21,7 +21,7 @@
 }
 
 .api-resource-btn:hover:not(:disabled) {
-  background: #217dbb;
+  background: var(--primary-color-hover);
 }
 
 .api-resource-error {
@@ -34,38 +34,64 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1000;
 }
 
-.modal-content {
+.modal-container {
   background: var(--card-bg-color);
   color: var(--text-color);
-  padding: 2rem;
   border-radius: 8px;
-  max-width: 90vw;
-  max-height: 80vh;
-  overflow: auto;
+  max-width: 800px;
+  width: 90%;
   box-shadow: 0 2px 16px var(--shadow-color);
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 12px;
+
+  &::-webkit-scrollbar {
+    width: 12px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border-radius: 8px;
+    border: 4px solid var(--card-bg-color);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--primary-color-hover);
+  }
+}
+
+.modal-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   position: relative;
 }
 
-.modal-close {
-  float: right;
-  font-size: 1.2rem;
-  cursor: pointer;
-  background: none;
-  border: none;
+.modal-header h3 {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.3rem;
+  color: var(--title-color);
 }
 
-.modal-content h2 {
-  margin-top: 0;
-  font-family: 'Montserrat', sans-serif;
+
+.modal-content {
+  padding: 1.2rem;
 }
 
 .modal-content pre {
@@ -74,4 +100,124 @@
   padding: 1rem;
   border-radius: 4px;
   font-family: monospace;
+  overflow-x: auto;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 100%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 100%;
+}
+
+.form-group label {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg-color, var(--card-bg-color));
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.9rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.cancel-btn,
+.submit-btn,
+.delete-btn {
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cancel-btn {
+  background-color: var(--cancel-btn-color, var(--secondary-bg-color));
+  color: var(--text-color);
+}
+
+.submit-btn {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.delete-btn {
+  background-color: var(--error-color);
+  color: white;
+}
+
+.cancel-btn:hover {
+  background-color: var(--cancel-btn-hover, var(--secondary-bg-color));
+  opacity: 0.9;
+}
+
+.submit-btn:hover {
+  background-color: var(--primary-hover);
+}
+
+.delete-btn:hover {
+  background-color: var(--error-hover, var(--error-color));
+  opacity: 0.9;
+}
+
+.view-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.detail-item .label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-color);
+}
+
+.detail-item .value {
+  font-size: 1rem;
+  color: var(--text-color);
+}
+
+.delete-confirmation {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.delete-confirmation .warning {
+  color: var(--error-color);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
 }

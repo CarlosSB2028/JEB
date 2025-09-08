@@ -1,18 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import API from '../api/api';
 import { ProjectList } from '../interfaces/Project.interface';
-
-interface FilterProps {
-  onFilterChange: (filters: FilterState) => void;
-  initialFilters?: FilterState;
-}
-
-export interface FilterState {
-  searchTerm: string;
-  selectedSectors: string[];
-  selectedMaturityLevels: string[];
-  sortOrder: 'asc' | 'desc' | null;
-}
+import { FilterProps } from '../interfaces/Filter.interface';
 
 const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters }) => {
   const [searchTerm, setSearchTerm] = useState(initialFilters?.searchTerm || '');
