@@ -66,6 +66,7 @@ const RegisterPage = () => {
           role: response.data.role || response.data.user?.role || role || '',
           founderId: response.data.founderId || response.data.user?.founderId || 0,
           investorId: response.data.investorId || response.data.user?.investorId || 0,
+          messages: response.data.messages || response.data.user?.messages || [],
         });
         setUsername('');
         setEmail('');
