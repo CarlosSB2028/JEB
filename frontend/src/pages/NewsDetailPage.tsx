@@ -50,7 +50,7 @@ const NewsDetailPage: React.FC = () => {
         style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2em', marginBottom: '1em', display: 'flex', alignItems: 'center', gap: '0.5em' }}
         onClick={() => navigate(-1)}
       >
-  <i className="fa-solid fa-arrow-left"></i> Back
+        <i className="fa-solid fa-arrow-left"></i> Back
       </button>
       <h2>{news.title}</h2>
       <div style={{ fontStyle: 'italic', marginBottom: '0.5em', display: 'flex', gap: '0.5em', alignItems: 'center' }}>
