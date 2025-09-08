@@ -191,7 +191,8 @@ const GlobalDashboardPage = () => {
                   username: user.name || 'Current User',
                   name: user.name || 'Current User',
                   email: user.email || '',
-                  role: user.role || 'user'
+                  role: user.role || 'user',
+                  messages: []
                 }];
               }
             }
@@ -203,7 +204,8 @@ const GlobalDashboardPage = () => {
                 username: user.name || 'Current User',
                 name: user.name || 'Current User',
                 email: user.email || '',
-                role: user.role || 'user'
+                role: user.role || 'user',
+                messages: []
               }];
             }
           }
