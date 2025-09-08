@@ -15,33 +15,10 @@ import {
   User
 } from '../components/EntityConfigurations';
 import { EntityManagement } from '../components/EntityManagement';
-
-interface KPI {
-  title: string;
-  value: number | string;
-  icon: string;
-  color: string;
-}
-
-interface PaginatedUsersResponse {
-  users: User[];
-  pages: number;
-  total: number;
-}
-
-interface PieChartData {
-  label: string;
-  value: number;
-  color: string;
-  percentage?: number;
-}
-
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  children: React.ReactNode;
-}
+import { KPI } from '../interfaces/KPI.interface';
+import { PaginatedUsersResponse } from '../interfaces/PaginatedUsersResponse.interface';
+import { PieChartData } from '../interfaces/PieChartData.interface';
+import { ModalProps } from '../interfaces/ModalProps.interface';
 
 export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
   React.useEffect(() => {
