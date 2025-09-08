@@ -4,7 +4,6 @@ import { Repository } from 'typeorm';
 import { News } from '../entities/news.entity';
 import { NewsDTO } from './news.model';
 import { NewsDetail } from '../entities/newsDetail.entity';
-import { InjectRepository as InjectRepositoryDetail } from '@nestjs/typeorm';
 
 @Injectable()
 export class NewsService {
