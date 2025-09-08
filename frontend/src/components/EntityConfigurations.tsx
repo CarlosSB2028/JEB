@@ -92,18 +92,19 @@ export const eventConfig: EntityManagementConfig<Event> = {
   ],
   formFields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
-    { key: 'description', label: 'Description', type: 'textarea', required: true },
-    { key: 'date', label: 'Date', type: 'date', required: true },
-    { key: 'location', label: 'Location', type: 'text', required: true },
-    { key: 'poster', label: 'Poster URL', type: 'url' },
+    { key: 'date', label: 'Date', type: 'date', required: false },
+    { key: 'location', label: 'Location', type: 'text', required: false },
+    { key: 'description', label: 'Description', type: 'textarea', required: false },
+    { key: 'event_type', label: 'Event Type', type: 'text', required: false },
+    { key: 'target_audience', label: 'Target Audience', type: 'text', required: false },
   ],
   viewFields: [
     { key: 'title', label: 'Title' },
-    { key: 'description', label: 'Description' },
     { key: 'date', label: 'Date', render: (value) => formatDate(value) },
     { key: 'location', label: 'Location' },
-    { key: 'poster', label: 'Poster', render: (value) => value ?
-      <img src={value} alt="Poster" style={{ maxWidth: '200px', maxHeight: '200px' }} /> : 'N/A' },
+    { key: 'description', label: 'Description' },
+    { key: 'event_type', label: 'Event Type' },
+    { key: 'target_audience', label: 'Target Audience' },
   ],
   emptyEntity: () => ({
     title: '',
