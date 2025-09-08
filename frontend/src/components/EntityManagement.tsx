@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import axios from 'axios';
 import { Modal } from '../pages/GlobalDashboardPage';
 import '../../SCSS/EntityManagement.scss';
 import { BaseEntity } from '../interfaces/BaseEntity.interface';
 import { EntityManagementProps } from '../interfaces/EntityManagementProps.interface';
+import Pagination from './Pagination';
 
 export function EntityManagement<T extends BaseEntity>({
   config,
@@ -16,6 +17,15 @@ export function EntityManagement<T extends BaseEntity>({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<T>>(config.emptyEntity());
+  const [sortField, setSortField] = useState<keyof T | 'id'>('id');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [itemsPerPage] = useState<number>(10);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [paginatedEntities, setPaginatedEntities] = useState<T[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -115,48 +125,206 @@ export function EntityManagement<T extends BaseEntity>({
     }
   };
 
+  const handleSort = (field: keyof T | 'id') => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  const getSearchField = (): keyof T => {
+    switch (config.entityType.toLowerCase()) {
+      case 'project':
+      case 'startup':
+        return 'name' as keyof T;
+      case 'event':
+        return 'title' as keyof T;
+      case 'news':
+        return 'title' as keyof T;
+      case 'user':
+        return 'username' as keyof T;
+      default:
+        if ('name' in config.emptyEntity()) return 'name' as keyof T;
+        if ('title' in config.emptyEntity()) return 'title' as keyof T;
+        return config.columns[0]?.key || ('id' as keyof T);
+    }
+  };
+
+  const filteredEntities = useMemo(() => {
+    if (!searchTerm.trim()) return entities;
+
+    const searchField = getSearchField();
+    return entities.filter(entity => {
+      const value = entity[searchField];
+      if (value === null || value === undefined) return false;
+      return String(value).toLowerCase().includes(searchTerm.toLowerCase());
+    });
+  }, [entities, searchTerm]);
+
+  const sortedEntities = useMemo(() => {
+    return [...filteredEntities].sort((a, b) => {
+      let valueA: any = sortField === 'id' ? a.id : a[sortField];
+      let valueB: any = sortField === 'id' ? b.id : b[sortField];
+
+      if (valueA === null || valueA === undefined) valueA = '';
+      if (valueB === null || valueB === undefined) valueB = '';
+
+      if (sortField === 'id') {
+        const numA = parseInt(String(valueA), 10);
+        const numB = parseInt(String(valueB), 10);
+        if (!isNaN(numA) && !isNaN(numB)) {
+          return sortDirection === 'asc' ? numA - numB : numB - numA;
+        }
+      }
+
+      if (typeof valueA === 'string' && typeof valueB === 'string' && !isNaN(Number(valueA)) && !isNaN(Number(valueB))) {
+        const numA = Number(valueA);
+        const numB = Number(valueB);
+        return sortDirection === 'asc' ? numA - numB : numB - numA;
+      }
+
+      const strA = typeof valueA === 'string' || typeof valueA === 'number' ? String(valueA).toLowerCase() : '';
+      const strB = typeof valueB === 'string' || typeof valueB === 'number' ? String(valueB).toLowerCase() : '';
+
+      if (sortDirection === 'asc') {
+        return strA.localeCompare(strB);
+      } else {
+        return strB.localeCompare(strA);
+      }
+    });
+  }, [filteredEntities, sortField, sortDirection]);
+
+  useEffect(() => {
+    setTotalItems(sortedEntities.length);
+    setTotalPages(Math.ceil(sortedEntities.length / itemsPerPage));
+
+    setCurrentPage(1);
+  }, [sortedEntities, itemsPerPage]);
+
+  const currentItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return sortedEntities.slice(startIndex, startIndex + itemsPerPage);
+  }, [sortedEntities, currentPage, itemsPerPage]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    const tableElement = document.querySelector('.data-table');
+    if (tableElement) {
+      tableElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const searchFieldName = () => {
+    const field = getSearchField();
+    return field.toString().charAt(0).toUpperCase() + field.toString().slice(1);
+  };
+
   return (
     <div className="management-section">
       <h2>{config.entityType} Management</h2>
-      <button className="add-button" onClick={openAddModal}>
-        <i className="fa-solid fa-plus"></i> Add {config.entityType}
-      </button>
+      <div className="management-toolbar">
+        <button className="add-button" onClick={openAddModal}>
+          <i className="fa-solid fa-plus"></i> Add {config.entityType}
+        </button>
+        <div className="search-container">
+          <input
+            type="text"
+            placeholder={`Search by ${searchFieldName()}...`}
+            value={searchTerm}
+            onChange={handleSearchChange}
+            className="search-input"
+          />
+          <i className="fa-solid fa-search search-icon"></i>
+        </div>
+      </div>
       <table className="data-table">
         <thead>
           <tr>
-            <th>ID</th>
+            <th>
+              ID
+              <button
+                className="sort-button"
+                onClick={() => handleSort('id')}
+                title={sortDirection === 'asc' ? "Sort Z to A" : "Sort A to Z"}
+              >
+                {sortField === 'id' && (
+                  sortDirection === 'asc'
+                    ? <i className="fa-solid fa-arrow-up-z-a"></i>
+                    : <i className="fa-solid fa-arrow-down-z-a"></i>
+                )}
+                {sortField !== 'id' && <i className="fa-solid fa-sort"></i>}
+              </button>
+            </th>
             {config.columns.map(column => (
-              <th key={column.key.toString()}>{column.header}</th>
+              <th key={column.key.toString()}>
+                {column.header}
+                <button
+                  className="sort-button"
+                  onClick={() => handleSort(column.key)}
+                  title={sortDirection === 'asc' ? "Sort Z to A" : "Sort A to Z"}
+                >
+                  {sortField === column.key && (
+                    sortDirection === 'asc'
+                      ? <i className="fa-solid fa-arrow-up-z-a"></i>
+                      : <i className="fa-solid fa-arrow-down-z-a"></i>
+                  )}
+                  {sortField !== column.key && <i className="fa-solid fa-sort"></i>}
+                </button>
+              </th>
             ))}
             <th style={{ textAlign: 'center' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {entities.map(entity => (
-            <tr key={entity.id}>
-              <td>{entity.id}</td>
-              {config.columns.map(column => (
-                <td key={column.key.toString()}>
-                  {column.render
-                    ? column.render(entity[column.key], entity)
-                    : entity[column.key] || 'N/A'}
+          {currentItems.length > 0 ? (
+            currentItems.map(entity => (
+              <tr key={entity.id}>
+                <td>{entity.id}</td>
+                {config.columns.map(column => (
+                  <td key={column.key.toString()}>
+                    {column.render
+                      ? column.render(entity[column.key], entity)
+                      : entity[column.key] || 'N/A'}
+                  </td>
+                ))}
+                <td className="actions">
+                  <button className="action-btn view" onClick={() => openViewModal(entity)}>
+                    <i className="fa-solid fa-eye"></i>
+                  </button>
+                  <button className="action-btn edit" onClick={() => openEditModal(entity)}>
+                    <i className="fa-solid fa-pen"></i>
+                  </button>
+                  <button className="action-btn delete" onClick={() => openDeleteModal(entity)}>
+                    <i className="fa-solid fa-trash"></i>
+                  </button>
                 </td>
-              ))}
-              <td className="actions">
-                <button className="action-btn view" onClick={() => openViewModal(entity)}>
-                  <i className="fa-solid fa-eye"></i>
-                </button>
-                <button className="action-btn edit" onClick={() => openEditModal(entity)}>
-                  <i className="fa-solid fa-pen"></i>
-                </button>
-                <button className="action-btn delete" onClick={() => openDeleteModal(entity)}>
-                  <i className="fa-solid fa-trash"></i>
-                </button>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={config.columns.length + 2} className="no-data">
+                {searchTerm ? 'No results found for your search.' : 'No data available.'}
               </td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
+      {totalItems > 0 && (
+        <div className="pagination-container">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
       <Modal
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
