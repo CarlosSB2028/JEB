@@ -14,6 +14,8 @@ const Card: React.FC<CardProps> = ({ title, icon, description }) => {
       navigate('/ProjectsPage');
     } else if (title === 'Admin Dashboard') {
       navigate('/dashboard');
+    } else if (title === 'Messages') {
+      navigate('/messaging');
     }
   };
 
@@ -21,7 +23,7 @@ const Card: React.FC<CardProps> = ({ title, icon, description }) => {
     <div
       className="homepage-card"
       onClick={handleClick}
-      style={{ cursor: (title === 'Events' || title === 'News' || title === 'Projects' || title === 'Admin Dashboard') ? 'pointer' : 'default' }}
+      style={{ cursor: (title === 'Events' || title === 'News' || title === 'Projects' || title === 'Admin Dashboard' || title === 'Messages') ? 'pointer' : 'default' }}
     >
       <div className="homepage-card-icon">{icon}</div>
       <h3 className="homepage-card-title">{title}</h3>
