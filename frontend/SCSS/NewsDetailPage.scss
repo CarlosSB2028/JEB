@@ -7,22 +7,12 @@
   display: flex;
   align-items: center;
   gap: 0.5em;
-}
-.news-meta {
-  font-style: italic;
-  margin-bottom: 0.5em;
-  display: flex;
-  gap: 0.5em;
-  align-items: center;
-}
-.back-button {
   color: var(--primary-color);
-  transition: color 0.2s, background 0.2s;
 }
 
 .back-button:hover {
-  color: var(--secondary-text-color);
-  background: var(--primary-color-hover);
+  color: var(--primary-color-hover);
+  background: none;
 }
 
 .news-detail-page {
