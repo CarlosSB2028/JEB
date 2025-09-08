@@ -37,6 +37,17 @@ export class MessagesService {
     });
   }
 
+  async getConversation(userId1: number, userId2: number): Promise<Message[]> {
+    return this.messageRepo.find({
+      where: [
+        { sender: { id: userId1 }, receiver: { id: userId2 } },
+        { sender: { id: userId2 }, receiver: { id: userId1 } },
+      ],
+      relations: ['sender', 'receiver'],
+      order: { createdAt: 'ASC' },
+    });
+  }
+
   update(id: number, data: Partial<Message>) {
     return this.messageRepo.update(id, data);
   }
