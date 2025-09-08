@@ -80,10 +80,10 @@ const MessagingPage: React.FC = () => {
       <div className="conversations-panel">
         <div className="conversations-header">
           <h2>Conversations</h2>
-          <button className="new-message-btn" onClick={startNewConversation}>
-            <i className="fa-solid fa-plus"></i> New Message
-          </button>
         </div>
+        <button className="new-message-btn" onClick={startNewConversation}>
+          <i className="fa-solid fa-plus"></i> New Message
+        </button>
         <div className="conversations-list">
           {conversations.map(conv => (
             <div
@@ -124,9 +124,6 @@ const MessagingPage: React.FC = () => {
                   className={`message ${msg.sender === (user?.name || 'Me') ? 'own-message' : 'other-message'}`}
                 >
                   <div className="message-content">
-                    {msg.sender !== (user?.name || 'Me') && (
-                      <div className="message-sender">{msg.sender}</div>
-                    )}
                     <div className="message-text">{msg.text}</div>
                     <div className="message-time">
                       {msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
