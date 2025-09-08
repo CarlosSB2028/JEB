@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn } from 'typeorm';
 import { User } from './user.entity';
 
-@Entity('messages')
+@Entity('message')
 export class Message {
   @PrimaryGeneratedColumn()
   id: number;

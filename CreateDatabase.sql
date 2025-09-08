@@ -85,7 +85,7 @@ CREATE TABLE "event" (
     "target_audience" TEXT
 );
 
-CREATE TABLE "messages" (
+CREATE TABLE "message" (
     "id" INTEGER PRIMARY KEY AUTOINCREMENT,
     "content" TEXT NOT NULL,
     "senderId" INTEGER NOT NULL,
