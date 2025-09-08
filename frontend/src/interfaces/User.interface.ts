@@ -7,6 +7,6 @@ export interface User extends BaseEntity {
   email: string;
   password?: string;
   role: string;
-  founderId?: number;
-  investorId?: number;
+  founder_id?: number;
+  investor_id?: number;
 }
