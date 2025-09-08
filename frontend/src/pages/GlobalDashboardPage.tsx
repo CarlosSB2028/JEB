@@ -12,7 +12,9 @@ import {
   Startup,
   Event,
   News,
-  User
+  User,
+  useStartupOptions,
+  NewsManagement
 } from '../components/EntityConfigurations';
 import { EntityManagement } from '../components/EntityManagement';
 import { KPI } from '../interfaces/KPI.interface';
@@ -76,6 +78,17 @@ const GlobalDashboardPage = () => {
   const [initialLoad, setInitialLoad] = useState<boolean>(true);
   const [userRoleData, setUserRoleData] = useState<PieChartData[]>([]);
   const [projectMaturityData, setProjectMaturityData] = useState<PieChartData[]>([]);
+
+  const startupOptions = useStartupOptions();
+
+  const newsConfigWithOptions = {
+    ...newsConfig,
+    formFields: newsConfig.formFields.map(field =>
+      field.key === 'startup_id'
+        ? { ...field, options: startupOptions }
+        : field
+    ),
+  };
 
   const handleDataChange = () => {
     setDataChanged(true);
@@ -280,7 +293,7 @@ const GlobalDashboardPage = () => {
       case 'events':
         return <EntityManagement config={eventConfig} entities={events} onDataChange={handleDataChange} />;
       case 'news':
-        return <EntityManagement config={newsConfig} entities={news} onDataChange={handleDataChange} />;
+        return <EntityManagement config={newsConfigWithOptions} entities={news} onDataChange={handleDataChange} />;
       case 'users':
         return <EntityManagement config={userConfig} entities={users} onDataChange={handleDataChange} />;
       default:

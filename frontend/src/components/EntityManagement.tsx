@@ -377,9 +377,13 @@ export function EntityManagement<T extends BaseEntity>({
                   required={field.required}
                 >
                   <option value="">{`Select ${field.label}`}</option>
-                  {field.options?.map(option => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
+                  {Array.isArray(field.options) &&
+                    field.options.map(option =>
+                      typeof option === 'string'
+                        ? <option key={option} value={option}>{option}</option>
+                        : <option key={option.value} value={option.value}>{option.label}</option>
+                    )
+                  }
                 </select>
               ) : (
                 <input
@@ -433,9 +437,13 @@ export function EntityManagement<T extends BaseEntity>({
                   required={field.required}
                 >
                   <option value="">{`Select ${field.label}`}</option>
-                  {field.options?.map(option => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
+                  {Array.isArray(field.options) &&
+                    field.options.map(option =>
+                      typeof option === 'string'
+                        ? <option key={option} value={option}>{option}</option>
+                        : <option key={option.value} value={option.value}>{option.label}</option>
+                    )
+                  }
                 </select>
               ) : (
                 <input

@@ -7,9 +7,27 @@ import { Event } from '../interfaces/Event.interface';
 import { News } from '../interfaces/News.interface';
 import { User } from '../interfaces/User.interface';
 import { EntityConfig } from '../interfaces/EntityConfig.interface';
+import { useEffect, useState } from 'react';
 
 export type { Startup, Event, News, User };
 
+export function useStartupOptions() {
+  const [options, setOptions] = useState<{ value: string; label: string }[]>([]);
+  useEffect(() => {
+    fetch('/startups')
+      .then(res => res.json())
+      .then(startups => {
+        setOptions(
+          startups.map((s: { id: string, name: string }) => ({
+            value: s.id,
+            label: s.name,
+          }))
+        );
+      });
+  }, []);
+  console.log('Startup options:', options);
+  return options;
+}
 
 export const ProjectsManagement: React.FC<EntityConfig<Startup>> = ({ config, data, onRefresh }) => {
   return <EntityManagement<Startup> config={config} entities={data} onDataChange={onRefresh} />;
@@ -145,17 +163,17 @@ export const newsConfig: EntityManagementConfig<News> = {
   ],
   formFields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
-    { key: 'summary', label: 'Summary', type: 'textarea', required: true },
-    { key: 'content', label: 'Content', type: 'textarea', required: true, rows: 6 },
-    { key: 'publication_date', label: 'Publication Date', type: 'date', required: true },
-    { key: 'image', label: 'Image URL', type: 'url' },
+    { key: 'news_date', label: 'Publication Date', type: 'date', required: false },
+    { key: 'location', label: 'Location', type: 'text', required: false },
+    { key: 'category', label: 'Content', type: 'textarea', required: false, rows: 6 },
+    { key: 'startup_id', label: 'Startup', type: 'select', required: false, options: [] },
   ],
   viewFields: [
     { key: 'title', label: 'Title' },
     { key: 'summary', label: 'Summary' },
     { key: 'content', label: 'Content' },
-    { key: 'publication_date', label: 'Date', render: (value) => formatDate(value) },
-    { key: 'image', label: 'Image', render: (value) => value ? 
+    { key: 'news_date', label: 'Date', render: (value) => formatDate(value) },
+    { key: 'image', label: 'Image', render: (value) => value ?
       <img src={value} alt="News Image" style={{ maxWidth: '200px', maxHeight: '200px' }} /> : 'N/A' },
   ],
   emptyEntity: () => ({
