@@ -34,6 +34,18 @@ export class MessagesController {
         } as MessageDTO;
     }
 
+    @Get('user/:id')
+    async findByUser(@Param('id') id: number): Promise<MessageDTO[]> {
+    const msgs = await this.messagesService.findByUser(id);
+    return msgs.map((msg) => ({
+        id: msg.id,
+        content: msg.content,
+        senderId: msg.sender?.id ?? msg.sender,
+        receiverId: msg.receiver?.id ?? msg.receiver,
+        timestamp: msg.createdAt,
+    } as MessageDTO));
+    }
+
     @Post()
     async create(@Body() data: Partial<MessageDTO>): Promise<MessageDTO | null> {
     if (!data.senderId || !data.receiverId || !data.content) return null;

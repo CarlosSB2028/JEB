@@ -27,6 +27,16 @@ export class MessagesService {
     return this.messageRepo.findOne({ where: { id } });
   }
 
+  async findByUser(userId: number): Promise<Message[]> {
+    return this.messageRepo.find({
+      where: [
+        { sender: { id: userId } },
+        { receiver: { id: userId } },
+      ],
+      relations: ['sender', 'receiver'],
+    });
+  }
+
   update(id: number, data: Partial<Message>) {
     return this.messageRepo.update(id, data);
   }
