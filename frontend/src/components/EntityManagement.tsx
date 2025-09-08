@@ -2,45 +2,9 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { Modal } from '../pages/GlobalDashboardPage';
 import '../../SCSS/EntityManagement.scss';
-
-export interface BaseEntity {
-  id: number;
-  [key: string]: any;
-}
-
-export interface EntityManagementConfig<T extends BaseEntity> {
-  entityType: string;
-  apiEndpoint: string;
-  columns: {
-    key: keyof T;
-    header: string;
-    render?: (value: any, entity: T) => React.ReactNode;
-  }[];
-  formFields: {
-    key: keyof T;
-    label: string;
-    type: 'text' | 'email' | 'number' | 'textarea' | 'date' | 'select' | 'url';
-    required?: boolean;
-    options?: string[];
-    placeholder?: string;
-    rows?: number;
-  }[];
-  viewFields: {
-    key: keyof T;
-    label: string;
-    render?: (value: any, entity: T) => React.ReactNode;
-  }[];
-  emptyEntity: () => Partial<T>;
-  entityToFormData: (entity: T) => Partial<T>;
-  transformForApi?: (formData: Partial<T>) => any;
-  transformFromApi?: (apiData: any) => Partial<T>;
-}
-
-interface EntityManagementProps<T extends BaseEntity> {
-  config: EntityManagementConfig<T>;
-  entities: T[];
-  onDataChange: () => void;
-}
+import { BaseEntity } from '../interfaces/BaseEntity.interface';
+import { EntityManagementConfig } from '../interfaces/EntityManagementConfig.interface';
+import { EntityManagementProps } from '../interfaces/EntityManagementProps.interface';
 
 export function EntityManagement<T extends BaseEntity>({
   config,
