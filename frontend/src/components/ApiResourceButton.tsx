@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
-
-interface ApiResourceButtonProps {
-  endpoint: string;
-  buttonText: string;
-  modalTitle: string;
-}
+import { ApiResourceButtonProps } from '../interfaces/ApiResourceButtonProps.interface';
 
 const ApiResourceButton: React.FC<ApiResourceButtonProps> = ({ endpoint, buttonText, modalTitle }) => {
   const [data, setData] = useState<any>(null);
