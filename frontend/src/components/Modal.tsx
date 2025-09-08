@@ -1,12 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '../../SCSS/Modal.scss';
-
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  children: React.ReactNode;
-}
+import { ModalProps } from '../interfaces/ModalProps.interface';
 
 export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
   const modalRef = useRef<HTMLDivElement>(null);
@@ -41,7 +35,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
       const scrollY = window.scrollY || window.pageYOffset;
       const windowHeight = window.innerHeight;
 
-      setModalPosition({ top: scrollY + windowHeight / 512 });
+      setModalPosition({ top: scrollY + windowHeight});
     } else {
       document.body.style.overflow = 'auto';
     }
