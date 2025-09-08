@@ -1,28 +1,75 @@
-# name : rules
-#
-# on:
-#   push:
-#     branches-ignore:
-#       - 'ga-ignore-**'
-#   pull_request:
-#     branches-ignore:
-#       - 'ga-ignore-**'
-#
-#
-# env:
-#     MIRROR_URL: ''
-#
-# jobs:
-#   mirror:
-#     runs-on: ubuntu-latest
-#     if: ${{ github.event_name == 'push' }}
-#     steps:
-#       - name: "Checkout"
-#         uses: actions/checkout@v4
-#         with:
-#           fetch-depth: 0
-#       - name: "Mirroring"
-#         uses: pixta-dev/repository-mirroring-action@v1
-#         with:
-#           target_repo_url: ${{ env.MIRROR_URL }}
-#           ssh_private_key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+name: CI (build & docker)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  node-build:
+    name: Build front & back
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 20 + cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+
+      - name: Install
+        working-directory: ${{ matrix.dir }}
+        run: npm ci
+
+      - name: Lint (if present)
+        working-directory: ${{ matrix.dir }}
+        run: |
+          if npm run | grep -qE '^lint(\s|:)'; then npm run lint; else echo "No lint"; fi
+
+      - name: Test (if present)
+        working-directory: ${{ matrix.dir }}
+        run: |
+          if npm run | grep -qE '^test(\s|:)'; then npm test -- --ci || npm test; else echo "No tests"; fi
+
+      - name: Build
+        working-directory: ${{ matrix.dir }}
+        env:
+          TYPEORM_DATABASE: ":memory:"
+        run: |
+          if npm run | grep -qE '^build(\s|:)'; then npm run build; else echo "No build"; fi
+
+  docker-build:
+    name: Dockerfiles compile
+    needs: node-build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.app }}
+          file: ./${{ matrix.app }}/Dockerfile
+          push: false
+          load: false
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
