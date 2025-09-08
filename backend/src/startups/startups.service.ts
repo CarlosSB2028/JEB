@@ -62,7 +62,7 @@ export class StartupsService {
   async findOne(id: number): Promise<StartupDTO | null> {
     const startup = await this.startupRepository.findOne({
       where: { id },
-      relations: ['founders', 'news', 'newsDetails'],
+      relations: ['founders', 'news', 'newsDetail'],
     });
     return startup ? new StartupDTO(startup) : null;
   }
