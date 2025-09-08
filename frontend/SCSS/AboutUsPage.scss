@@ -1,0 +1,235 @@
+// AboutUsPage.scss
+
+.aboutus-page-container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: var(--card-bg-color);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px var(--shadow-color);
+}
+
+.aboutus-title {
+  text-align: center;
+  font-size: 2.5rem;
+  color: var(--primary-color);
+  margin-bottom: 2rem;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.aboutus-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, #eaf6fb 60%, #f7f7fa 100%);
+  border-radius: 16px;
+  padding: 2rem 1rem 1.5rem 1rem;
+  margin-bottom: 2rem;
+}
+
+.aboutus-logo {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1rem;
+}
+
+.aboutus-slogan {
+  font-size: 1.2rem;
+  color: var(--primary-color);
+  font-family: 'Montserrat', sans-serif;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.aboutus-section {
+  margin-bottom: 2rem;
+
+  h2 {
+    font-size: 1.3rem;
+    color: var(--primary-color);
+    margin-bottom: 0.7rem;
+    font-family: 'Montserrat', sans-serif;
+  }
+  p {
+    font-size: 1rem;
+    color: var(--text-color);
+    font-family: 'Open Sans', sans-serif;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.aboutus-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.aboutus-team-card {
+  background: var(--secondary-card-bg-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  padding: 1.2rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.aboutus-team-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.7rem;
+}
+
+.aboutus-team-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.aboutus-team-role {
+  font-size: 0.95rem;
+  color: var(--secondary-text-color);
+}
+
+.aboutus-stories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.aboutus-story-card {
+  background: var(--secondary-card-bg-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  padding: 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.aboutus-story-card:hover {
+  box-shadow: 0 6px 18px var(--shadow-color);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.aboutus-story-img {
+  width: 100%;
+  max-width: 180px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.7rem;
+}
+
+.aboutus-story-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  margin-bottom: 0.3rem;
+}
+
+.aboutus-story-desc {
+  font-size: 0.95rem;
+  color: var(--text-color);
+}
+
+.aboutus-contact {
+  background: #f7f7fa;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 2rem;
+  box-shadow: 0 1px 4px var(--shadow-color);
+}
+
+.aboutus-contact p {
+  color: var(--primary-color);
+}
+
+body.dark-mode .aboutus-contact p {
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .aboutus-page-container {
+    padding: 1rem;
+  }
+  .aboutus-team-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .aboutus-title {
+    font-size: 1.7rem;
+  }
+  .aboutus-banner {
+    padding: 1rem 0.5rem 1rem 0.5rem;
+  }
+  .aboutus-stories-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .aboutus-page-container {
+    padding: 0.5rem;
+    border-radius: 8px;
+  }
+  .aboutus-team-grid {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .aboutus-title {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  .aboutus-banner {
+    padding: 0.5rem;
+    border-radius: 8px;
+  }
+  .aboutus-logo {
+    width: 50px;
+    height: 50px;
+  }
+  .aboutus-section h2 {
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+  }
+  .aboutus-section p {
+    font-size: 0.95rem;
+  }
+  .aboutus-team-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+  }
+  .aboutus-team-name {
+    font-size: 1rem;
+  }
+  .aboutus-team-role {
+    font-size: 0.85rem;
+  }
+  .aboutus-story-img {
+    max-width: 100px;
+    height: 60px;
+  }
+  .aboutus-story-title {
+    font-size: 1rem;
+  }
+  .aboutus-story-desc {
+    font-size: 0.85rem;
+  }
+}

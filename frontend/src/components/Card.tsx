@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CardProps } from '../interfaces/CardProps.interface';
 
-const Card: React.FC<CardProps> = ({ title, icon, description }) => {
+const Card: React.FC<CardProps> = ({ title, icon, description, onClick }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -14,6 +14,8 @@ const Card: React.FC<CardProps> = ({ title, icon, description }) => {
       navigate('/ProjectsPage');
     } else if (title === 'Admin Dashboard') {
       navigate('/dashboard');
+    } else if (onClick) {
+      onClick();
     }
   };
 
@@ -21,7 +23,7 @@ const Card: React.FC<CardProps> = ({ title, icon, description }) => {
     <div
       className="homepage-card"
       onClick={handleClick}
-      style={{ cursor: (title === 'Events' || title === 'News' || title === 'Projects' || title === 'Admin Dashboard') ? 'pointer' : 'default' }}
+      style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
       <div className="homepage-card-icon">{icon}</div>
       <h3 className="homepage-card-title">{title}</h3>
