@@ -170,11 +170,10 @@ export const newsConfig: EntityManagementConfig<News> = {
   ],
   viewFields: [
     { key: 'title', label: 'Title' },
-    { key: 'summary', label: 'Summary' },
-    { key: 'content', label: 'Content' },
     { key: 'news_date', label: 'Date', render: (value) => formatDate(value) },
-    { key: 'image', label: 'Image', render: (value) => value ?
-      <img src={value} alt="News Image" style={{ maxWidth: '200px', maxHeight: '200px' }} /> : 'N/A' },
+    { key: 'location', label: 'Location' },
+    { key: 'category', label: 'Content' },
+    { key: 'startup_id', label: 'Startup' },
   ],
   emptyEntity: () => ({
     title: '',
