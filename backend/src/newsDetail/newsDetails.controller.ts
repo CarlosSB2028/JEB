@@ -2,7 +2,7 @@ import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common'
 import { NewsDetailsService } from './newsDetails.service';
 import { NewsDetailDTO } from './newsDetail.model';
 
-@Controller('news')
+@Controller('newsDetails')
 export class NewsDetailsController {
   constructor(
     private readonly newsDetailsService: NewsDetailsService,

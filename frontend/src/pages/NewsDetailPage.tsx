@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import '../../SCSS/NewsDetailPage.scss';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import ReactMarkdown from 'react-markdown';
 import { NewsItem } from '../interfaces/NewsItem';
 
 const NewsDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [news, setNews] = useState<NewsItem | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
     setIsLoading(true);
-    axios.get('http://localhost:3000/news')
+    axios.get(`http://localhost:3000/news/${id}`)
       .then(res => {
-        const allNews = res.data as any[];
-        const item = allNews.find(n => String(n.id) === String(id));
+        const item: any = res.data;
         if (!item) {
           setError('News not found.');
           setIsLoading(false);
@@ -25,10 +26,7 @@ const NewsDetailPage: React.FC = () => {
           id: item.id,
           title: item.title,
           type: item.category?.toLowerCase() || 'update',
-          description:
-            `Lieu: ${item.location || ''}\n` +
-            `Startup ID: ${item.startup_id || ''}\n` +
-            `Catégorie: ${item.category || ''}`,
+          description: item.description || '',
           date: item.news_date || '',
           link: undefined
         };
@@ -47,10 +45,19 @@ const NewsDetailPage: React.FC = () => {
 
   return (
     <div className="news-detail-page">
+      <button
+        className="back-button"
+        onClick={() => navigate(-1)}
+      >
+        <i className="fa-solid fa-arrow-left"></i> Back
+      </button>
       <h2>{news.title}</h2>
-      <p><strong>Type:</strong> {news.type}</p>
-      <p><strong>Date:</strong> {news.date ? new Date(news.date).toLocaleDateString() : ''}</p>
-      <p><strong>Description:</strong> {news.description}</p>
+      <div className="news-meta">
+        <span>{news.date ? new Date(news.date).toLocaleDateString() : ''}</span>
+        <span>-</span>
+        <span>{news.type}</span>
+      </div>
+      <ReactMarkdown>{news.description || ''}</ReactMarkdown>
       {news.link && (
         <p><a href={news.link} target="_blank" rel="noopener noreferrer">Lien</a></p>
       )}
