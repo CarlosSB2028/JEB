@@ -39,19 +39,31 @@ const adminCard = {
   description: 'Access administrative tools and manage platform content.'
 };
 
+const founderCard = {
+  title: 'Founder Dashboard',
+  icon: <i className="fa-solid fa-rocket"></i>,
+  description: 'Access your founder portal, manage your profile and explore opportunities.'
+};
+
 const HomePage = () => {
   const { user } = useAuth();
 
-  const { isAdmin, displayCards } = useMemo(() => {
+  const { isAdmin, isFounder, displayCards } = useMemo(() => {
     const isAdmin = user?.role === 'admin';
+    const isFounder = user?.role === 'founder';
     let cards = [...cardsData];
 
     if (isAdmin) {
       console.log('Adding admin card at the beginning');
-      cards = [adminCard, ...cardsData];
+      cards = [adminCard, ...cards];
     }
 
-    return { isAdmin, displayCards: cards };
+    if (isFounder) {
+      console.log('Adding founder card at the beginning');
+      cards = [founderCard, ...cards];
+    }
+
+    return { isAdmin, isFounder, displayCards: cards };
   }, [user]);
 
   return (
@@ -63,7 +75,7 @@ const HomePage = () => {
         </div>
         {user && (
           <div className="user-info">
-            Logged in as: {user.name} {isAdmin ? '(Admin)' : ''}
+            Logged in as: {user.name} {isAdmin ? '(Admin)' : isFounder ? '(Founder)' : ''}
           </div>
         )}
       </div>
