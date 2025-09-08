@@ -1,0 +1,74 @@
+// Card.scss
+
+.card {
+  background: var(--secondary-card-bg-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0.5rem 0;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 4px 16px var(--shadow-color);
+  }
+
+  .card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+  }
+
+  .card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.7rem;
+    color: var(--text-color);
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .card-description {
+    font-size: 1rem;
+    color: var(--secondary-text-color);
+    font-family: 'Open Sans', sans-serif;
+  }
+}
+
+@media (max-width: 900px) {
+  .card {
+    padding: 1.2rem 0.8rem;
+    .card-icon {
+      font-size: 2rem;
+    }
+    .card-title {
+      font-size: 1.1rem;
+    }
+    .card-description {
+      font-size: 0.95rem;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 0.7rem 0.3rem;
+    border-radius: 8px;
+    .card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .card-title {
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+    .card-description {
+      font-size: 0.9rem;
+    }
+  }
+}
