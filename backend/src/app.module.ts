@@ -11,6 +11,8 @@ import { PartnersModule } from './partners/partners.module';
 import { NewsModule } from './news/news.module';
 import { EventsModule } from './events/events.module';
 import { NewsDetailsModule } from './newsDetail/newsDetails.module';
+import { OpportunitiesModule } from './opportunities/opportunities.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 import { User } from './entities/user.entity';
 import { Investor } from './entities/investor.entity';
@@ -38,6 +40,14 @@ import { FoundersController } from './founders/founders.controller';
 import { NewsDetailsController } from './newsDetail/newsDetails.controller';
 
 import { MigrationService } from './migration/migration.service';
+import { FounderUserLinkerService } from './migration/founder-user-linker.service';
+import { StartupMigrationService } from './migration/startup.migration.service';
+import { EventMigrationService } from './migration/event.migration.service';
+import { FounderMigrationService } from './migration/founder.migration.service';
+import { NewsMigrationService } from './migration/news.migration.service';
+import { PartnerMigrationService } from './migration/partner.migration.service';
+import { InvestorMigrationService } from './migration/investor.migration.service';
+import { UserMigrationService } from './migration/user.migration.service';
 
 @Module({
   imports: [
@@ -54,6 +64,7 @@ import { MigrationService } from './migration/migration.service';
             logging: true,
         }),
     }),
+    TypeOrmModule.forFeature([User, Founder, Investor, Startup, Partner, News, NewsDetail, Event]), // Ajout de toutes les entités
     AuthModule,
     UsersModule,
     StartupsModule,
@@ -63,10 +74,20 @@ import { MigrationService } from './migration/migration.service';
     NewsModule,
     EventsModule,
     NewsDetailsModule,
+    OpportunitiesModule,
+    DashboardModule,
   ],
   controllers: [FoundersController, NewsDetailsController, UsersController, InvestorsController, StartupsController, PartnersController, NewsController, EventsController],
   providers: [
     MigrationService,
+    FounderUserLinkerService,
+    StartupMigrationService,
+    EventMigrationService,
+    FounderMigrationService,
+    NewsMigrationService,
+    PartnerMigrationService,
+    InvestorMigrationService,
+    UserMigrationService,
   ],
 })
 export class AppModule {}
