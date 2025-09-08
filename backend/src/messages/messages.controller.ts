@@ -36,21 +36,24 @@ export class MessagesController {
 
     @Post()
     async create(@Body() data: Partial<MessageDTO>): Promise<MessageDTO | null> {
-        if (!data.senderId || !data.receiverId || !data.content) return null;
-        const msg = await this.messagesService.createMessage({
-            senderId: { id: data.senderId } as any,
-            receiverId: { id: data.receiverId } as any,
-            content: data.content,
-        });
-        if (!msg) return null;
-        return {
-            id: msg.id,
-            content: msg.content,
-            senderId: msg.sender?.id ?? msg.sender,
-            receiverId: msg.receiver?.id ?? msg.receiver,
-            timestamp: msg.createdAt ?? msg.createdAt,
-        } as MessageDTO;
+    if (!data.senderId || !data.receiverId || !data.content) return null;
+
+    const msg = await this.messagesService.createMessage({
+        senderId: data.senderId,
+        receiverId: data.receiverId,
+        content: data.content,
+    });
+
+    if (!msg) return null;
+    return {
+        id: msg.id,
+        content: msg.content,
+        senderId: msg.sender?.id ?? msg.sender,
+        receiverId: msg.receiver?.id ?? msg.receiver,
+        timestamp: msg.createdAt,
+    } as MessageDTO;
     }
+
 
     @Put(':id')
     async update(@Param('id') id: number, @Body() data: Partial<MessageDTO>): Promise<MessageDTO | null> {
