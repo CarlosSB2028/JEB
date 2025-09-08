@@ -46,6 +46,21 @@ export class MessagesController {
     } as MessageDTO));
     }
 
+    @Get('conversation/:id1/:id2')
+    async getConversation(
+        @Param('id1') id1: number,
+        @Param('id2') id2: number
+    ): Promise<MessageDTO[]> {
+        const msgs = await this.messagesService.getConversation(id1, id2);
+        return msgs.map((msg) => ({
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.sender?.id ?? msg.sender,
+            receiverId: msg.receiver?.id ?? msg.receiver,
+            timestamp: msg.createdAt,
+        } as MessageDTO));
+    }
+
     @Post()
     async create(@Body() data: Partial<MessageDTO>): Promise<MessageDTO | null> {
     if (!data.senderId || !data.receiverId || !data.content) return null;
