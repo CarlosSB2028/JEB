@@ -71,11 +71,11 @@
   transition: background-color 0.2s;
 
   &:hover {
-    background-color: rgba(var(--primary-color-rgb), 0.05);
+    background-color: rgba(var(--primary-color-rgb), 0.3);
   }
 
   &.active {
-    background-color: rgba(var(--primary-color-rgb), 0.15);
+    background-color: rgba(var(--primary-color-rgb), 0.4);
     border-left: 3px solid var(--primary-color);
   }
 }
@@ -84,7 +84,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: rgba(var(--primary-color-rgb), 0.2);
+  background-color: rgba(var(--primary-color-rgb), 0.3);
   margin-right: 12px;
   display: flex;
   align-items: center;
@@ -129,6 +129,7 @@
   display: flex;
   flex-direction: column;
   background-color: var(--background-color);
+  border-left: 2px solid rgba(var(--primary-color-rgb), 0.7);
 }
 
 .chat-header {
@@ -149,11 +150,11 @@
   align-items: center;
   justify-content: center;
   color: var(--text-color);
-  
+
   i {
     margin-bottom: 15px;
   }
-  
+
   p {
     font-size: 1.1rem;
   }
@@ -165,6 +166,7 @@
   flex-direction: column;
   scroll-behavior: smooth;
   gap: 1px;
+  background-color: var(--card-bg-color-light);
 }
 
 .message {
