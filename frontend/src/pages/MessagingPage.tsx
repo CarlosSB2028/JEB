@@ -9,8 +9,14 @@ const MessagingPage: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [userConversations, setUserConversations] = useState<any>(null);
-
   const [conversations, setConversations] = useState<Array<{ id: string, name: string, lastMessage: string, unread: number }>>([]);
+
+  // Popup state
+  const [showPopup, setShowPopup] = useState(false);
+  const [searchName, setSearchName] = useState('');
+  const [searchResults, setSearchResults] = useState<Array<{id: number, name: string, email: string}>>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState('');
 
   useEffect(() => {
     if (!user?.id) return;
@@ -62,11 +68,9 @@ const MessagingPage: React.FC = () => {
 
   useEffect(() => {
     if (!selectedConversation || !user?.id) return;
-    // Fetch messages for the selected conversation
     fetch(`http://localhost:3000/messages/conversation/${user.id}/${selectedConversation}`)
       .then(res => res.json())
       .then(data => {
-        // Map backend messages to local format
         const mappedMsgs = (data || []).map((msg: any) => ({
           id: String(msg.id),
           sender: msg.senderId !== undefined ? String(msg.senderId) : (msg.sender || 'Unknown'),
@@ -118,8 +122,56 @@ const MessagingPage: React.FC = () => {
     console.log('Message sent from:', user?.name, 'to conversation ID:', selectedConversation, 'Content:', message);
   };
 
+  // Popup logic
   const startNewConversation = () => {
-    alert('This feature will be implemented with the backend integration');
+    setShowPopup(true);
+    setSearchName('');
+    setSearchResults([]);
+    setSearchError('');
+  };
+
+  // Real-time search effect
+  useEffect(() => {
+    if (!showPopup) return;
+    if (searchName.trim().length === 0) {
+      setSearchResults([]);
+      setSearchError('');
+      console.log('Search name is empty, clearing results.');
+      return;
+    }
+    setSearchLoading(true);
+    setSearchError('');
+    const timeout = setTimeout(async () => {
+      try {
+        console.log('Searching users with name:', searchName);
+        const res = await fetch(`http://localhost:3000/users/search/${searchName}`);
+        const data = await res.json();
+        console.log('Raw search response:', data);
+        const users = Array.isArray(data) ? data : [];
+        console.log('Search results:', users);
+        setSearchResults(users);
+        if (users.length === 0) setSearchError('No users found.');
+      } catch (err) {
+        setSearchError('Error searching users.');
+        setSearchResults([]);
+        console.error('Error fetching users for conversation:', err);
+      }
+      setSearchLoading(false);
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [searchName, showPopup]);
+
+  const handleSelectUser = (userObj: {id: number, name: string, email: string}) => {
+    setShowPopup(false);
+    setSelectedConversation(String(userObj.id));
+    setConversations(prev => {
+      if (prev.some(c => c.id === String(userObj.id))) return prev;
+      return [
+        ...prev,
+        { id: String(userObj.id), name: userObj.name, lastMessage: '', unread: 0 }
+      ];
+    });
   };
 
   const scrollToBottom = () => {
@@ -211,6 +263,39 @@ const MessagingPage: React.FC = () => {
           </>
         )}
       </div>
+
+      {/* Popup for new message */}
+      {showPopup && (
+        <div className="popup-overlay" style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+        }}>
+          <div className="popup-content" style={{
+            background: '#fff', padding: 24, borderRadius: 8, minWidth: 320, boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
+          }}>
+            <h3>Start New Conversation</h3>
+            <input
+              type="text"
+              placeholder="Enter name..."
+              value={searchName}
+              onChange={e => setSearchName(e.target.value)}
+              style={{ width: '100%', marginBottom: 8, padding: 8 }}
+              autoFocus
+            />
+            {searchLoading && <div style={{ marginBottom: 8 }}>Searching...</div>}
+            {searchError && <div style={{ color: 'red', marginBottom: 8 }}>{searchError}</div>}
+            <ul style={{ listStyle: 'none', padding: 0, maxHeight: 150, overflowY: 'auto' }}>
+              {searchResults.map(u => (
+                <li key={u.id} style={{ padding: 6, cursor: 'pointer', borderBottom: '1px solid #eee' }}
+                  onClick={() => handleSelectUser(u)}>
+                  <strong>{u.name}</strong> <span style={{ color: '#888' }}>({u.email})</span>
+                </li>
+              ))}
+            </ul>
+            <button onClick={() => setShowPopup(false)} style={{ marginTop: 8 }}>Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

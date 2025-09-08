@@ -37,6 +37,14 @@ export class UsersService {
     return user ? new UserDTO(user) : null;
   }
 
+  async findByName(name: string): Promise<UserDTO[]> {
+    const users = await this.userRepository
+      .createQueryBuilder('user')
+      .where('LOWER(user.name) LIKE :name', { name: `%${name.toLowerCase()}%` })
+      .getMany();
+    return users.map((user) => new UserDTO(user));
+  }
+
   async create(data: Partial<UserDTO>): Promise<UserDTO | null> {
     try {
       if (data.password) {

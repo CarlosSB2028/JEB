@@ -34,6 +34,11 @@ export class UsersController {
     return this.usersService.findOne(id);
   }
 
+  @Get('search/:name')
+  async searchByName(@Param('name') name: string): Promise<UserDTO[]> {
+    return this.usersService.findByName(name);
+  }
+
   @Post()
   async create(@Body() data: Partial<UserDTO>): Promise<UserDTO | null> {
     return this.usersService.create(data);
