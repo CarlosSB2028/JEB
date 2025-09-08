@@ -1,11 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-
-interface CardProps {
-  title: string;
-  icon: React.ReactNode;
-  description: string;
-}
+import { CardProps } from '../interfaces/CardProps.interface';
 
 const Card: React.FC<CardProps> = ({ title, icon, description }) => {
   const navigate = useNavigate();
