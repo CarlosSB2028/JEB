@@ -3,7 +3,6 @@ import axios from 'axios';
 import { Modal } from '../pages/GlobalDashboardPage';
 import '../../SCSS/EntityManagement.scss';
 import { BaseEntity } from '../interfaces/BaseEntity.interface';
-import { EntityManagementConfig } from '../interfaces/EntityManagementConfig.interface';
 import { EntityManagementProps } from '../interfaces/EntityManagementProps.interface';
 
 export function EntityManagement<T extends BaseEntity>({

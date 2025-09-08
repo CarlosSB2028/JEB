@@ -1,4 +1,4 @@
-import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
+import { useState, useEffect, FormEvent, ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import axios from 'axios';
@@ -23,7 +23,7 @@ const RegisterPage = () => {
 
  const fetchUsers = (page: number = 1) => {
   setIsLoading(true);
-  axios.get<UserResponse>(`http://localhost:3000/users?page=${page}&limit=10`)
+  axios.get<User>(`http://localhost:3000/users?page=${page}&limit=10`)
     .then((response) => {
       setUsers(response.data.users || []);
       setTotalPages(response.data.pages || 1);
@@ -59,6 +59,7 @@ const RegisterPage = () => {
 
         login({
           id: response.data.id || response.data.user?.id || 0,
+          username: response.data.username || response.data.user?.username || username,
           name: response.data.name || response.data.user?.name || username,
           email: response.data.email || response.data.user?.email || email,
           password: '',

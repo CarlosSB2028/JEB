@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import '../../SCSS/NewsFeed.scss';
 import { NewsItem } from '../interfaces/NewsItem';
 import { NewsFeedProps } from '../interfaces/NewsFeedProps.interface';

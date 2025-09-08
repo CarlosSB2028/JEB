@@ -1,7 +1,6 @@
 import React from 'react';
 import { EntityManagement } from './EntityManagement';
 import { formatDate } from '../utils/formatters';
-import { BaseEntity } from '../interfaces/BaseEntity.interface';
 import { EntityManagementConfig } from '../interfaces/EntityManagementConfig.interface';
 import { Startup } from '../interfaces/Startup.interface';
 import { Event } from '../interfaces/Event.interface';

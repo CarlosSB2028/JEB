@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import jebLogo from '../assets/logo.png';
 import { useAuth } from '../AuthContext';
 

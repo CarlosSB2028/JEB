@@ -1,6 +1,5 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ProjectList } from '../interfaces/Project.interface';
 import { ProjectCardProps } from '../interfaces/ProjectCardProps.interface';
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
