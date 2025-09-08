@@ -1,4 +1,21 @@
 .back-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2em;
+  margin-bottom: 1em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.news-meta {
+  font-style: italic;
+  margin-bottom: 0.5em;
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+}
+.back-button {
   color: var(--primary-color);
   transition: color 0.2s, background 0.2s;
 }
