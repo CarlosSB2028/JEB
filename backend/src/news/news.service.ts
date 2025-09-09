@@ -3,12 +3,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { News } from '../entities/news.entity';
 import { NewsDTO } from './news.model';
+import { NewsDetail } from '../entities/newsDetail.entity';
 
 @Injectable()
 export class NewsService {
   constructor(
     @InjectRepository(News)
     private readonly newsRepository: Repository<News>,
+    @InjectRepository(NewsDetail)
+    private readonly newsDetailRepository: Repository<NewsDetail>,
   ) {}
 
   async findAll(): Promise<NewsDTO[]> {
@@ -21,7 +24,17 @@ export class NewsService {
       where: { id },
       relations: ['startup'],
     });
-    return newsItem ? new NewsDTO(newsItem) : null;
+    if (!newsItem) return null;
+
+    const newsDetail = await this.newsDetailRepository.findOne({
+      where: { title: newsItem.title },
+    });
+
+    const dto = new NewsDTO(newsItem);
+    if (newsDetail) {
+      dto.description = newsDetail.description;
+    }
+    return dto;
   }
 
   async create(data: Partial<NewsDTO>): Promise<NewsDTO> {
