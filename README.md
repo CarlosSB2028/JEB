@@ -1,52 +1,53 @@
 # Survivor_mirror
 
-This repository is a **mirror** of another project. It keeps a copy of the original in sync **and** provides a standardized way to run the app locally with **Docker** (hot-reload in dev) or in **prod-like** mode (built images).
+This repository is a **mirror** of another project. It keeps a copy of the original in sync **and** provides a standardized way to run the app locally with **Docker** (hot-reload for development) or in a **prod-like** mode (built images).
 
 ---
 
-## 🔧 Prérequis
+## 🔧 Prerequisites
 
-- Docker Desktop (ou Docker Engine) + Compose v2
+- Docker Desktop (or Docker Engine) + Compose v2
 - Git
-- Ports libres : **3000** (API), **8080** (Front dev), **5173** (Front preview)
+- Free ports: **3000** (API), **8080** (Frontend dev), **5173** (Frontend preview)
 
 ---
 
-## 🚀 Démarrage rapide
+## 🚀 Quick start
 
-### Mode Développement — *hot-reload via Docker*
+### Development mode — hot-reload via Docker
 
-Lance **Nest (watch)** et **Vite (HMR)** dans des conteneurs. Toute modification de code est prise en compte automatiquement.
+Run Nest (watch) and Vite (HMR) inside containers. Code changes are picked up automatically.
 
 ```bash
-# depuis la racine du repo
+# from the repository root
 mkdir -p backend/data/sqlite
+./destroyDB.sh
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
 
-Front (Vite dev) : http://localhost:8080
+Frontend (Vite dev): http://localhost:8080
 
-API (Nest) : http://localhost:3000
+API (Nest): http://localhost:3000
 
 Notes
 
-Le front proxifie les appels API (/startups, /events, /partners, /investors, /auth, /users, /news) vers http://backend:3000 (nom de service Docker).
+The frontend proxies API requests (/startups, /events, /partners, /investors, /auth, /users, /news) to http://backend:3000 (the Docker service name).
 
-La base SQLite est persistée dans backend/data/sqlite/app.sqlite (bind-mount vers /data/sqlite dans le conteneur).
+The SQLite database is persisted at `backend/data/sqlite/app.sqlite` (bind-mounted to `/data/sqlite` inside the container).
 
-### Mode Prod-like — images buildées + vite preview
+### Prod-like mode — built images + Vite preview
 
-Simule une “préprod” locale simple : front pré-compilé (vite preview) + API en Node prod.
+Simulates a small "preprod" locally: pre-built frontend served with `vite preview` and API running as production Node.
 
 ```bash
 docker compose up -d --build
 ```
 
-Front (preview) : http://localhost:5173
+Frontend (preview): http://localhost:5173
 
-API (Nest) : http://localhost:3000
+API (Nest): http://localhost:3000
 
-En prod-like, le front (5173) et l’API (3000) sont sur des origines différentes. Activez CORS côté Nest si nécessaire :
+In prod-like mode the frontend (5173) and API (3000) are served from different origins; enable CORS in Nest if needed:
 
 ```ts
 // backend/src/main.ts
@@ -55,13 +56,13 @@ app.enableCors({ origin: true, credentials: true });
 await app.listen(3000);
 ```
 
-## 🗂️ Structure du projet
+## 🗂️ Project structure
 
 ```
 backend/                 # NestJS (TypeScript)
   ├─ src/
   ├─ package.json
-  └─ data/sqlite/        # <-- fichier DB local (app.sqlite)
+  └─ data/sqlite/        # <-- local DB file (app.sqlite)
 frontend/                # Vite / React / TypeScript
   ├─ public/
   ├─ SCSS/
@@ -79,42 +80,42 @@ frontend/                # Vite / React / TypeScript
   ├─ package.json
   ├─ tsconfig*.json
   └─ vite.config.ts
-docker-compose.yml       # prod-like (images buildées)
-docker-compose.dev.yml   # dev (hot-reload dans les conteneurs)
+docker-compose.yml       # prod-like (built images)
+docker-compose.dev.yml   # dev (hot-reload inside containers)
 ```
 
-## ⚙️ Configuration Frontend
+## ⚙️ Frontend configuration
 
-Le frontend est développé avec React + TypeScript, buildé avec Vite.
+The frontend is built with React + TypeScript using Vite.
 
-Prérequis (exécution hors Docker, facultatif)
+Optional requirements (when running outside Docker)
 Node.js ≥ 16
 
 npm ≥ 8
 
-Installation (hors Docker)
+Installation (outside Docker)
 
 ```bash
 cd frontend
 npm install
 ```
 
-Scripts utiles (hors Docker)
+Useful scripts (outside Docker)
 
-- Dev : `npm run dev` → http://localhost:8080
+- Dev: `npm run dev` → http://localhost:8080
 
-- Build : `npm run build` → génère `dist/`
+- Build: `npm run build` → generates `dist/`
 
-- Preview : `npm run preview` → http://localhost:5173
+- Preview: `npm run preview` → http://localhost:5173
 
-### Vite & Proxy
+### Vite & proxy
 
-`vite.config.ts` utilise une cible de proxy adaptative :
+`vite.config.ts` uses an adaptive proxy target:
 
-- Dev Docker : `PROXY_TARGET=http://backend:3000` (défini via compose dev)
-- Hors Docker : fallback `http://localhost:3000`
+- Dev Docker: `PROXY_TARGET=http://backend:3000` (set by the dev compose)
+- Outside Docker: fallback `http://localhost:3000`
 
-Extrait :
+Excerpt:
 
 ```ts
 import { defineConfig, loadEnv } from 'vite';
@@ -143,77 +144,77 @@ export default defineConfig(({ mode }) => {
 });
 ```
 
-### Styles SCSS
+### SCSS styles
 
-`SCSS/index.scss` importe vos fichiers SCSS (ex. `Navigation.scss`).
+`SCSS/index.scss` imports your SCSS files (e.g. `Navigation.scss`).
 
-Importez `index.scss` dans vos composants/pages pour appliquer les styles.
+Import `index.scss` into your components/pages to enable styles.
 
-### Routage (React Router)
+### Routing (React Router)
 
-Routes exemples :
+Example routes:
 
 - `/HomePage` → `HomePage.tsx`
 
 - `/RegisterPage` → `RegisterPage.tsx`
 
-Ajoutez vos pages dans `src/pages`, déclarez les routes dans `App.tsx`, et ajoutez des liens dans `components/Navigation.tsx`.
+Add pages under `src/pages`, register routes in `App.tsx`, and add links in `components/Navigation.tsx`.
 
-## ⚙️ Configuration Backend
+## ⚙️ Backend configuration
 
-NestJS avec TypeORM et SQLite.
+NestJS with TypeORM and SQLite.
 
-Chemin DB standardisé : `/data/sqlite/app.sqlite`
+Standard DB path: `/data/sqlite/app.sqlite`
 
-Dev : bind-mount `./backend/data/sqlite:/data/sqlite`
+Dev: bind-mount `./backend/data/sqlite:/data/sqlite`
 
-Prod-like : même bind-mount pour conserver vos données locales
+Prod-like: same bind-mount to keep local data
 
-Scripts backend (hors Docker)
+Backend scripts (outside Docker)
 
-- Dev watch : `npm run start:dev`
+- Dev watch: `npm run start:dev`
 
-- Build : `npm run build`
+- Build: `npm run build`
 
-- Prod : `npm run start:prod` (exécute le build compilé)
+- Prod: `npm run start:prod` (runs the compiled build)
 
-En Docker, ces scripts sont orchestrés par les fichiers compose.
+These scripts are orchestrated by the compose files when running in Docker.
 
-## 🧰 Commandes Docker utiles
+## 🧰 Useful Docker commands
 
 ```bash
 # Dev (hot-reload)
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 
-# Logs dev
+# Dev logs
 docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f backend
 docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f frontend
 
 # Prod-like
 docker compose up -d --build
 
-# Arrêt
+# Stop
 docker compose -f docker-compose.yml -f docker-compose.dev.yml down   # dev
 docker compose down                                                   # prod-like
 
-# Nettoyer volumes (⚠️ supprime la DB locale)
+# Clean volumes (⚠️ deletes the local DB)
 docker compose down -v
 ```
 
-## 🧯 Dépannage
+## 🧯 Troubleshooting
 
 EADDRINUSE :3000
-Un process local occupe déjà le port 3000. Arrêtez-le ou mappez un autre port (ex. `3001:3000`).
+A local process is occupying port 3000. Stop it or map another host port (e.g. `3001:3000`).
 
-ECONNREFUSED 127.0.0.1:3000 dans le front Docker
-Dans un conteneur, 127.0.0.1 = le conteneur lui-même. Le proxy doit viser `http://backend:3000`.
+ECONNREFUSED 127.0.0.1:3000 from the frontend container
+Inside a container `127.0.0.1` refers to the container itself. The proxy must target `http://backend:3000`.
 
 ENOTFOUND backend
-Vérifiez que le proxy cible bien le nom de service Docker : `backend`.
+Check that the proxy is pointing to the correct Docker service name: `backend`.
 
-EBUSY: rmdir '/app/dist' en dev
-Ne montez pas `/app/dist` en volume. Le compose dev fourni n’applique aucun bind sur dist.
+EBUSY: rmdir '/app/dist' in dev
+Do not mount `/app/dist` as a volume. The provided dev compose does not bind-mount `dist`.
 
 SQLITE_CANTOPEN / ERR_INVALID_ARG_TYPE
-Assurez-vous que `TYPEORM_DATABASE=/data/sqlite/app.sqlite` est défini et que le dossier est monté :
+Make sure `TYPEORM_DATABASE=/data/sqlite/app.sqlite` is defined and the folder is mounted:
 `./backend/data/sqlite:/data/sqlite`.
