@@ -1,6 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { Founder } from './founder.entity';
 import { Investor } from './investor.entity';
+import { Message } from './message.entity';
 
 @Entity('user')
 export class User {
@@ -26,4 +27,10 @@ export class User {
   @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'investor_id' })
   investor?: Investor;
+
+  @OneToMany(() => Message, (message) => message.sender)
+  sentMessages: Message[];
+
+  @OneToMany(() => Message, (message) => message.receiver)
+  receivedMessages: Message[];
 }

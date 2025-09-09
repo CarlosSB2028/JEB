@@ -11,6 +11,7 @@ import { PartnersModule } from './partners/partners.module';
 import { NewsModule } from './news/news.module';
 import { EventsModule } from './events/events.module';
 import { NewsDetailsModule } from './newsDetail/newsDetails.module';
+import { MessagesModule } from './messages/messages.module';
 import { OpportunitiesModule } from './opportunities/opportunities.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 
@@ -22,6 +23,7 @@ import { Partner } from './entities/partner.entity';
 import { News } from './entities/news.entity';
 import { NewsDetail } from './entities/newsDetail.entity';
 import { Event } from './entities/event.entity';
+import { Message } from './entities/message.entity';
 
 import { APIInvestorsController } from './investors.controller';
 import { APIStartupsController } from './startups.controller';
@@ -38,6 +40,7 @@ import { EventsController } from './events/events.controller';
 import { UsersController } from './users/users.controller';
 import { FoundersController } from './founders/founders.controller';
 import { NewsDetailsController } from './newsDetail/newsDetails.controller';
+import { MessagesController } from './messages/messages.controller';
 
 import { MigrationService } from './migration/migration.service';
 import { FounderUserLinkerService } from './migration/founder-user-linker.service';
@@ -58,7 +61,7 @@ import { UserMigrationService } from './migration/user.migration.service';
         useFactory: (configService: ConfigService) => ({
             type: 'sqlite',
             database: configService.get<string>('DATABASE_URL'),
-            entities: [User, Founder, Investor, Startup, Partner, News, NewsDetail, Event],
+            entities: [User, Founder, Investor, Startup, Partner, News, NewsDetail, Event, Message],
             autoLoadEntities: true,
             synchronize: true,
             logging: true,
@@ -76,8 +79,9 @@ import { UserMigrationService } from './migration/user.migration.service';
     NewsDetailsModule,
     OpportunitiesModule,
     DashboardModule,
+    MessagesModule,
   ],
-  controllers: [FoundersController, NewsDetailsController, UsersController, InvestorsController, StartupsController, PartnersController, NewsController, EventsController],
+  controllers: [MessagesController, FoundersController, NewsDetailsController, UsersController, InvestorsController, StartupsController, PartnersController, NewsController, EventsController],
   providers: [
     MigrationService,
     FounderUserLinkerService,

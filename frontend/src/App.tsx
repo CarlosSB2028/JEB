@@ -13,6 +13,8 @@ import NewsPage from './pages/NewsPage';
 import NewsDetailPage from './pages/NewsDetailPage';
 import GlobalDashboardPage from './pages/GlobalDashboardPage';
 import FounderPage from './pages/FounderPage';
+import MessagingPage from './pages/MessagingPage';
+import AboutUsPage from './pages/AboutUsPage';
 
 const App: React.FC = () => {
   return (
@@ -33,6 +35,8 @@ const App: React.FC = () => {
               <Route path="/news/:id" element={<NewsDetailPage />} />
               <Route path="/dashboard" element={<GlobalDashboardPage />} />
               <Route path="/founder" element={<FounderPage />} />
+              <Route path="/messaging" element={<MessagingPage />} />
+              <Route path="/about-us" element={<AboutUsPage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>
           </main>

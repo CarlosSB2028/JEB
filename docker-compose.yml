@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    command: >
+      sh -lc "mkdir -p /data/sqlite && node dist/src/main.js"
+    volumes:
+      - ./backend/data/sqlite:/data/sqlite
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL}
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    ports:
+      - "5173:5173"

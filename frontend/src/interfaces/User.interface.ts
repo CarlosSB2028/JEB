@@ -1,5 +1,7 @@
 import { BaseEntity } from './BaseEntity.interface';
 
+import { Message } from "./Messages.interface";
+
 export interface User extends BaseEntity {
   id: number;
   username: string;
@@ -7,6 +9,7 @@ export interface User extends BaseEntity {
   email: string;
   password?: string;
   role: string;
-  founder_id?: number;
-  investor_id?: number;
+  founderId?: number;
+  investorId?: number;
+  messages: Message[];
 }

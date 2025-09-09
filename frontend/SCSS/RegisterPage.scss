@@ -8,6 +8,30 @@
   align-items: flex-start;
   justify-content: center;
 }
+@media (max-width: 900px) {
+  .register-page-container {
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+    padding: 12px;
+  }
+  .register-form-section {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .register-page-container {
+    padding: 6px;
+    gap: 10px;
+  }
+  .register-form-section {
+    max-width: 100%;
+  }
+  .register-form {
+    padding: 10px;
+  }
+}
 
 .register-form-section {
   flex: 3;

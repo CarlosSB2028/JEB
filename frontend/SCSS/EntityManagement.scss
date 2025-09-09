@@ -7,6 +7,12 @@
   margin-bottom: 2rem;
   box-shadow: 0 2px 8px var(--shadow-color);
 
+  .data-table {
+    max-width: 100%;
+    overflow-x: auto;
+    display: block;
+  }
+
   h2 {
     margin-top: 0;
     margin-bottom: 1.5rem;
@@ -191,6 +197,30 @@
 @media (max-width: 768px) {
   .management-section {
     padding: 1rem;
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .management-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+      .add-button {
+        width: 100%;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.9rem;
+      }
+      .search-container {
+        max-width: 100%;
+        min-width: 120px;
+        .search-input {
+          padding: 0.5rem 0.7rem 0.5rem 2rem;
+          font-size: 0.9rem;
+        }
+      }
+    }
 
     .data-table {
       font-size: 0.85rem;

@@ -36,9 +36,11 @@
   --text-color: #333;
   --secondary-text-color: #D5A8F2;
   --card-bg-color: #f8cacf;
+  --card-bg-color-light: #f7d9dc;
   --secondary-card-bg-color: #f8b6b6;
   --shadow-color: rgba(193, 74, 242, 0.5);
   --primary-color: #f18585;
+  --primary-color-dark: #d66d6d;
   --primary-color-hover: #cb90f1;
   --primary-color-rgb: 241, 133, 133;
   --secondary-bg-color: #e4bef8;
@@ -65,6 +67,7 @@ body.dark-theme {
   --text-color: #ecf0f1;
   --secondary-text-color: #eff1f1;
   --card-bg-color: #34495e;
+  --card-bg-color-light: #3d5369;
   --secondary-card-bg-color: #304166;
   --shadow-color: rgba(0, 0, 0, 0.3);
   --primary-color: #3498db;
@@ -102,6 +105,7 @@ body.dark-theme {
 @import './GlobalDashboardCharts.scss';
 @import './GlobalDashboardPage.scss';
 @import './DocumentManagement.scss';
+@import './MessagingPage.scss';
 
 body.modal-open {
   .nav-container {

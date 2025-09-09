@@ -1,0 +1,75 @@
+// ProjectCard.scss
+
+.project-card {
+  background: var(--secondary-card-bg-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--shadow-color);
+  padding: 2rem 1.5rem;
+  margin: 1rem auto;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 4px 16px var(--shadow-color);
+  }
+
+  .project-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.7rem;
+    color: var(--text-color);
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .project-description {
+    font-size: 1rem;
+    color: var(--secondary-text-color);
+    font-family: 'Open Sans', sans-serif;
+    margin-bottom: 0.5rem;
+  }
+
+  .project-meta {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .project-card {
+    padding: 1.2rem 0.8rem;
+    max-width: 300px;
+    .project-title {
+      font-size: 1.1rem;
+    }
+    .project-description {
+      font-size: 0.95rem;
+    }
+    .project-meta {
+      font-size: 0.9rem;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .project-card {
+    padding: 0.7rem 0.3rem;
+    border-radius: 8px;
+    max-width: 100%;
+    .project-title {
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+    .project-description {
+      font-size: 0.9rem;
+    }
+    .project-meta {
+      font-size: 0.8rem;
+    }
+  }
+}

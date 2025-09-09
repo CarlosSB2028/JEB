@@ -91,4 +91,14 @@ CREATE TABLE IF NOT EXISTS founder_startup (
     FOREIGN KEY ("startup_id") REFERENCES startup("id") ON DELETE CASCADE
 );
 
+CREATE TABLE "message" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "content" TEXT NOT NULL,
+    "senderId" INTEGER NOT NULL,
+    "receiverId" INTEGER NOT NULL,
+    "createdAt" TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY("senderId") REFERENCES "user"("id"),
+    FOREIGN KEY("receiverId") REFERENCES "user"("id")
+);
+
 SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;

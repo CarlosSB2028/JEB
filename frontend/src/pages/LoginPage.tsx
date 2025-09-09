@@ -48,8 +48,9 @@ const LoginPage = () => {
               email: userData.email || userEmail,
               password: '',
               role: userData.role || 'user',
-              founder_id: userData.founder_id || 0,
-              investor_id: userData.investor_id || 0,
+              founderId: userData.founderId || 0,
+              investorId: userData.investorId || 0,
+              messages: userData.messages || [],
             });
           }
         } catch (userError) {
