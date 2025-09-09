@@ -5,6 +5,24 @@ import axios from 'axios';
 import Pagination from '../components/Pagination';
 import { User } from '../interfaces/User.interface';
 
+// Add this hook to fetch startups for founder role
+function useStartupOptions() {
+  const [options, setOptions] = useState<{ value: string; label: string }[]>([]);
+  useEffect(() => {
+    fetch('/startups')
+      .then(res => res.json())
+      .then(startups => {
+        setOptions(
+          startups.map((s: { id: string, name: string }) => ({
+            value: s.id,
+            label: s.name,
+          }))
+        );
+      });
+  }, []);
+  return options;
+}
+
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -21,23 +39,36 @@ const RegisterPage = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [highlightedUserId, setHighlightedUserId] = useState<number | null>(null);
 
- const fetchUsers = (page: number = 1) => {
-  setIsLoading(true);
-  axios.get<User>(`http://localhost:3000/users?page=${page}&limit=10`)
-    .then((response) => {
-      setUsers(response.data.users || []);
-      setTotalPages(response.data.pages || 1);
-      setTotalUsers(response.data.total || 0);
-      setIsLoading(false);
-    })
-    .catch((error) => {
-      console.error('Error retrieving users:', error);
-      setUsers([]);
-      setTotalPages(1);
-      setTotalUsers(0);
-      setIsLoading(false);
-    });
-};
+  // Investor fields
+  const [legalStatus, setLegalStatus] = useState('');
+  const [address, setAddress] = useState('');
+  const [phone, setPhone] = useState('');
+  const [createdAt, setCreatedAt] = useState('');
+  const [description, setDescription] = useState('');
+  const [investorType, setInvestorType] = useState('');
+  const [investmentFocus, setInvestmentFocus] = useState('');
+
+  // Founder field
+  const [startupId, setStartupId] = useState('');
+  const startupOptions = useStartupOptions();
+
+  const fetchUsers = (page: number = 1) => {
+    setIsLoading(true);
+    axios.get<User>(`http://localhost:3000/users?page=${page}&limit=10`)
+      .then((response) => {
+        setUsers(response.data.users || []);
+        setTotalPages(response.data.pages || 1);
+        setTotalUsers(response.data.total || 0);
+        setIsLoading(false);
+      })
+      .catch((error) => {
+        console.error('Error retrieving users:', error);
+        setUsers([]);
+        setTotalPages(1);
+        setTotalUsers(0);
+        setIsLoading(false);
+      });
+  };
 
   useEffect(() => {
     fetchUsers(currentPage);
@@ -52,8 +83,28 @@ const RegisterPage = () => {
     setMessage('');
     setIsError(false);
 
+    // Build payload based on role
+    let payload: any = { name: username, email, password, role };
+    if (role === 'investor') {
+      payload = {
+        ...payload,
+        legal_status: legalStatus,
+        address,
+        phone,
+        created_at: createdAt,
+        description,
+        investor_type: investorType,
+        investment_focus: investmentFocus,
+      };
+    }
+    if (role === 'founder') {
+      payload = {
+        ...payload,
+        startup_id: startupId,
+      };
+    }
 
-  axios.post('http://localhost:3000/users', { name: username, email, password, role })
+    axios.post('http://localhost:3000/users', payload)
       .then((response: any) => {
         setMessage('Profile created successfully!');
 
@@ -71,6 +122,14 @@ const RegisterPage = () => {
         setEmail('');
         setPassword('');
         setRole('');
+        setLegalStatus('');
+        setAddress('');
+        setPhone('');
+        setCreatedAt('');
+        setDescription('');
+        setInvestorType('');
+        setInvestmentFocus('');
+        setStartupId('');
         setHighlightedUserId(null);
         setCurrentPage(1);
         fetchUsers(1);
@@ -78,7 +137,7 @@ const RegisterPage = () => {
           navigate('/HomePage');
         }, 1000);
       })
-  .catch((error: any) => {
+      .catch((error: any) => {
         setIsError(true);
         console.error('Error details:', error);
 
@@ -130,7 +189,7 @@ const RegisterPage = () => {
 
         setIsError(false);
       })
-  .catch((error: any) => {
+      .catch((error: any) => {
         console.error('Error while deleting user:', error);
         setMessage('Error while deleting user');
         setIsError(true);
@@ -138,7 +197,7 @@ const RegisterPage = () => {
   };
 
   return (
-  <div className="register-page-container fade-in">
+    <div className="register-page-container fade-in">
       <div className="register-form-section">
         <h2>Sign Up</h2>
         <form onSubmit={handleSubmit} className="register-form">
@@ -183,18 +242,110 @@ const RegisterPage = () => {
             <select
               id="role"
               value={role}
-               onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
-               required
+              onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
+              required
+            >
+              <option value="" disabled>Select a role</option>
+              <option value="founder">Founder</option>
+              <option value="investor">Investor</option>
+            </select>
+          </div>
+
+          {/* Show investor fields if role is investor */}
+          {role === 'investor' && (
+            <>
+              <div className="form-group">
+                <label htmlFor="legalStatus">Legal Status</label>
+                <input
+                  type="text"
+                  id="legalStatus"
+                  value={legalStatus}
+                  onChange={e => setLegalStatus(e.target.value)}
+                  placeholder="Legal status"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="address">Address</label>
+                <input
+                  type="text"
+                  id="address"
+                  value={address}
+                  onChange={e => setAddress(e.target.value)}
+                  placeholder="Address"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="phone">Phone</label>
+                <input
+                  type="text"
+                  id="phone"
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  placeholder="Phone"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="createdAt">Created At</label>
+                <input
+                  type="date"
+                  id="createdAt"
+                  value={createdAt}
+                  onChange={e => setCreatedAt(e.target.value)}
+                  placeholder="YYYY-MM-DD"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="description">Description</label>
+                <textarea
+                  id="description"
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  placeholder="Description"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="investorType">Investor Type</label>
+                <input
+                  type="text"
+                  id="investorType"
+                  value={investorType}
+                  onChange={e => setInvestorType(e.target.value)}
+                  placeholder="Investor type"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="investmentFocus">Investment Focus</label>
+                <input
+                  type="text"
+                  id="investmentFocus"
+                  value={investmentFocus}
+                  onChange={e => setInvestmentFocus(e.target.value)}
+                  placeholder="Investment focus"
+                />
+              </div>
+            </>
+          )}
+
+          {/* Show founder field if role is founder */}
+          {role === 'founder' && (
+            <div className="form-group">
+              <label htmlFor="startupId">Startup</label>
+              <select
+                id="startupId"
+                value={startupId}
+                onChange={e => setStartupId(e.target.value)}
+                required
               >
-                <option value="" disabled>Select a role</option>
-                <option value="founder">Founder</option>
-                <option value="investor">Investor</option>
-               </select>
-             </div>
+                <option value="">Select a startup</option>
+                {startupOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+          )}
 
-              <button type="submit" className="submit-btn">Sign Up</button>
+          <button type="submit" className="submit-btn">Sign Up</button>
         </form>
-
 
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
@@ -202,7 +353,7 @@ const RegisterPage = () => {
       </div>
 
       <div className="users-container">
-  <h2>User List</h2>
+        <h2>User List</h2>
         {isLoading ? (
           <p className="loading">Loading...</p>
         ) : users.length === 0 ? (

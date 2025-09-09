@@ -206,6 +206,11 @@ const FounderPage: React.FC = () => {
         setStartup({ ...startup, ...updatedStartup });
         setIsEditingProfile(false);
         alert('Profile updated successfully!');
+      } else {
+        const response = await axios.post('/startups', updatedStartup);
+        setStartup(response.data as Startup);
+        setIsEditingProfile(false);
+        alert('Profile created successfully!');
       }
     } catch (error) {
       console.error('Error updating profile:', error);
