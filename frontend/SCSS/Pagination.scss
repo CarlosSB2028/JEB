@@ -54,7 +54,7 @@
 
       &.active {
         background-color: var(--primary-color);
-        color: white;
+        color: var(--text-color);
         border-color: var(--primary-color);
       }
     }
