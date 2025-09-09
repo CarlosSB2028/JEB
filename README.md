@@ -23,14 +23,37 @@ sudo usermod -aG docker $USER
 # Log out/in to apply group changes
 ```
 
-**Linux (Fedora):**
+**Linux (Fedora 41+):**
 ```bash
 sudo dnf update
+# See Fedora docs for up-to-date installation instructions (Fedora 40 vs 41+):
+# https://docs.fedoraproject.org/en-US/quick-docs/installing-docker/
 sudo dnf install docker-ce-cli containerd docker-compose-plugin
 sudo systemctl enable --now docker
 sudo usermod -aG docker $USER
 # Log out/in to apply group changes
 ```
+
+### Environment variables (.env)
+
+This project uses a root `.env` file for Docker Compose during local development and a `.env.example` checked into the repo as a template.
+
+- Copy the example to create your local file:
+
+```bash
+cp .env.example .env
+# edit .env and fill secrets/urls before running compose
+```
+
+- The important keys you will usually set are (see `.env.example`):
+  - `DATABASE_URL` (e.g. `/data/sqlite/app.sqlite`)
+  - `JEB_API_URL` and `JEB_API_KEY` (API used by migration services)
+  - `VITE_API_URL` / `PROXY_TARGET` (frontend dev/proxy settings)
+
+- Do NOT commit your local `.env` (it's included in `.gitignore`). For production/CI use secret stores (GitHub Secrets, Docker secrets, Vault, etc.) instead of committing `.env`.
+
+If you prefer separating concerns, you can also create service-specific env files (for example `.env.backend` and `.env.frontend`) and reference them from `docker-compose.yml` via `env_file:`.
+
 
 **Windows & Mac:**
 - Download and install [Docker Desktop](https://www.docker.com/products/docker-desktop/).
