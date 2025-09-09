@@ -12,7 +12,7 @@
 .aboutus-title {
   text-align: center;
   font-size: 2.5rem;
-  color: var(--primary-color);
+  color: var(--text-color);
   margin-bottom: 2rem;
   font-family: 'Montserrat', sans-serif;
 }
@@ -22,7 +22,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(90deg, #eaf6fb 60%, #f7f7fa 100%);
+  background: var(--secondary-card-bg-color);
   border-radius: 16px;
   padding: 2rem 1rem 1.5rem 1rem;
   margin-bottom: 2rem;
@@ -36,7 +36,7 @@
 
 .aboutus-slogan {
   font-size: 1.2rem;
-  color: var(--primary-color);
+  color: var(--text-color);
   font-family: 'Montserrat', sans-serif;
   margin-top: 0.5rem;
   text-align: center;
@@ -47,7 +47,7 @@
 
   h2 {
     font-size: 1.3rem;
-    color: var(--primary-color);
+    color: var(--text-color);
     margin-bottom: 0.7rem;
     font-family: 'Montserrat', sans-serif;
   }
@@ -137,7 +137,7 @@
 .aboutus-story-title {
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--primary-color);
+  color: var(--text-color);
   margin-bottom: 0.3rem;
 }
 
@@ -147,7 +147,7 @@
 }
 
 .aboutus-contact {
-  background: #f7f7fa;
+  background: var(--secondary-card-bg-color);
   border-radius: 8px;
   padding: 1rem;
   margin-top: 2rem;
@@ -155,7 +155,7 @@
 }
 
 .aboutus-contact p {
-  color: var(--primary-color);
+  color: var(--text-color);
 }
 
 body.dark-mode .aboutus-contact p {
