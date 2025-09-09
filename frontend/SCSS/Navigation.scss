@@ -1,3 +1,19 @@
+.nav-user-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-start;
+}
+
+@media (max-width: 600px) {
+  .nav-user-actions {
+  flex-direction: row;
+  justify-content: center;
+  width: 100%;
+  margin-top: 6px;
+  margin-bottom: 4px;
+  }
+}
 .welcome-btn {
   display: flex;
   align-items: center;
@@ -12,14 +28,26 @@
   line-height: 40px;
 }
 
-.nav-item-text .welcome-message {
-  display: flex;
-  align-items: center;
-  height: 44px;
-  font-size: 1rem;
-  color: var(--text-color);
-  font-weight: 500;
-  padding: 10px 15px;
+
+@media (max-width: 600px) {
+  .nav-container {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 3px;
+  }
+  .nav-list {
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    align-items: stretch;
+  }
+  .nav-user-actions {
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+    margin-top: 6px;
+    margin-bottom: 4px;
+  }
 }
 
 .logout-btn {
@@ -61,8 +89,9 @@
   background-color: var(--secondary-bg-color);
   box-shadow: 0 2px 4px var(--shadow-color);
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
+  gap: 30px;
   position: relative;
   z-index: 10;
   transition: filter 0.3s ease;

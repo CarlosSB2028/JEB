@@ -7,6 +7,12 @@
   margin-bottom: 2rem;
   box-shadow: 0 2px 8px var(--shadow-color);
 
+  .data-table {
+    max-width: 100%;
+    overflow-x: auto;
+    display: block;
+  }
+
   h2 {
     margin-top: 0;
     margin-bottom: 1.5rem;
