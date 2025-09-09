@@ -233,6 +233,7 @@ const MessagingPage: React.FC = () => {
             <div className="chat-header">
               <h3>{conversations.find(c => c.id === selectedConversation)?.name}</h3>
             </div>
+            <div className="messages-container">
               {messages[selectedConversation]?.map(msg => (
                 <div
                   key={msg.id}
@@ -247,6 +248,7 @@ const MessagingPage: React.FC = () => {
                 </div>
               ))}
               <div ref={messagesEndRef} />
+            </div>
             <div className="message-input-container">
               <input
                 type="text"
@@ -264,35 +266,28 @@ const MessagingPage: React.FC = () => {
         )}
       </div>
 
-      {/* Popup for new message */}
       {showPopup && (
-        <div className="popup-overlay" style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
-        }}>
-          <div className="popup-content" style={{
-            background: '#fff', padding: 24, borderRadius: 8, minWidth: 320, boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-          }}>
+        <div className="popup-overlay">
+          <div className="popup-content">
             <h3>Start New Conversation</h3>
             <input
               type="text"
+              className="search-input"
               placeholder="Enter name..."
               value={searchName}
               onChange={e => setSearchName(e.target.value)}
-              style={{ width: '100%', marginBottom: 8, padding: 8 }}
               autoFocus
             />
-            {searchLoading && <div style={{ marginBottom: 8 }}>Searching...</div>}
-            {searchError && <div style={{ color: 'red', marginBottom: 8 }}>{searchError}</div>}
-            <ul style={{ listStyle: 'none', padding: 0, maxHeight: 150, overflowY: 'auto' }}>
+            {searchLoading && <div className="search-status loading">Searching...</div>}
+            {searchError && <div className="search-status error">{searchError}</div>}
+            <ul>
               {searchResults.map(u => (
-                <li key={u.id} style={{ padding: 6, cursor: 'pointer', borderBottom: '1px solid #eee' }}
-                  onClick={() => handleSelectUser(u)}>
-                  <strong>{u.name}</strong> <span style={{ color: '#888' }}>({u.email})</span>
+                <li key={u.id} onClick={() => handleSelectUser(u)}>
+                  <strong>{u.name}</strong> <span>({u.email})</span>
                 </li>
               ))}
             </ul>
-            <button onClick={() => setShowPopup(false)} style={{ marginTop: 8 }}>Cancel</button>
+            <button onClick={() => setShowPopup(false)}>Cancel</button>
           </div>
         </div>
       )}
