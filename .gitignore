@@ -34,7 +34,10 @@ package-lock.json
 .Trashes
 ehthumbs.db
 Thumbs.db
+backend/data/sqlite/app.sqlite
+backend/data/sqlite/app.sqlite-journal
 
 # Logs
 logs
 *.log
+
