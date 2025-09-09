@@ -37,3 +37,4 @@ Thumbs.db
 # Logs
 logs
 *.log
+backend/data/sqlite/app.sqlite-journal
