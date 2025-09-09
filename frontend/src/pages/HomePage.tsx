@@ -1,5 +1,5 @@
-
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import jebLogo from '../assets/logo.png';
 import { useAuth } from '../AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -83,7 +83,13 @@ const HomePage = () => {
         <h2>Navigation</h2>
         <div className="homepage-cards-grid">
           {displayCards.map((card, idx) => (
-            <Card key={idx} title={card.title} icon={card.icon} description={card.description} />
+            <Card
+              key={idx}
+              title={card.title}
+              icon={card.icon}
+              description={card.description}
+              onClick={card.title === 'About Us' ? () => navigate('/about-us') : undefined}
+            />
           ))}
         </div>
       </div>
