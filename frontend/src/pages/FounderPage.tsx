@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 interface Founder {
   id: number;
   name: string;
-  startupId: number;
+  startup_id: number;
 }
 
 interface Startup {
@@ -96,7 +96,7 @@ const FounderPage: React.FC = () => {
             setFounder({
               id: 0,
               name: user.name || 'New Founder',
-              startupId: 0
+              startup_id: 0
             });
           } else {
             try {
@@ -104,13 +104,13 @@ const FounderPage: React.FC = () => {
               const founderResponse = await axios.get(`/founders/${user.founderId}`);
               const founderData = founderResponse.data as Founder;
               setFounder(founderData);
-              founderData.startupId = founderData.startupId || 0;
+              founderData.startup_id = founderData.startup_id || 0;
               console.log('Founder data set:', founderData);
 
-              if (founderData && founderData.startupId) {
+              if (founderData && founderData.startup_id) {
                 try {
-                  console.log(`Fetching startup data for startupId: ${founderData.startupId}`);
-                  const startupResponse = await axios.get(`/startups/${founderData.startupId}`);
+                  console.log(`Fetching startup data for startup_id: ${founderData.startup_id}`);
+                  const startupResponse = await axios.get(`/startups/${founderData.startup_id}`);
                   console.log('Startup data raw response:', startupResponse);
                   const startupData = startupResponse.data as Startup;
                   setStartup(startupData);
@@ -125,7 +125,7 @@ const FounderPage: React.FC = () => {
               setFounder({
                 id: 0,
                 name: user.name || 'New Founder',
-                startupId: 0
+                startup_id: 0
               });
             }
           }

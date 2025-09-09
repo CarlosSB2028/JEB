@@ -37,9 +37,9 @@ export class FounderProfilesController {
 
     let startupData: StartupData | null = null;
     if (founder.startups && founder.startups.length > 0) {
-      const startupId = founder.startups[0].id;
+      const startup_id = founder.startups[0].id;
       const startup = await this.startupRepository.findOne({
-        where: { id: startupId }
+        where: { id: startup_id }
       });
 
       if (startup) {

@@ -50,7 +50,7 @@ const RegisterPage = () => {
   const [investmentFocus, setInvestmentFocus] = useState('');
 
   // Founder field
-  const [startupId, setStartupId] = useState('');
+  const [startup_id, setStartupId] = useState('');
   const startupOptions = useStartupOptions();
 
   const fetchUsers = (page: number = 1) => {
@@ -107,7 +107,7 @@ const RegisterPage = () => {
       if (role === 'founder') {
         const founderPayload = {
           name: name,
-          startupId,
+          startup_id,
         };
         const res = await axios.post('http://localhost:3000/founders', founderPayload);
         founderId = (res.data as { id: string }).id;
@@ -350,10 +350,10 @@ const RegisterPage = () => {
           {/* Show founder field if role is founder */}
           {role === 'founder' && (
             <div className="form-group">
-              <label htmlFor="startupId">Startup</label>
+              <label htmlFor="startup_id">Startup</label>
               <select
-                id="startupId"
-                value={startupId}
+                id="startup_id"
+                value={startup_id}
                 onChange={e => setStartupId(e.target.value)}
                 required
               >

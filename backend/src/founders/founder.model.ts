@@ -1,8 +1,8 @@
 export class FounderDTO {
   id: number;
   name: string;
-  startupId: number | null;
-  startupIds?: number[];
+  startup_id: number | null;
+  startup_ids?: number[];
 
   constructor(partial: Partial<FounderDTO>) {
     Object.assign(this, partial);
