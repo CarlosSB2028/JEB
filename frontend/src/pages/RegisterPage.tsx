@@ -140,109 +140,67 @@ const RegisterPage = () => {
 
   return (
   <div className="register-page-container fade-in">
-      <div className="register-form-section">
-        <h2>Sign Up</h2>
-        <form onSubmit={handleSubmit} className="register-form">
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              placeholder="Enter your username"
-              value={username}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
-              required
-            />
-          </div>
+    <div className="register-form-section">
+      <h2>Sign Up</h2>
+      <form onSubmit={handleSubmit} className="register-form">
+        <div className="form-group">
+          <label htmlFor="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="Enter your username"
+            value={username}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
+            required
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="email">Email address</label>
-            <input
-              type="email"
-              id="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+        <div className="form-group">
+          <label htmlFor="email">Email address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="Enter your email address"
+            value={email}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="Enter a new password"
-              value={password}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+        <div className="form-group">
+          <label htmlFor="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter a new password"
+            value={password}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="role">Role</label>
-            <select
-              id="role"
-              value={role}
-               onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
-               required
-              >
-                <option value="" disabled>Select a role</option>
-                <option value="founder">Founder</option>
-                <option value="investor">Investor</option>
-               </select>
-             </div>
+        <div className="form-group">
+          <label htmlFor="role">Role</label>
+          <select
+            id="role"
+            value={role}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
+            required
+          >
+            <option value="" disabled>Select a role</option>
+            <option value="founder">Founder</option>
+            <option value="investor">Investor</option>
+          </select>
+        </div>
 
-              <button type="submit" className="submit-btn">Sign Up</button>
-        </form>
+        <button type="submit" className="submit-btn">Sign Up</button>
+      </form>
 
-
-        {message && (
-          <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
-        )}
-      </div>
-
-      <div className="users-container">
-  <h2>User List</h2>
-        {isLoading ? (
-          <p className="loading">Loading...</p>
-        ) : users.length === 0 ? (
-          <p className="no-users">No users found</p>
-        ) : (
-          <>
-            <div className="users-count">
-              {totalUsers} user{totalUsers > 1 ? 's' : ''} in total
-            </div>
-            <ul className="users-list">
-              {users.map(user => (
-                <li
-                  key={user.id}
-                  className={`user-item${highlightedUserId === user.id ? ' highlighted' : ''}`}
-                >
-                  <div className="user-info">
-                    <h3>{user.name}</h3>
-                    <p>{user.email}</p>
-                  </div>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDeleteUser(user.id.toString())}
-                  >
-                    Delete
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {totalPages > 1 && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-              />
-            )}
-          </>
-        )}
-      </div>
+      {message && (
+        <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
+      )}
     </div>
+  </div>
   );
 };
 
