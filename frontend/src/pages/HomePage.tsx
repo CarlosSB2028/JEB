@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import jebLogo from '../assets/logo.png';
 import { useAuth } from '../AuthContext';
-import { useNavigate } from 'react-router-dom';
 
 import Card from '../components/Card';
 
