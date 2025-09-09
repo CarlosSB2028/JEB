@@ -1,7 +1,7 @@
 FROM node:20-bookworm AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 FROM node:20-bookworm AS build
 WORKDIR /app
