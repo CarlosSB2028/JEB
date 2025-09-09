@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext';
 import axios from 'axios';
 import Pagination from '../components/Pagination';
 import { User } from '../interfaces/User.interface';
+import API from '../api/api';
 
 // Add this hook to fetch startups for founder role
 function useStartupOptions() {
@@ -26,7 +27,7 @@ function useStartupOptions() {
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [username, setUsername] = useState<string>('');
+  const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -78,100 +79,119 @@ const RegisterPage = () => {
     setCurrentPage(page);
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMessage('');
     setIsError(false);
 
-    // Build payload based on role
-    let payload: any = { name: username, email, password, role };
-    if (role === 'investor') {
-      payload = {
-        ...payload,
-        legal_status: legalStatus,
-        address,
-        phone,
-        created_at: createdAt,
-        description,
-        investor_type: investorType,
-        investment_focus: investmentFocus,
+    try {
+      let investorId = null;
+      let founderId = null;
+
+      if (role === 'investor') {
+        const investorPayload = {
+          name: name,
+          email: email,
+          legal_status: legalStatus || '',
+          address: address || '',
+          phone: phone || '',
+          created_at: createdAt || '',
+          description: description || '',
+          investor_type: investorType || '',
+          investment_focus: investmentFocus || '',
+        };
+        const res = await axios.post('http://localhost:3000/investors', investorPayload);
+        investorId = (res.data as { id: string }).id;
+      }
+
+      if (role === 'founder') {
+        const founderPayload = {
+          name: name,
+          startupId,
+        };
+        const res = await axios.post('http://localhost:3000/founders', founderPayload);
+        founderId = (res.data as { id: string }).id;
+      }
+      let userPayload: any = {
+        name: name,
+        email,
+        password,
+        role,
       };
-    }
-    if (role === 'founder') {
-      payload = {
-        ...payload,
-        startup_id: startupId,
-      };
-    }
+      if (investorId) userPayload.investor_id = investorId;
+      if (founderId) userPayload.founder_id = founderId;
+      console.log('Creating user with payload:', userPayload);
 
-    axios.post('http://localhost:3000/users', payload)
-      .then((response: any) => {
-        setMessage('Profile created successfully!');
+      const response = await axios.post('http://localhost:3000/users', userPayload);
 
-        login({
-          id: response.data.id || response.data.user?.id || 0,
-          username: response.data.username || response.data.user?.username || username,
-          name: response.data.name || response.data.user?.name || username,
-          email: response.data.email || response.data.user?.email || email,
-          password: '',
-          role: response.data.role || response.data.user?.role || role || '',
-          founderId: response.data.founderId || response.data.user?.founderId || 0,
-          investorId: response.data.investorId || response.data.user?.investorId || 0,
-          messages: response.data.messages || response.data.user?.messages || [],
-        });
-        setUsername('');
-        setEmail('');
-        setPassword('');
-        setRole('');
-        setLegalStatus('');
-        setAddress('');
-        setPhone('');
-        setCreatedAt('');
-        setDescription('');
-        setInvestorType('');
-        setInvestmentFocus('');
-        setStartupId('');
-        setHighlightedUserId(null);
-        setCurrentPage(1);
-        fetchUsers(1);
-        setTimeout(() => {
-          navigate('/HomePage');
-        }, 1000);
-      })
-      .catch((error: any) => {
-        setIsError(true);
-        console.error('Error details:', error);
+      setMessage('Profile created successfully!');
+      console.log('User created successfully:', response.data);
 
-        if (error.response) {
-          console.error('Error response:', error.response.data);
-          console.error('Error status:', error.response.status);
-          if (
-            error.response.data.message &&
-            (error.response.data.message.includes('UNIQUE constraint failed: user.email') ||
-              error.response.data.message.includes('user.email'))
-          ) {
-            setMessage('You already have an account with this email. See your information below.');
-            const existing = users.find(u => u.email === email);
-            if (existing) {
-              setHighlightedUserId(existing.id);
-            } else {
-              fetchUsers(currentPage);
-              setTimeout(() => {
-                const found = users.find(u => u.email === email);
-                if (found) setHighlightedUserId(found.id);
-              }, 500);
-            }
-          } else {
-            setMessage(`Error: ${error.response.data.message || 'Error while creating profile'}`);
-          }
-        } else if (error.request) {
-          console.error('Error request:', error.request);
-          setMessage('Error: The server is not responding. Make sure the backend is running.');
-        } else {
-          console.error('Error message:', error.message);
-          setMessage(`Error: ${error.message}`);
-        }
+      const userData = response.data as any;
+      login({
+        id: userData.id || userData.user?.id || 0,
+        name: userData.name || userData.user?.name || name,
+        email: userData.email || userData.user?.email || email,
+        password: '',
+        role: userData.role || userData.user?.role || role || '',
+        founderId: userData.founderId || userData.user?.founderId || founderId || 0,
+        investorId: userData.investorId || userData.user?.investorId || investorId || 0,
+        messages: userData.messages || userData.user?.messages || [],
+        username: userData.username || userData.user?.username || '',
       });
+
+      setName('');
+      setEmail('');
+      setPassword('');
+      setRole('');
+      setLegalStatus('');
+      setAddress('');
+      setPhone('');
+      setCreatedAt('');
+      setDescription('');
+      setInvestorType('');
+      setInvestmentFocus('');
+      setStartupId('');
+      setHighlightedUserId(null);
+      setCurrentPage(1);
+      fetchUsers(1);
+      setTimeout(() => {
+        navigate('/HomePage');
+      }, 1000);
+    } catch (error: any) {
+      setIsError(true);
+      console.error('Error details:', error);
+
+      if (error.response) {
+        console.error('Error response:', error.response.data);
+        console.error('Error status:', error.response.status);
+        if (
+          error.response.data.message &&
+          (error.response.data.message.includes('UNIQUE constraint failed: user.email') ||
+            error.response.data.message.includes('user.email'))
+        ) {
+          setMessage('You already have an account with this email. See your information below.');
+          const existing = users.find(u => u.email === email);
+          if (existing) {
+            setHighlightedUserId(existing.id);
+          } else {
+            fetchUsers(currentPage);
+            setTimeout(() => {
+              const found = users.find(u => u.email === email);
+              if (found) setHighlightedUserId(found.id);
+            }, 500);
+          }
+        } else {
+          setMessage(`Error: ${error.response.data.message || 'Error while creating profile'}`);
+        }
+      } else if (error.request) {
+        console.error('Error request:', error.request);
+        setMessage('Error: The server is not responding. Make sure the backend is running.');
+      } else {
+        console.error('Error message:', error.message);
+        setMessage(`Error: ${error.message}`);
+      }
+    }
   };
 
   const handleDeleteUser = (id: string) => {
@@ -203,13 +223,13 @@ const RegisterPage = () => {
         <h2>Sign Up</h2>
         <form onSubmit={handleSubmit} className="register-form">
           <div className="form-group">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="name">Name</label>
             <input
               type="text"
-              id="username"
-              placeholder="Enter your username"
-              value={username}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
+              id="name"
+              placeholder="Enter your Name"
+              value={name}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
               required
             />
           </div>
