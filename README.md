@@ -252,5 +252,5 @@ EBUSY: rmdir '/app/dist' in dev
 Do not mount `/app/dist` as a volume. The provided dev compose does not bind-mount `dist`.
 
 SQLITE_CANTOPEN / ERR_INVALID_ARG_TYPE
-Make sure `TYPEORM_DATABASE=/data/sqlite/app.sqlite` is defined and the folder is mounted:
+Make sure `DATABASE_URL=/data/sqlite/app.sqlite` is defined and the folder is mounted:
 `./backend/data/sqlite:/data/sqlite`.
