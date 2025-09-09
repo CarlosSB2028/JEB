@@ -49,30 +49,30 @@ const Navigation = () => {
             </li>
           </>
         )}
-        {user && (
-          <>
-            <li className="nav-item nav-item-text">
-              <button
-                type="button"
-                className="logout-btn"
-                onClick={() => {
-                  logout();
-                  navigate('/HomePage');
-                }}
-                onMouseDown={e => e.preventDefault()}
-              >
-                <p>Disconnect</p>
-              </button>
-            </li>
-            <li className="nav-item nav-item-text">
-                <span className="welcome-btn">Welcome, {user.name} !</span>
-            </li>
-          </>
-        )}
       </ul>
-      <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
-        <i className={isDarkTheme ? "fa-solid fa-sun" : "fa-solid fa-moon"}></i>
-      </button>
+      {user ? (
+        <div className="nav-user-actions">
+          <button
+            type="button"
+            className="logout-btn"
+            onClick={() => {
+              logout();
+              navigate('/HomePage');
+            }}
+            onMouseDown={e => e.preventDefault()}
+          >
+            <p>Disconnect</p>
+          </button>
+          <span className="welcome-btn">Welcome, {user.name} !</span>
+          <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
+            <i className={isDarkTheme ? "fa-solid fa-sun" : "fa-solid fa-moon"}></i>
+          </button>
+        </div>
+      ) : (
+        <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
+          <i className={isDarkTheme ? "fa-solid fa-sun" : "fa-solid fa-moon"}></i>
+        </button>
+      )}
     </nav>
   );
 };

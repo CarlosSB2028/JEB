@@ -47,6 +47,31 @@
   align-items: flex-start;
   width: 100%;
 }
+@media (max-width: 900px) {
+  .events-flex-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 600px) {
+  .events-page-container {
+    padding: 1rem;
+    max-width: 100%;
+    margin: 1rem;
+  }
+  .events-flex-layout {
+    gap: 1rem;
+  }
+  .events-calendar-wrapper {
+    padding: 0;
+    min-width: 0;
+  }
+  .fc {
+    padding: 0.5rem;
+  }
+}
 
 .events-calendar-wrapper {
   flex: 1 1 100%;
