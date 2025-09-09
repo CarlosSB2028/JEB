@@ -10,6 +10,41 @@ This repository is a **mirror** of another project. It keeps a copy of the origi
 - Git
 - Free ports: **3000** (API), **8080** (Frontend dev), **5173** (Frontend preview)
 
+### 🖥️ Installation guide
+
+#### Docker & Compose
+
+**Linux (Ubuntu):**
+```bash
+sudo apt update
+sudo apt install docker.io docker-compose-plugin
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+# Log out/in to apply group changes
+```
+
+**Linux (Fedora):**
+```bash
+sudo dnf install docker docker-compose-plugin
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+# Log out/in to apply group changes
+```
+
+**Windows & Mac:**
+- Download and install [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+#### Git
+
+**Linux (Ubuntu/Fedora):**
+```bash
+sudo apt install git      # Ubuntu
+sudo dnf install git      # Fedora
+```
+
+**Windows & Mac:**
+- Download and install [Git](https://git-scm.com/downloads).
+
 ---
 
 ## 🚀 Quick start
