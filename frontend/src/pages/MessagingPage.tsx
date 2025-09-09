@@ -31,7 +31,8 @@ const MessagingPage: React.FC = () => {
             name: conv.name || conv.participantName || 'Unknown',
             lastMessage: 'Loading...',
             unread: conv.unreadCount || 0,
-          }));
+          }))
+          .reverse();
         setConversations(mappedConvs);
 
         (data || [])
@@ -168,8 +169,8 @@ const MessagingPage: React.FC = () => {
     setConversations(prev => {
       if (prev.some(c => c.id === String(userObj.id))) return prev;
       return [
-        ...prev,
-        { id: String(userObj.id), name: userObj.name, lastMessage: '', unread: 0 }
+        { id: String(userObj.id), name: userObj.name, lastMessage: '', unread: 0 },
+        ...prev
       ];
     });
   };
