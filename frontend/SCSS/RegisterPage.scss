@@ -84,7 +84,7 @@
 
   .submit-btn {
     background-color: var(--primary-color);
-    color: white;
+    color: var(--text-color);
     border: none;
     border-radius: 4px;
     padding: 12px;
@@ -232,11 +232,11 @@
 
 .first-login-link {
   margin-top: 12px;
+  color: var(--link-color);
 
   .link-button {
     background: none;
     border: none;
-    color: #007bff;
     cursor: pointer;
     padding: 0;
     font-size: 17px;
