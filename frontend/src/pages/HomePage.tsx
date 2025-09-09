@@ -22,11 +22,6 @@ const cardsData = [
     description: 'Participate in our upcoming events and workshops.'
   },
   {
-    title: 'Advanced search',
-    icon: <i className="fa-solid fa-magnifying-glass"></i>,
-    description: 'Explore our research work and publications.'
-  },
-  {
     title: 'About Us',
     icon: <i className="fa-solid fa-circle-info"></i>,
     description: 'Learn more about our team and mission.'
