@@ -50,6 +50,7 @@ const LoginPage = () => {
               role: userData.role || 'user',
               founderId: userData.founderId || 0,
               investorId: userData.investorId || 0,
+              messages: userData.messages || [],
             });
           }
         } catch (userError) {

@@ -14,6 +14,8 @@ const Card: React.FC<CardProps> = ({ title, icon, description, onClick }) => {
       navigate('/ProjectsPage');
     } else if (title === 'Admin Dashboard') {
       navigate('/dashboard');
+    } else if (title === 'Messages') {
+      navigate('/messaging');
     } else if (onClick) {
       onClick();
     }

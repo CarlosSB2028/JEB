@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import jebLogo from '../assets/logo.png';
 import { useAuth } from '../AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 import Card from '../components/Card';
 
@@ -39,6 +40,12 @@ const adminCard = {
   description: 'Access administrative tools and manage platform content.'
 };
 
+const messagingCard = {
+  title: 'Messages',
+  icon: <i className="fa-solid fa-message"></i>,
+  description: 'Access your messages and conversations.'
+};
+
 const HomePage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -47,9 +54,13 @@ const HomePage = () => {
     const isAdmin = user?.role === 'admin';
     let cards = [...cardsData];
 
+    if (user) {
+      cards = [messagingCard, ...cards];
+    }
+
     if (isAdmin) {
       console.log('Adding admin card at the beginning');
-      cards = [adminCard, ...cardsData];
+      cards = [adminCard, ...cards];
     }
 
     return { isAdmin, displayCards: cards };
