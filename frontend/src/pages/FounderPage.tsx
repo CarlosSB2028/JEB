@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 interface Founder {
   id: number;
   name: string;
-  startupId: number;
+  startup_id: number;
 }
 
 interface Startup {
@@ -91,26 +91,24 @@ const FounderPage: React.FC = () => {
         if (user) {
           console.log('User data:', user);
 
-          if (!user.founderId || user.founderId === 0) {
-            console.log('User does not have a valid founderId, using default data');
+          if (!user.founder_id || user.founder_id === 0) {
+            console.log('User does not have a valid founder_id, using default data');
             setFounder({
               id: 0,
               name: user.name || 'New Founder',
-              startupId: 0
+              startup_id: 0
             });
           } else {
             try {
-              console.log(`Fetching founder data for founderId: ${user.founderId}`);
-              const founderResponse = await axios.get(`/founders/${user.founderId}`);
+              const founderResponse = await axios.get(`/founders/${user.founder_id}`);
+              console.log('Founder data raw response:', founderResponse);
               const founderData = founderResponse.data as Founder;
               setFounder(founderData);
-              founderData.startupId = founderData.startupId || 0;
               console.log('Founder data set:', founderData);
 
-              if (founderData && founderData.startupId) {
+              if (founderData && founderData.startup_id) {
                 try {
-                  console.log(`Fetching startup data for startupId: ${founderData.startupId}`);
-                  const startupResponse = await axios.get(`/startups/${founderData.startupId}`);
+                  const startupResponse = await axios.get(`/startups/${founderData.startup_id}`);
                   console.log('Startup data raw response:', startupResponse);
                   const startupData = startupResponse.data as Startup;
                   setStartup(startupData);
@@ -125,7 +123,7 @@ const FounderPage: React.FC = () => {
               setFounder({
                 id: 0,
                 name: user.name || 'New Founder',
-                startupId: 0
+                startup_id: 0
               });
             }
           }
