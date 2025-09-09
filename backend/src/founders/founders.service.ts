@@ -17,8 +17,8 @@ export class FoundersService {
       new FounderDTO({
         id: f.id,
         name: f.name,
-        startup_id: f.startups?.[0]?.id ?? null,
-        startup_ids: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
       }),
     );
   }
@@ -32,8 +32,8 @@ export class FoundersService {
       ? new FounderDTO({
         id: f.id,
         name: f.name,
-        startup_id: f.startups?.[0]?.id ?? null,
-        startup_ids: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
       })
       : null;
   }
@@ -47,8 +47,8 @@ export class FoundersService {
       ? new FounderDTO({
         id: f.id,
         name: f.name,
-        startup_id: f.startups?.[0]?.id ?? null,
-        startup_ids: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
       })
       : null;
   }
@@ -57,8 +57,8 @@ export class FoundersService {
     const entity = this.founderRepository.create({ name: data.name });
     const saved = await this.founderRepository.save(entity);
 
-    if (data.startup_id) {
-      await this.update(saved.id, { startup_id: data.startup_id });
+    if (data.startupId) {
+      await this.update(saved.id, { startupId: data.startupId });
     }
 
     const reloaded = await this.founderRepository.findOne({
@@ -69,8 +69,8 @@ export class FoundersService {
     return new FounderDTO({
       id: reloaded!.id,
       name: reloaded!.name,
-      startup_id: reloaded!.startups?.[0]?.id ?? null,
-      startup_ids: Array.isArray(reloaded!.startups) ? reloaded!.startups.map((s) => s.id) : [],
+      startupId: reloaded!.startups?.[0]?.id ?? null,
+      startupIds: Array.isArray(reloaded!.startups) ? reloaded!.startups.map((s) => s.id) : [],
     });
   }
 
@@ -79,20 +79,20 @@ export class FoundersService {
       await this.founderRepository.update(id, { name: data.name });
     }
 
-    if (data.startup_id) {
+    if (data.startupId) {
       const linked = await this.founderRepository
         .createQueryBuilder()
         .relation(Founder, 'startups')
         .of(id)
         .loadMany();
 
-      const alreadyLinked = linked?.some((s) => s.id === data.startup_id);
+      const alreadyLinked = linked?.some((s) => s.id === data.startupId);
       if (!alreadyLinked) {
         await this.founderRepository
           .createQueryBuilder()
           .relation(Founder, 'startups')
           .of(id)
-          .add(data.startup_id);
+          .add(data.startupId);
       }
     }
 
@@ -105,8 +105,8 @@ export class FoundersService {
       ? new FounderDTO({
         id: f.id,
         name: f.name,
-        startup_id: f.startups?.[0]?.id ?? null,
-        startup_ids: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
+        startupId: f.startups?.[0]?.id ?? null,
+        startupIds: Array.isArray(f.startups) ? f.startups.map((s) => s.id) : [],
       })
       : null;
   }

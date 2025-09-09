@@ -87,29 +87,29 @@ export class FounderMigrationService {
 
         for (const f of uniqueFounders) {
           try {
-            const startup_id = f.startup_id ?? startup.id;
+            const startupId = f.startup_id ?? startup.id;
             const existing = await this.foundersService.findByName(f.name);
 
             if (!existing) {
               try {
-                await this.foundersService.create({ name: f.name, startup_id });
-                this.logger.log(`Created founder '${f.name}' and linked to startup ${startup_id}`);
+                await this.foundersService.create({ name: f.name, startupId });
+                this.logger.log(`Created founder '${f.name}' and linked to startup ${startupId}`);
               } catch (err: any) {
                 const raw = err?.response?.data ? JSON.stringify(err.response.data) : (err?.message ?? String(err));
                 if (String(raw).includes('UNIQUE constraint failed: founder_startup.founder_id, founder_startup.startup_id')) {
-                  this.logger.log(`(skip) Already linked on create for '${f.name}' → startup ${startup_id}`);
+                  this.logger.log(`(skip) Already linked on create for '${f.name}' → startup ${startupId}`);
                 } else {
                   this.logger.error(`[INNER] Failed to create/link founder ${f?.name || 'unknown'} for startup ${startup.id}: ${raw}`);
                 }
               }
             } else {
               try {
-                await this.foundersService.update(existing.id, { startup_id });
-                this.logger.log(`Linked founder '${f.name}' to startup ${startup_id}`);
+                await this.foundersService.update(existing.id, { startupId });
+                this.logger.log(`Linked founder '${f.name}' to startup ${startupId}`);
               } catch (err: any) {
                 const raw = err?.response?.data ? JSON.stringify(err.response.data) : (err?.message ?? String(err));
                 if (String(raw).includes('UNIQUE constraint failed: founder_startup.founder_id, founder_startup.startup_id')) {
-                  this.logger.log(`(skip) Founder '${f.name}' already linked to startup ${startup_id}`);
+                  this.logger.log(`(skip) Founder '${f.name}' already linked to startup ${startupId}`);
                 } else {
                   this.logger.error(`[INNER] Failed to link founder ${f?.name || 'unknown'} for startup ${startup.id}: ${raw}`);
                 }
