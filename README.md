@@ -25,7 +25,8 @@ sudo usermod -aG docker $USER
 
 **Linux (Fedora):**
 ```bash
-sudo dnf install docker-cli containerd docker-compose docker-switch
+sudo dnf update
+sudo dnf install docker-ce-cli containerd docker-compose-plugin
 sudo systemctl enable --now docker
 sudo usermod -aG docker $USER
 # Log out/in to apply group changes
