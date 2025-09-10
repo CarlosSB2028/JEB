@@ -186,7 +186,10 @@ const FounderPage: React.FC = () => {
           }
 
           try {
-            const matchesResponse = await axios.get(`/founders/${user.founder_id}/investor-matches`);
+            const user_data = (await axios.get(`/users/${user?.id}`));
+            const userData = user_data.data as User;
+            const founder = userData.founder as Founder;
+            const matchesResponse = await axios.get(`/founders/${founder.id}/investor-matches`);
             console.log('Matches data raw response:', matchesResponse);
             setInvestorMatches(matchesResponse.data as InvestorMatch[]);
           } catch (err) {
@@ -204,7 +207,10 @@ const FounderPage: React.FC = () => {
           }
 
           try {
-            const founderId = user.founder_id || 0;
+            const user_data = (await axios.get(`/users/${user?.id}`));
+            const userData = user_data.data as User;
+            const founder = userData.founder as Founder;
+            const founderId = founder.id || 0;
             const documentsResponse = await axios.get(`/founder-documents/${founderId}`);
             console.log('Documents data raw response:', documentsResponse);
             if (documentsResponse.data) {
@@ -256,8 +262,10 @@ const FounderPage: React.FC = () => {
 
     try {
       setIsUploading(true);
-      const founderId = user?.founder_id || 0;
-      const response = await axios.post(`/founder-documents/${founderId}`, formData, {
+      const user_data = (await axios.get(`/users/${user?.id}`));
+      const userData = user_data.data as User;
+      const founder = userData.founder as Founder;
+      const response = await axios.post(`/founder-documents/${founder.id}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -279,16 +287,22 @@ const FounderPage: React.FC = () => {
     }
   };
 
-  const handleViewDocument = (documentId: string) => {
-    const founderId = user?.founder_id || 0;
-    window.open(`/founder-documents/${founderId}/view/${documentId}`, '_blank');
+  const handleViewDocument = async (documentId: string) => {
+    const user_data = (await axios.get(`/users/${user?.id}`));
+    const userData = user_data.data as User;
+    const founder = userData.founder as Founder;
+    const backendUrl = `http://localhost:3000/founder-documents/${founder.id}/view/${documentId}`;
+    window.open(backendUrl, '_blank');
   };
 
   const handleDeleteDocument = async (documentId: string) => {
     if (!confirm('Are you sure you want to delete this document?')) return;
 
     try {
-      const founderId = user?.founder_id || 0;
+      const user_data = (await axios.get(`/users/${user?.id}`));
+      const userData = user_data.data as User;
+      const founder = userData.founder as Founder;
+      const founderId = founder.id || 0;
       const response = await axios.delete(`/founder-documents/${founderId}/${documentId}`);
 
       const data = response.data as { success: boolean };
@@ -517,6 +531,15 @@ const FounderPage: React.FC = () => {
                         <button onClick={() => handleViewDocument(document.id)}>
                           <i className="fa-solid fa-eye"></i>
                         </button>
+                        <a
+                          href={`http://localhost:3000/founder-documents/${user?.founder_id}/view/${document.id}`}
+                          download={document.name}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ marginLeft: '8px' }}
+                        >
+                          <i className="fa-solid fa-download"></i>
+                        </a>
                         <button onClick={() => handleDeleteDocument(document.id)}>
                           <i className="fa-solid fa-trash"></i>
                         </button>

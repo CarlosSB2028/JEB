@@ -19,6 +19,7 @@ import { User } from './entities/user.entity';
 import { Investor } from './entities/investor.entity';
 import { Founder } from './entities/founder.entity';
 import { Startup } from './entities/startup.entity';
+import { FounderDocument } from './entities/founder-document.entity';
 import { Partner } from './entities/partner.entity';
 import { News } from './entities/news.entity';
 import { NewsDetail } from './entities/newsDetail.entity';
@@ -61,13 +62,13 @@ import { UserMigrationService } from './migration/user.migration.service';
         useFactory: (configService: ConfigService) => ({
             type: 'sqlite',
             database: configService.get<string>('DATABASE_URL'),
-            entities: [User, Founder, Investor, Startup, Partner, News, NewsDetail, Event, Message],
+            entities: [User, Founder, FounderDocument, Investor, Startup, Partner, News, NewsDetail, Event, Message],
             autoLoadEntities: true,
             synchronize: true,
             logging: true,
         }),
     }),
-    TypeOrmModule.forFeature([User, Founder, Investor, Startup, Partner, News, NewsDetail, Event]), // Ajout de toutes les entités
+  TypeOrmModule.forFeature([User, Founder, FounderDocument, Investor, Startup, Partner, News, NewsDetail, Event]), // Ajout de toutes les entités
     AuthModule,
     UsersModule,
     StartupsModule,

@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, JoinTable } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, JoinTable, OneToMany } from 'typeorm';
+import { FounderDocument } from './founder-document.entity';
 import { Startup } from './startup.entity';
 
 @Entity('founder')
@@ -16,4 +17,7 @@ export class Founder {
     inverseJoinColumn: { name: 'startup_id', referencedColumnName: 'id' },
   })
   startups: Startup[];
+
+  @OneToMany(() => FounderDocument, (doc) => doc.founder, { cascade: true })
+  documents: FounderDocument[];
 }

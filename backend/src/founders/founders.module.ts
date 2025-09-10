@@ -7,13 +7,14 @@ import { FounderOpportunitiesController } from './founders.opportunities.control
 import { FounderProfilesController } from './founder-profiles.controller';
 import { FounderDocumentsController } from './founder-documents.controller';
 import { Founder } from '../entities/founder.entity';
+import { FounderDocument } from '../entities/founder-document.entity';
 import { Startup } from '../entities/startup.entity';
 import { News } from '../entities/news.entity';
 import { Event } from '../entities/event.entity';
 import { FounderMigrationService } from '../migration/founder.migration.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Founder, Startup, News, Event])],
+  imports: [TypeOrmModule.forFeature([Founder, FounderDocument, Startup, News, Event])],
   providers: [FoundersService, FounderMigrationService],
   controllers: [
     FoundersController,

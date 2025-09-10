@@ -7,52 +7,35 @@ import * as fs from 'fs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Founder } from '../entities/founder.entity';
+import { FounderDocument } from '../entities/founder-document.entity';
 
-interface Document {
-  id: string;
-  name: string;
-  type: string;
-  path: string;
-  uploadDate: Date;
-}
-
-interface MulterFile {
-  fieldname: string;
-  originalname: string;
-  encoding: string;
-  mimetype: string;
-  size: number;
-  destination: string;
-  filename: string;
-  path: string;
-  buffer: Buffer;
-}
 
 @Controller('founder-documents')
 export class FounderDocumentsController {
-  private documents: Map<number, Document[]> = new Map();
   private uploadsDir = join(process.cwd(), 'uploads');
 
   constructor(
     @InjectRepository(Founder)
     private readonly foundersRepository: Repository<Founder>,
+    @InjectRepository(FounderDocument)
+    private readonly founderDocumentsRepository: Repository<FounderDocument>,
   ) {
     if (!fs.existsSync(this.uploadsDir)) {
       fs.mkdirSync(this.uploadsDir, { recursive: true });
     }
   }
 
+
   @Get(':founderId')
   async getDocuments(@Param('founderId', ParseIntPipe) founderId: number) {
-    if (founderId !== 0) {
-      const founder = await this.foundersRepository.findOne({ where: { id: founderId } });
-      if (!founder) {
-        return { error: 'Founder not found' };
-      }
+    const founder = await this.foundersRepository.findOne({ where: { id: founderId } });
+    if (!founder) {
+      return { error: 'Founder not found' };
     }
-
-    return this.documents.get(founderId) || this.documents.get(0) || [];
+    const documents = await this.founderDocumentsRepository.find({ where: { founder: { id: founderId } } });
+    return documents;
   }
+
 
   @Post(':founderId')
   @UseInterceptors(
@@ -80,49 +63,36 @@ export class FounderDocumentsController {
   )
   async uploadDocument(
     @Param('founderId', ParseIntPipe) founderId: number,
-    @UploadedFile() file: MulterFile,
+  @UploadedFile() file: any,
   ) {
-    if (founderId !== 0) {
-      const founder = await this.foundersRepository.findOne({ where: { id: founderId } });
-      if (!founder) {
-        return { error: 'Founder not found' };
-      }
+    const founder = await this.foundersRepository.findOne({ where: { id: founderId } });
+    if (!founder) {
+      return { error: 'Founder not found' };
     }
 
     const fileType = file.mimetype.startsWith('image/') ? 'image' : 'pdf';
 
-    const newDocument: Document = {
-      id: Date.now().toString(),
+    const newDocument = this.founderDocumentsRepository.create({
       name: file.originalname,
       type: fileType,
       path: file.path,
-      uploadDate: new Date(),
-    };
-
-    if (!this.documents.has(founderId)) {
-      this.documents.set(founderId, []);
-    }
-    const founderDocs = this.documents.get(founderId);
-    if (founderDocs) {
-      founderDocs.push(newDocument);
-    }
-
+      founder: founder,
+    });
+    await this.founderDocumentsRepository.save(newDocument);
     return { success: true, document: newDocument };
   }
+
 
   @Get(':founderId/view/:documentId')
   async viewDocument(
     @Param('founderId', ParseIntPipe) founderId: number,
-    @Param('documentId') documentId: string,
+    @Param('documentId') documentId: number,
     @Res() res: Response,
   ) {
-    const founderDocs = this.documents.get(founderId) || this.documents.get(0) || [];
-
-    const document = founderDocs.find((doc) => doc.id === documentId);
+    const document = await this.founderDocumentsRepository.findOne({ where: { id: documentId, founder: { id: founderId } } });
     if (!document) {
       return res.status(404).json({ error: 'Document not found' });
     }
-
     if (!fs.existsSync(document.path)) {
       if (document.type === 'pdf') {
         return res.redirect('https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf');
@@ -130,29 +100,22 @@ export class FounderDocumentsController {
         return res.redirect('https://via.placeholder.com/150');
       }
     }
-
     return res.sendFile(document.path);
   }
 
   @Delete(':founderId/:documentId')
   async deleteDocument(
     @Param('founderId', ParseIntPipe) founderId: number,
-    @Param('documentId') documentId: string,
+    @Param('documentId') documentId: number,
   ) {
-    const founderDocs = this.documents.get(founderId) || this.documents.get(0) || [];
-
-    const documentIndex = founderDocs.findIndex((doc) => doc.id === documentId);
-    if (documentIndex === -1) {
+    const document = await this.founderDocumentsRepository.findOne({ where: { id: documentId, founder: { id: founderId } } });
+    if (!document) {
       return { error: 'Document not found' };
     }
-
-    const document = founderDocs[documentIndex];
-    if (founderId !== 0 && fs.existsSync(document.path)) {
+    if (fs.existsSync(document.path)) {
       fs.unlinkSync(document.path);
     }
-
-    founderDocs.splice(documentIndex, 1);
-
+    await this.founderDocumentsRepository.remove(document);
     return { success: true };
   }
 }
