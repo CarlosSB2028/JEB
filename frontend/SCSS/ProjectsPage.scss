@@ -205,7 +205,7 @@
     align-items: center;
     background-color: var(--primary-color);
     border: 1px solid var(--primary-color);
-    color: var(--text-color);
+    color: #252525;
     border-radius: 4px;
     padding: 8px 12px;
     font-size: 0.9rem;
@@ -263,7 +263,7 @@
 
     .filters-buttons {
       background-color: var(--primary-color);
-      color: var(--text-color);
+      color: #252525;
       border: 1px solid var(--primary-color);
 
       &:hover {
