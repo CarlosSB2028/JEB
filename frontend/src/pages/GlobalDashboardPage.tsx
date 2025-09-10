@@ -3,6 +3,7 @@ import { useAuth } from '../AuthContext';
 import axios from 'axios';
 import '../../SCSS/GlobalDashboardPage.scss';
 import '../../SCSS/GlobalDashboardCharts.scss';
+import ProfessionalPDFExporter from '../components/ProfessionalPDFExporter';
 
 import {
   startupConfig,
@@ -76,7 +77,6 @@ const GlobalDashboardPage = () => {
   const [initialLoad, setInitialLoad] = useState<boolean>(true);
   const [userRoleData, setUserRoleData] = useState<PieChartData[]>([]);
   const [projectMaturityData, setProjectMaturityData] = useState<PieChartData[]>([]);
-
   const handleDataChange = () => {
     setDataChanged(true);
   };
@@ -340,90 +340,104 @@ const GlobalDashboardPage = () => {
 
   return (
     <div className="dashboard-container fade-in">
-      <h1 className="global-dashboard-title">Global Admin Dashboard</h1>
-      {loading && !initialLoad && (
-        <div className="refresh-indicator">
-          <i className="fa-solid fa-sync fa-spin"></i> Refreshing data...
-        </div>
-      )}
-      <div className="kpi-container">
-        <h2>Dashboard Statistics</h2>
-        {kpis.length > 0 ? (
-          <div className="kpi-chart-container">
-            <div className="kpi-chart">
-              {kpis.map((kpi, index) => {
-                const maxValue = Math.max(...kpis.map(k => Number(k.value) || 0));
-                const numValue = Number(kpi.value) || 0;
-
-                const heightPercentage = maxValue > 0
-                  ? 10 + (Math.sqrt(numValue) / Math.sqrt(maxValue)) * 80
-                  : 10;
-
-                return (
-                  <div
-                    key={index}
-                    className={`kpi-bar ${kpi.color}`}
-                    style={{
-                      height: `${heightPercentage}%`,
-                      minHeight: '20px'
-                    }}
-                    data-value={numValue}
-                    title={`${kpi.title}: ${numValue}`}
-                  >
-                  </div>
-                );
-              })}
-            </div>
-            <div className="kpi-legend">
-              {kpis.map((kpi, index) => (
-                <div key={index} className="kpi-legend-item">
-                  <div className={`legend-color ${kpi.color}`}></div>
-                  <span>{kpi.title}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="no-data-message">
-            <p>No data available. Please check your connection to the API.</p>
+      <div className="dashboard-header-with-export">
+        <h1 className="global-dashboard-title">Global Admin Dashboard</h1>
+        <ProfessionalPDFExporter
+          kpis={kpis}
+          users={users}
+          startups={startups}
+          events={events}
+          news={news}
+          userRoleData={userRoleData}
+          projectMaturityData={projectMaturityData}
+        />
+      </div>
+      
+      <div id="dashboard-export-container" className="dashboard-export-content">
+        {loading && !initialLoad && (
+          <div className="refresh-indicator">
+            <i className="fa-solid fa-sync fa-spin"></i> Refreshing data...
           </div>
         )}
-      </div>
-      <div className="pie-charts-container">
-        <PieChart data={userRoleData} title="User Roles Distribution" />
-        <PieChart data={projectMaturityData} title="Project Maturity Distribution" />
-      </div>
+        <div className="kpi-container">
+          <h2>Dashboard Statistics</h2>
+          {kpis.length > 0 ? (
+            <div className="kpi-chart-container">
+              <div className="kpi-chart">
+                {kpis.map((kpi, index) => {
+                  const maxValue = Math.max(...kpis.map(k => Number(k.value) || 0));
+                  const numValue = Number(kpi.value) || 0;
 
-      <div className="management-tabs">
-        <div className="tab-buttons">
-          <button
-            className={activeTab === 'projects' ? 'active' : ''}
-            onClick={() => setActiveTab('projects')}
-          >
-            <i className="fa-solid fa-folder"></i> Projects
-          </button>
-          <button
-            className={activeTab === 'events' ? 'active' : ''}
-            onClick={() => setActiveTab('events')}
-          >
-            <i className="fa-solid fa-calendar-days"></i> Events
-          </button>
-          <button
-            className={activeTab === 'news' ? 'active' : ''}
-            onClick={() => setActiveTab('news')}
-          >
-            <i className="fa-solid fa-newspaper"></i> News
-          </button>
-          <button
-            className={activeTab === 'users' ? 'active' : ''}
-            onClick={() => setActiveTab('users')}
-          >
-            <i className="fa-solid fa-users"></i> User Management
-          </button>
+                  const heightPercentage = maxValue > 0
+                    ? 10 + (Math.sqrt(numValue) / Math.sqrt(maxValue)) * 80
+                    : 10;
+
+                  return (
+                    <div
+                      key={index}
+                      className={`kpi-bar ${kpi.color}`}
+                      style={{
+                        height: `${heightPercentage}%`,
+                        minHeight: '20px'
+                      }}
+                      data-value={numValue}
+                      title={`${kpi.title}: ${numValue}`}
+                    >
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="kpi-legend">
+                {kpis.map((kpi, index) => (
+                  <div key={index} className="kpi-legend-item">
+                    <div className={`legend-color ${kpi.color}`}></div>
+                    <span>{kpi.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="no-data-message">
+              <p>No data available. Please check your connection to the API.</p>
+            </div>
+          )}
+        </div>
+        <div className="pie-charts-container">
+          <PieChart data={userRoleData} title="User Roles Distribution" />
+          <PieChart data={projectMaturityData} title="Project Maturity Distribution" />
         </div>
 
-        <div className="tab-content">
-          {renderManagementComponent()}
+        <div className="management-tabs">
+          <div className="tab-buttons">
+            <button
+              className={activeTab === 'projects' ? 'active' : ''}
+              onClick={() => setActiveTab('projects')}
+            >
+              <i className="fa-solid fa-folder"></i> Projects
+            </button>
+            <button
+              className={activeTab === 'events' ? 'active' : ''}
+              onClick={() => setActiveTab('events')}
+            >
+              <i className="fa-solid fa-calendar-days"></i> Events
+            </button>
+            <button
+              className={activeTab === 'news' ? 'active' : ''}
+              onClick={() => setActiveTab('news')}
+            >
+              <i className="fa-solid fa-newspaper"></i> News
+            </button>
+            <button
+              className={activeTab === 'users' ? 'active' : ''}
+              onClick={() => setActiveTab('users')}
+            >
+              <i className="fa-solid fa-users"></i> User Management
+            </button>
+          </div>
+
+          <div className="tab-content">
+            {renderManagementComponent()}
+          </div>
         </div>
       </div>
     </div>
