@@ -4,10 +4,12 @@ import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 import type { Response } from 'express';
 import * as fs from 'fs';
+
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Founder } from '../entities/founder.entity';
 import { FounderDocument } from '../entities/founder-document.entity';
+
 
 
 @Controller('founder-documents')
@@ -23,6 +25,22 @@ export class FounderDocumentsController {
     if (!fs.existsSync(this.uploadsDir)) {
       fs.mkdirSync(this.uploadsDir, { recursive: true });
     }
+  }
+
+  @Get(':founderId/download/:documentId')
+  async downloadDocument(
+    @Param('founderId', ParseIntPipe) founderId: number,
+    @Param('documentId') documentId: number,
+    @Res() res: Response,
+  ) {
+    const document = await this.founderDocumentsRepository.findOne({ where: { id: documentId, founder: { id: founderId } } });
+    if (!document) {
+      return res.status(404).json({ error: 'Document not found' });
+    }
+    if (!fs.existsSync(document.path)) {
+      return res.status(404).json({ error: 'File not found on server' });
+    }
+    return res.download(document.path, document.name);
   }
 
 
