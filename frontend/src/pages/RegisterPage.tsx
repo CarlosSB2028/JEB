@@ -186,6 +186,7 @@ const RegisterPage = () => {
               value={role}
                onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
                required
+              className="role-select"
               >
                 <option value="" disabled>Select a role</option>
                 <option value="founder">Founder</option>
