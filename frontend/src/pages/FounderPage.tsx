@@ -523,7 +523,7 @@ const FounderPage: React.FC = () => {
                           <i className="fa-solid fa-eye"></i>
                         </button>
                         <a
-                          href={`http://localhost:3000/founder-documents/${founder?.id}/view/${document.id}`}
+                          href={`http://localhost:3000/founder-documents/${founder?.id}/download/${document.id}`}
                           download={document.name}
                           target="_blank"
                           rel="noopener noreferrer"
