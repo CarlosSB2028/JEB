@@ -281,7 +281,7 @@ export const createProfessionalPDF = async (data: PDFData, filename: string = 'a
   const newsRows = data.news.map(article => [
     article.id,
     article.title,
-    formatDate(article.publication_date)
+    formatDate(article.news_date)
   ]);
   addTable(['ID', 'Title', 'Publication Date'], newsRows, 'News', true);
   pdf.save(filename);
