@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import './ProfessionalPDFExporter.scss';
 import createProfessionalPDF from '../utils/professionalPDF';
 import { KPI } from '../interfaces/KPI.interface';
 import { PieChartData } from '../interfaces/PieChartData.interface';
