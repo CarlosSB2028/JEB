@@ -380,7 +380,7 @@
   .add-button {
     padding: 0.6rem 1.2rem;
     background-color: var(--primary-color);
-    color: var(--text-color);
+    color: #252525;
     border: none;
     border-radius: 4px;
     font-weight: 600;
@@ -397,7 +397,7 @@
     }
 
     &:hover {
-    background-color: var(--primary-color-hover);
+      background-color: var(--primary-color-hover);
       transform: translateY(-2px);
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     }
