@@ -6,7 +6,31 @@ import { useNavigate } from 'react-router-dom';
 interface Founder {
   id: number;
   name: string;
-  startup_id: number;
+  startup_id?: number;
+  startup?: Startup;
+  startupId?: number;
+}
+
+interface Investor {
+  id: number;
+  name: string;
+  email: string;
+  legal_status?: string;
+  address?: string;
+  phone?: string;
+  created_at?: string;
+  description?: string;
+  investor_type?: string;
+  investment_focus?: string;
+}
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  founder?: Founder;
+  investor?: Investor;
 }
 
 interface Startup {
@@ -90,8 +114,10 @@ const FounderPage: React.FC = () => {
       try {
         if (user) {
           console.log('User data:', user);
+          const user_data = await axios.get(`/users/${user.id}`) as { data: User };
+          console.log('Fetched user data:', user_data.data);
 
-          if (!user.founder_id || user.founder_id === 0) {
+          if (!user_data.data.founder) {
             console.log('User does not have a valid founder_id, using default data');
             setFounder({
               id: 0,
@@ -100,15 +126,13 @@ const FounderPage: React.FC = () => {
             });
           } else {
             try {
-              const founderResponse = await axios.get(`/founders/${user.founder_id}`);
+              const founderResponse = await axios.get(`/founders/${user_data.data.founder.id}`);
               console.log('Founder data raw response:', founderResponse);
               const founderData = founderResponse.data as Founder;
-              setFounder(founderData);
-              console.log('Founder data set:', founderData);
 
-              if (founderData && founderData.startup_id) {
+              if (founderData && founderData.startupId) {
                 try {
-                  const startupResponse = await axios.get(`/startups/${founderData.startup_id}`);
+                  const startupResponse = await axios.get(`/startups/${founderData.startupId}`);
                   console.log('Startup data raw response:', startupResponse);
                   const startupData = startupResponse.data as Startup;
                   setStartup(startupData);
