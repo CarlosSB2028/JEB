@@ -84,8 +84,7 @@ export const createProfessionalPDF = async (data: PDFData, filename: string = 'a
       const color = colors[index % colors.length];
       pdf.setFillColor(color[0], color[1], color[2]);
       const steps = Math.max(3, Math.ceil(segmentAngle * 20));
-      
-      pdf.setFillColor(color[0], color[1], color[2]);
+
       for (let step = 0; step < steps; step++) {
         const angle1 = currentAngle + (segmentAngle * step / steps);
         const angle2 = currentAngle + (segmentAngle * (step + 1) / steps);
