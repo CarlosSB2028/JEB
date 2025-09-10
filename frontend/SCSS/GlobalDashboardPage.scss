@@ -306,6 +306,9 @@
   border-radius: 8px;
   box-shadow: 0 2px 8px var(--shadow-color);
   padding: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
 
   .tabs {
     display: flex;
@@ -347,18 +350,25 @@
 
 .data-table {
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
 
   th, td {
     padding: 1rem;
     text-align: left;
     border-bottom: 1px solid rgba(var(--background-color-rgb), 0.2);
+    width: auto;
   }
 
   th {
     font-weight: 600;
     color: var(--text-color);
     background-color: rgba(var(--background-color-rgb), 0.1);
+    position: relative;
+    white-space: nowrap;
+    width: 350px;
   }
 
   tr:hover {

@@ -31,28 +31,51 @@
 // Variables for theme colors
 :root {
   // Light theme (default)
-  --background-color: #eed5fb;
+  --background-color: #fbe9fd;
+  --background-color-lighter: #fff3ff;
   --background-color-rgb: 238, 213, 251;
   --text-color: #333;
+  --primary-text-color: #000000;
   --secondary-text-color: #D5A8F2;
-  --card-bg-color: #f8cacf;
-  --card-bg-color-light: #f7d9dc;
-  --secondary-card-bg-color: #f8b6b6;
-  --shadow-color: rgba(193, 74, 242, 0.5);
+  --card-bg-color: #ffe2fa;
+  --card-bg-color-light: #ffe7fd65;
+  --secondary-card-bg-color: #fdd6f2;
+  --shadow-color: rgba(0, 0, 0, 0.5);
   --primary-color: #f18585;
   --primary-color-dark: #d66d6d;
-  --primary-color-hover: #cb90f1;
+  --primary-color-hover: #bb74eb;
   --primary-color-rgb: 241, 133, 133;
-  --secondary-bg-color: #e4bef8;
+  --secondary-bg-color: #F8CACF;
   --error-color: #f49c9c;
   --error-color-rgb: 244, 156, 156;
   --success-color: #c174f2;
   --success-color-rgb: 193, 116, 242;
+  --link-color: #004794;
+  --link-color-hover: #0055b3;
+  --tab-color-even: rgba(245, 202, 202, 0.39);
+  --table-row-alt-bg: rgba(245, 202, 202, 0.39);
+  --table-row-hover: rgba(241, 133, 133, 0.363);
 
-  --maturity-idea-gradient: radial-gradient(circle, #fcf4ff 0%, #f8cacf 100%);
-  --maturity-prototype-gradient: radial-gradient(circle, #fcf4ff 0%, #f8b0c2 100%);
-  --maturity-mvp-gradient: radial-gradient(circle, #fcf4ff 0%, #f3a0d8 100%);
-  --maturity-pmf-gradient: radial-gradient(circle, #fcf4ff 0%, #e998e9 100%);
+  --maturity-idea-gradient: radial-gradient(
+    circle,
+    #fff6f3 0%,
+    #ffbfa8d3 100%
+  );
+  --maturity-prototype-gradient: radial-gradient(
+    circle,
+    #fff4fa 0%,
+    #ff9cb8a9 100%
+  );
+  --maturity-mvp-gradient: radial-gradient(
+    circle,
+    #fdf4ff 0%,
+    #e68ad89a 100%
+  );
+  --maturity-pmf-gradient: radial-gradient(
+    circle,
+    #faf4ff 0%,
+    #c07ef08e 100%
+  );
 
   --edit-button-bg: #b9f3c1;
   --edit-button-icon: #2196f3;
@@ -63,6 +86,7 @@
 // Dark theme class
 body.dark-theme {
   --background-color: #2c3e50;
+  --background-color-lighter: #465869;
   --background-color-rgb: 44, 62, 80;
   --text-color: #ecf0f1;
   --secondary-text-color: #eff1f1;
@@ -78,6 +102,11 @@ body.dark-theme {
   --error-color-rgb: 231, 76, 60;
   --success-color: #2ecc71;
   --success-color-rgb: 46, 204, 113;
+  --link-color: #9EDBFF;
+  --link-color-hover: #6fb5ff;
+  --tab-color-even: rgba(52, 152, 219, 0.1);
+  --table-row-alt-bg: rgba(76, 119, 175, 0.274);
+  --table-row-hover: rgba(52, 152, 219, 0.35);
 
   --maturity-idea-gradient: radial-gradient(circle, #136ab6 0%, #07315c 100%);
   --maturity-prototype-gradient: radial-gradient(circle, #4088da 0%, #162d44 100%);

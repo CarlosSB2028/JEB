@@ -228,60 +228,60 @@ const RegisterPage = () => {
 
   return (
     <div className="register-page-container fade-in">
-      <div className="register-form-section">
-        <h2>Sign Up</h2>
-        <form onSubmit={handleSubmit} className="register-form">
-          <div className="form-group">
-            <label htmlFor="name">Name</label>
-            <input
-              type="text"
-              id="name"
-              placeholder="Enter your Name"
-              value={name}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-              required
-            />
-          </div>
+    <div className="register-form-section">
+      <h2>Sign Up</h2>
+      <form onSubmit={handleSubmit} className="register-form">
+        <div className="form-group">
+          <label htmlFor="name">Name</label>
+          <input
+            type="text"
+            id="name"
+            placeholder="Enter your Name"
+            value={name}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+            required
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="email">Email address</label>
-            <input
-              type="email"
-              id="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+        <div className="form-group">
+          <label htmlFor="email">Email address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="Enter your email address"
+            value={email}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="Enter a new password"
-              value={password}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+        <div className="form-group">
+          <label htmlFor="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter a new password"
+            value={password}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="role">Role</label>
-            <select
-              id="role"
-              value={role}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
-              required
-            >
-              <option value="" disabled>Select a role</option>
-              <option value="founder">Founder</option>
-              <option value="investor">Investor</option>
-            </select>
-          </div>
+        <div className="form-group">
+          <label htmlFor="role">Role</label>
+          <select
+            id="role"
+            value={role}
+            onChange={(e: ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
+            required
+          >
+            <option value="" disabled>Select a role</option>
+            <option value="founder">Founder</option>
+            <option value="investor">Investor</option>
+          </select>
+        </div>
 
-          {/* Show investor fields if role is investor */}
+{/* Show investor fields if role is investor */}
           {role === 'investor' && (
             <>
               <div className="form-group">
@@ -374,8 +374,9 @@ const RegisterPage = () => {
             </div>
           )}
 
-          <button type="submit" className="submit-btn">Sign Up</button>
-        </form>
+
+        <button type="submit" className="submit-btn">Sign Up</button>
+      </form>
 
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
