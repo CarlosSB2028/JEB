@@ -115,9 +115,11 @@ const FounderPage: React.FC = () => {
         if (user) {
           console.log('User data:', user);
           const user_data = await axios.get(`/users/${user.id}`) as { data: User };
-          console.log('Fetched user data:', user_data.data);
+          const founder_data = (await axios.get(`/founders/${user_data.data.founder?.id}`) as { data: Founder }).data;
+          setFounder(founder_data);
+          console.log('Founder data:', founder_data);
 
-          if (!user_data.data.founder) {
+          if (!founder_data) {
             console.log('User does not have a valid founder_id, using default data');
             setFounder({
               id: 0,
@@ -126,13 +128,9 @@ const FounderPage: React.FC = () => {
             });
           } else {
             try {
-              const founderResponse = await axios.get(`/founders/${user_data.data.founder.id}`);
-              console.log('Founder data raw response:', founderResponse);
-              const founderData = founderResponse.data as Founder;
-
-              if (founderData && founderData.startupId) {
+              if (founder_data && founder_data.startupId) {
                 try {
-                  const startupResponse = await axios.get(`/startups/${founderData.startupId}`);
+                  const startupResponse = await axios.get(`/startups/${founder_data.startupId}`);
                   console.log('Startup data raw response:', startupResponse);
                   const startupData = startupResponse.data as Startup;
                   setStartup(startupData);
@@ -186,10 +184,7 @@ const FounderPage: React.FC = () => {
           }
 
           try {
-            const user_data = (await axios.get(`/users/${user?.id}`));
-            const userData = user_data.data as User;
-            const founder = userData.founder as Founder;
-            const matchesResponse = await axios.get(`/founders/${founder.id}/investor-matches`);
+            const matchesResponse = await axios.get(`/founders/${founder_data.id}/investor-matches`);
             console.log('Matches data raw response:', matchesResponse);
             setInvestorMatches(matchesResponse.data as InvestorMatch[]);
           } catch (err) {
@@ -207,11 +202,7 @@ const FounderPage: React.FC = () => {
           }
 
           try {
-            const user_data = (await axios.get(`/users/${user?.id}`));
-            const userData = user_data.data as User;
-            const founder = userData.founder as Founder;
-            const founderId = founder.id || 0;
-            const documentsResponse = await axios.get(`/founder-documents/${founderId}`);
+            const documentsResponse = await axios.get(`/founder-documents/${founder_data.id}`);
             console.log('Documents data raw response:', documentsResponse);
             if (documentsResponse.data) {
               setDocuments(Array.isArray(documentsResponse.data) ? documentsResponse.data : []);
@@ -532,7 +523,7 @@ const FounderPage: React.FC = () => {
                           <i className="fa-solid fa-eye"></i>
                         </button>
                         <a
-                          href={`http://localhost:3000/founder-documents/${user?.founder_id}/view/${document.id}`}
+                          href={`http://localhost:3000/founder-documents/${founder?.id}/view/${document.id}`}
                           download={document.name}
                           target="_blank"
                           rel="noopener noreferrer"
