@@ -165,7 +165,7 @@
 .nav-item {
   a {
     text-decoration: none;
-    color: var(--text-color);
+    color: #333;
     font-weight: 500;
     padding: 10px 15px;
     border-radius: 4px;
@@ -203,7 +203,7 @@
 .nav-item-text {
   a {
     text-decoration: none;
-    color: var(--text-color);
+    color: #333;
     font-weight: 500;
     padding: 10px 15px;
     border-radius: 4px;
@@ -233,7 +233,7 @@
       background-color: var(--primary-color);
 
       p {
-        color: var(--text-color);
+        color: #252525;
       }
     }
   }
