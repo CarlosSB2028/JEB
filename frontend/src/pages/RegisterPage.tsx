@@ -6,7 +6,6 @@ import Pagination from '../components/Pagination';
 import { User } from '../interfaces/User.interface';
 import API from '../api/api';
 
-// Add this hook to fetch startups for founder role
 function useStartupOptions() {
   const [options, setOptions] = useState<{ value: string; label: string }[]>([]);
   useEffect(() => {
