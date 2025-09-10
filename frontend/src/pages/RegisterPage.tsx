@@ -281,7 +281,6 @@ const RegisterPage = () => {
           </select>
         </div>
 
-{/* Show investor fields if role is investor */}
           {role === 'investor' && (
             <>
               <div className="form-group">
@@ -356,7 +355,6 @@ const RegisterPage = () => {
             </>
           )}
 
-          {/* Show founder field if role is founder */}
           {role === 'founder' && (
             <div className="form-group">
               <label htmlFor="startup_id">Startup</label>
@@ -374,53 +372,11 @@ const RegisterPage = () => {
             </div>
           )}
 
-
         <button type="submit" className="submit-btn">Sign Up</button>
       </form>
 
         {message && (
           <div className={`message ${isError ? 'error' : 'success'}`}>{message}</div>
-        )}
-      </div>
-
-      <div className="users-container">
-        <h2>User List</h2>
-        {isLoading ? (
-          <p className="loading">Loading...</p>
-        ) : users.length === 0 ? (
-          <p className="no-users">No users found</p>
-        ) : (
-          <>
-            <div className="users-count">
-              {totalUsers} user{totalUsers > 1 ? 's' : ''} in total
-            </div>
-            <ul className="users-list">
-              {users.map(user => (
-                <li
-                  key={user.id}
-                  className={`user-item${highlightedUserId === user.id ? ' highlighted' : ''}`}
-                >
-                  <div className="user-info">
-                    <h3>{user.name}</h3>
-                    <p>{user.email}</p>
-                  </div>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDeleteUser(user.id.toString())}
-                  >
-                    Delete
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {totalPages > 1 && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-              />
-            )}
-          </>
         )}
       </div>
     </div>
