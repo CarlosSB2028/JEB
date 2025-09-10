@@ -1,10 +1,43 @@
 // FullCalendar custom styles
+
 .fc {
   background: var(--secondary-card-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px var(--shadow-color);
   padding: 1rem;
   width: 100% !important;
+}
+
+.fc td, .fc th {
+  border-color: var(--primary-color) !important;
+}
+
+.fc-scrollgrid {
+  border-color: var(--primary-color) !important;
+}
+
+.fc-today-button {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: #252525 !important;
+
+  &:hover {
+    background-color: var(--primary-color-hover) !important;
+  }
+}
+
+.fc-prev-button, .fc-next-button {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: white !important;
+
+  &:hover {
+    background-color: var(--primary-color-hover) !important;
+  }
+}
+
+.fc-toolbar-title {
+  color: var(--text-color) !important;
 }
 
 .fc-event {
@@ -14,10 +47,12 @@
   box-shadow: 0 2px 8px var(--shadow-color);
   transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
   cursor: pointer;
+  border: 1px solid var(--primary-color);
 }
 
 .fc-event:hover {
   background: var(--primary-color-hover);
+  border: 1px solid var(--primary-color-hover);
   transform: scale(1.01);
   box-shadow: 0 4px 16px var(--shadow-color);
 }
@@ -36,7 +71,7 @@
   background: var(--card-bg-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px var(--shadow-color);
-  padding: 2rem;
+  padding: 1.5rem;
   text-align: center;
 }
 .events-flex-layout {
@@ -96,7 +131,7 @@
 
 
 .events-page-container h2 {
-  color: var(--primary-color);
+  color: var(--text-color);
   margin-bottom: 2rem;
   font-family: 'Montserrat', sans-serif;
 }

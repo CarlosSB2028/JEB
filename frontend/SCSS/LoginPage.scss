@@ -63,7 +63,7 @@
 
   .submit-btn {
     background-color: var(--primary-color);
-    color: white;
+    color: #252525;
     border: none;
     border-radius: 4px;
     padding: 10px 0;
@@ -87,14 +87,14 @@
   .link-button {
     background: none;
     border: none;
-    color: var(--primary-color);
+    color: var(--link-color);
     font-size: 0.95rem;
     cursor: pointer;
     text-decoration: underline;
     font-family: 'Open Sans', sans-serif;
     transition: color 0.2s;
     &:hover {
-      color: var(--primary-color-hover);
+      color: var(--link-color-hover);
     }
   }
 }

@@ -120,12 +120,15 @@ const ProjectFilters: React.FC<FilterProps> = ({ onFilterChange, initialFilters 
       <h2>Filters</h2>
       <div className="filter-section">
         <div className="search-filter">
+          <label htmlFor="project-search" className="sr-only">Search projects by name</label>
           <input
             type="text"
+            id="project-search"
             placeholder="Search by name..."
             value={searchTerm}
             onChange={handleSearchChange}
             className="search-input"
+            aria-label="Search projects by name"
           />
         </div>
 
