@@ -3,6 +3,7 @@ import createProfessionalPDF from '../utils/professionalPDF';
 import { KPI } from '../interfaces/KPI.interface';
 import { PieChartData } from '../interfaces/PieChartData.interface';
 import { Startup, Event, News, User } from './EntityConfigurations';
+import '../../SCSS/ProfessionalPDFExporter.scss';
 
 interface ProfessionalPDFExporterProps {
   kpis: KPI[];
