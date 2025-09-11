@@ -56,13 +56,11 @@ export function EntityManagement<T extends BaseEntity>({
   const handleSubmitAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      console.log(`Sending data to create ${config.entityType}:`, formData);
       const token = localStorage.getItem('token');
       const dataToSend = config.transformForApi ? config.transformForApi(formData) : formData;
       const response = await axios.post(`http://localhost:3000/${config.apiEndpoint}`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      console.log(`${config.entityType} created successfully:`, response.data);
       setIsAddModalOpen(false);
       onDataChange();
     } catch (error: any) {
@@ -82,13 +80,11 @@ export function EntityManagement<T extends BaseEntity>({
     if (!selectedEntity) return;
 
     try {
-      console.log(`Sending data to update ${config.entityType}:`, formData);
       const token = localStorage.getItem('token');
       const dataToSend = config.transformForApi ? config.transformForApi(formData) : formData;
       const response = await axios.put(`http://localhost:3000/${config.apiEndpoint}/${selectedEntity.id}`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      console.log(`${config.entityType} updated successfully:`, response.data);
       setIsEditModalOpen(false);
       onDataChange();
     } catch (error: any) {
@@ -234,17 +230,20 @@ export function EntityManagement<T extends BaseEntity>({
           <i className="fa-solid fa-plus"></i> Add {config.entityType}
         </button>
         <div className="search-container">
+          <label htmlFor="entity-search" className="sr-only">Search by {searchFieldName()}</label>
           <input
             type="text"
+            id="entity-search"
             placeholder={`Search by ${searchFieldName()}...`}
             value={searchTerm}
             onChange={handleSearchChange}
             className="search-input"
+            aria-label={`Search by ${searchFieldName()}`}
           />
           <i className="fa-solid fa-search search-icon"></i>
         </div>
       </div>
-      <table className="data-table">
+      <table className={"data-table"}>
         <thead>
           <tr>
             <th>
@@ -295,14 +294,29 @@ export function EntityManagement<T extends BaseEntity>({
                   </td>
                 ))}
                 <td className="actions">
-                  <button className="action-btn view" onClick={() => openViewModal(entity)}>
-                    <i className="fa-solid fa-eye"></i>
+                  <button 
+                    className="action-btn view" 
+                    onClick={() => openViewModal(entity)}
+                    aria-label={`View ${config.entityType} details`}
+                    title={`View ${config.entityType} details`}
+                  >
+                    <i className="fa-solid fa-eye" aria-hidden="true"></i>
                   </button>
-                  <button className="action-btn edit" onClick={() => openEditModal(entity)}>
-                    <i className="fa-solid fa-pen"></i>
+                  <button 
+                    className="action-btn edit" 
+                    onClick={() => openEditModal(entity)}
+                    aria-label={`Edit ${config.entityType}`}
+                    title={`Edit ${config.entityType}`}
+                  >
+                    <i className="fa-solid fa-pen" aria-hidden="true"></i>
                   </button>
-                  <button className="action-btn delete" onClick={() => openDeleteModal(entity)}>
-                    <i className="fa-solid fa-trash"></i>
+                  <button 
+                    className="action-btn delete" 
+                    onClick={() => openDeleteModal(entity)}
+                    aria-label={`Delete ${config.entityType}`}
+                    title={`Delete ${config.entityType}`}
+                  >
+                    <i className="fa-solid fa-trash" aria-hidden="true"></i>
                   </button>
                 </td>
               </tr>
@@ -377,9 +391,13 @@ export function EntityManagement<T extends BaseEntity>({
                   required={field.required}
                 >
                   <option value="">{`Select ${field.label}`}</option>
-                  {field.options?.map(option => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
+                  {Array.isArray(field.options) &&
+                    field.options.map(option =>
+                      typeof option === 'string'
+                        ? <option key={option} value={option}>{option}</option>
+                        : <option key={option.value} value={option.value}>{option.label}</option>
+                    )
+                  }
                 </select>
               ) : (
                 <input
@@ -433,9 +451,13 @@ export function EntityManagement<T extends BaseEntity>({
                   required={field.required}
                 >
                   <option value="">{`Select ${field.label}`}</option>
-                  {field.options?.map(option => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
+                  {Array.isArray(field.options) &&
+                    field.options.map(option =>
+                      typeof option === 'string'
+                        ? <option key={option} value={option}>{option}</option>
+                        : <option key={option.value} value={option.value}>{option.label}</option>
+                    )
+                  }
                 </select>
               ) : (
                 <input

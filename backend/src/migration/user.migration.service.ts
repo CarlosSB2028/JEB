@@ -14,7 +14,6 @@ export class UserMigrationService {
   ) {}
 
   async migrateUsers(): Promise<void> {
-    console.log('User migration started');
     const apiUrl = this.configService.get<string>('JEB_API_URL');
     const apiKey = this.configService.get<string>('JEB_API_KEY');
     try {
@@ -23,9 +22,18 @@ export class UserMigrationService {
           'X-Group-Authorization': apiKey || '',
         },
       });
-      const users = response.data as UserDTO[];
+      const users = response.data as any[];
 
-      for (const user of users) {
+      for (const rawUser of users) {
+        const user: UserDTO = new UserDTO({
+          id: rawUser.id,
+          name: rawUser.name,
+          email: rawUser.email,
+          password: rawUser.password,
+          role: rawUser.role,
+          founderId: rawUser.founder_id ?? rawUser.founderId,
+          investorId: rawUser.investor_id ?? rawUser.investorId,
+        });
         try {
           const existing = await this.usersService.findByEmail(user.email);
           if (existing) {

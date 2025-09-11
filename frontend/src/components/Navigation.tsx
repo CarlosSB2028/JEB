@@ -30,9 +30,10 @@ const Navigation = () => {
   return (
     <nav className="nav-container">
       <ul className="nav-list">
-        <li className="nav-item">
+        <li className="nav-item nav-item-text">
           <NavLink to="/HomePage" className={({ isActive }) => isActive ? 'active' : ''}>
             <i className="fa-solid fa-house"></i>
+            <p>Home</p>
           </NavLink>
         </li>
         {!user && (

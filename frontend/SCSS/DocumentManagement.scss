@@ -1,0 +1,36 @@
+// DocumentManagement.scss
+
+.document-management {
+  .no-documents {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 1rem;
+    font-style: italic;
+  }
+
+  .upload-status {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    &.uploading {
+      color: #3498db;
+    }
+
+    &.success {
+      color: #2ecc71;
+    }
+
+    &.error {
+      color: #e74c3c;
+    }
+  }
+
+  .document-preview {
+    margin-top: 1rem;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(var(--primary-color-rgb), 0.2);
+  }
+}

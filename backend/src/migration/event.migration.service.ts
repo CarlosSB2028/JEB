@@ -14,7 +14,6 @@ export class EventMigrationService {
   ) {}
 
   async migrateEvents(): Promise<void> {
-    console.log('Event migration started');
     const apiUrl = this.configService.get<string>('JEB_API_URL');
     const apiKey = this.configService.get<string>('JEB_API_KEY');
     try {
