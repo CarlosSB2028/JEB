@@ -326,6 +326,7 @@ const GlobalDashboardPage = () => {
 
         return `conic-gradient(${gradientString.slice(0, -2)})`;
       };
+
       React.useEffect(() => {
         if (data.length > 0) {
           document.documentElement.style.setProperty('--pie-chart-gradient', generateConicGradient());
@@ -337,24 +338,18 @@ const GlobalDashboardPage = () => {
           <h3>{title}</h3>
           <div className="pie-chart" />
           <div className="pie-chart-legend">
-            {sortedData.map((segment, index) => {
-              React.useEffect(() => {
-                const colorBox = document.querySelector(`.legend-item:nth-child(${index + 1}) .color-box`) as HTMLElement;
-                if (colorBox) {
-                  colorBox.style.setProperty('--legend-color', segment.color);
-                }
-              }, [segment.color, index]);
-
-              return (
-                <div key={index} className="legend-item">
-                  <div className="color-box"></div>
-                  <div className="label">
-                    <span>{segment.label}</span>
-                    <span className="count">{segment.value} ({segment.percentage}%)</span>
-                  </div>
+            {sortedData.map((segment, index) => (
+              <div key={index} className="legend-item">
+                <div
+                  className="color-box"
+                  style={{ backgroundColor: segment.color }}
+                ></div>
+                <div className="label">
+                  <span>{segment.label}</span>
+                  <span className="count">{segment.value} ({segment.percentage}%)</span>
                 </div>
-              );
-            })}
+              </div>
+            ))}
             {sortedData.length === 0 && (
               <div className="no-data">No data available</div>
             )}
@@ -375,7 +370,7 @@ const GlobalDashboardPage = () => {
           projectMaturityData={projectMaturityData}
         />
       </div>
-      
+
       <div id="dashboard-export-container" className="dashboard-export-content">
         {loading && !initialLoad && (
           <div className="refresh-indicator">
