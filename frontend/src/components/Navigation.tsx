@@ -31,9 +31,8 @@ const Navigation = () => {
     <nav className="nav-container">
       <ul className="nav-list">
         <li className="nav-item nav-item-text">
-          <NavLink to="/HomePage" className={({ isActive }) => isActive ? 'active' : ''}>
+          <NavLink to="/HomePage" className={({ isActive }) => isActive ? 'active' : ''} aria-label="Home">
             <i className="fa-solid fa-house"></i>
-            <p>Home</p>
           </NavLink>
         </li>
         {!user && (
