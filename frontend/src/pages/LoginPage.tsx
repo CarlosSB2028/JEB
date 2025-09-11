@@ -33,28 +33,46 @@ const LoginPage = () => {
       if (token) {
         localStorage.setItem('token', token);
         try {
-          const userEmail = username.includes('@') ? username : "";
-          const userResponse = await axios.get(`http://localhost:3000/users/email/${encodeURIComponent(userEmail)}`, {
-            headers: {
-              Authorization: `Bearer ${token}`
+          let userData: any = null;
+          if (username.includes('@')) {
+            const userResponse = await axios.get(`http://localhost:3000/users/email/${encodeURIComponent(username)}`, {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            });
+            userData = userResponse.data;
+          } else {
+            const userResponse = await axios.get(`http://localhost:3000/users/search/${encodeURIComponent(username)}`, {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            });
+            if (Array.isArray(userResponse.data) && userResponse.data.length > 0) {
+              userData = userResponse.data[0];
             }
-          });
-          if (userResponse.data) {
-            const userData = userResponse.data as any;
+          }
+          if (userData) {
             login({
               id: userData.id || 1,
-              username: userData.username || userData.name || userEmail || "user",
+              username: userData.username || userData.name || username || "user",
               name: userData.name || "user",
-              email: userData.email || userEmail,
+              email: userData.email || username,
               password: '',
               role: userData.role || 'user',
               founderId: userData.founderId || 0,
               investorId: userData.investorId || 0,
               messages: userData.messages || [],
             });
+          } else {
+            setIsError(true);
+            setMessage('User not found after login.');
+            return;
           }
         } catch (userError) {
           console.error("Error fetching user details:", userError);
+          setIsError(true);
+          setMessage('Error fetching user details.');
+          return;
         }
       } else {
         console.error('No token received');
@@ -63,10 +81,6 @@ const LoginPage = () => {
         return;
       }
 
-      setMessage('Sign in successful!');
-      setTimeout(() => {
-        navigate('/HomePage');
-      }, 1000);
       setMessage('Sign in successful!');
       setTimeout(() => {
         navigate('/HomePage');
