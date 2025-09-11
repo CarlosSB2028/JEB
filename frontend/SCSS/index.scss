@@ -1,4 +1,21 @@
 // Main SCSS file that imports all other SCSS files
+// Import styles
+@use './Navigation.scss';
+@use './HomePage.scss';
+@use './RegisterPage.scss';
+@use './Pagination.scss';
+@use './Modal.scss';
+@use './ProjectsPage.scss';
+@use './EventsPage.scss';
+@use './EntityManagement.scss';
+@use './FounderPage.scss';
+@use './NewsFeed.scss';
+@use './NewsDetailPage.scss';
+@use './GlobalDashboardCharts.scss';
+@use './GlobalDashboardPage.scss';
+@use './DocumentManagement.scss';
+@use './MessagingPage.scss';
+
 // Import fonts
 @font-face {
   font-family: 'Montserrat';
@@ -118,24 +135,6 @@ body.dark-theme {
   --delete-button-bg: #fa899a;
   --delete-button-icon: #2196f3;
 }
-
-// Import styles
-@import './Navigation.scss';
-@import './HomePage.scss';
-@import './RegisterPage.scss';
-@import './Pagination.scss';
-@import './Modal.scss';
-@import './ProjectsPage.scss';
-@import './EventsPage.scss';
-@import './EntityManagement.scss';
-@import './FounderPage.scss';
-@import './NewsFeed.scss';
-@import './NewsDetailPage.scss';
-@import './GlobalDashboardCharts.scss';
-@import './GlobalDashboardPage.scss';
-@import './DocumentManagement.scss';
-@import './MessagingPage.scss';
-@import './ProfessionalPDFExporter.scss';
 
 body.modal-open {
   .nav-container {
