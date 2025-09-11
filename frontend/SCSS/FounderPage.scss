@@ -1,16 +1,12 @@
 // FounderPage.scss
 
-
-.founder-page {
-  box-sizing: border-box;
-}
-
 .founder-page {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
   overflow-x: hidden;
+  box-sizing: border-box;
 
   .debug-section {
     margin-top: 2rem;
