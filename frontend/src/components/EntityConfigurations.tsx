@@ -50,9 +50,9 @@ export const startupConfig: EntityManagementConfig<Startup> = {
   apiEndpoint: 'startups',
   columns: [
     { key: 'name', header: 'Name' },
-    { key: 'industry', header: 'Industry' },
     { key: 'email', header: 'Email' },
-    { key: 'founding_date', header: 'Founded', render: (value) => formatDate(value) },
+    { key: 'legal_status', header: 'Legal Status' },
+    { key: 'sector', header: 'Sector' },
   ],
   formFields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
@@ -74,29 +74,21 @@ export const startupConfig: EntityManagementConfig<Startup> = {
   ],
   emptyEntity: () => ({
     name: '',
-    description: '',
     email: '',
-    website: '',
-    logo: '',
-    industry: '',
-    founding_date: '',
-    funds_raised: 0,
     legal_status: '',
     address: '',
     phone: '',
+    sector: '',
+    maturity: '',
   }),
   entityToFormData: (entity) => ({
     name: entity.name,
-    description: entity.description,
     email: entity.email,
-    website: entity.website,
-    logo: entity.logo,
-    industry: entity.industry,
-    founding_date: entity.founding_date,
-    funds_raised: entity.funds_raised,
     legal_status: entity.legal_status,
     address: entity.address,
     phone: entity.phone,
+    sector: entity.sector,
+    maturity: entity.maturity,
   }),
 };
 
@@ -159,7 +151,7 @@ export const newsConfig: EntityManagementConfig<News> = {
   apiEndpoint: 'news',
   columns: [
     { key: 'title', header: 'Title' },
-    { key: 'publication_date', header: 'Date', render: (value) => formatDate(value) },
+    { key: 'news_date', header: 'Date', render: (value) => formatDate(value) },
   ],
   formFields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
