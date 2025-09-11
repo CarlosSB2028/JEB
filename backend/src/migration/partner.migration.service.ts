@@ -14,7 +14,6 @@ export class PartnerMigrationService {
   ) {}
 
   async migratePartners(): Promise<void> {
-    console.log('Partner migration started');
     const apiUrl = this.configService.get<string>('JEB_API_URL');
     const apiKey = this.configService.get<string>('JEB_API_KEY');
     try {

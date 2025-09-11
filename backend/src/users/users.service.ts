@@ -29,7 +29,6 @@ export class UsersService {
   }
 
   async findOne(id: number): Promise<UserDTO | null> {
-    console.log("Looking for user with id:", id);
     const user = await this.userRepository.findOne({
       where: { id },
       relations: ['founder', 'investor'],
