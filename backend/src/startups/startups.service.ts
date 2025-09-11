@@ -21,14 +21,13 @@ export class StartupsService {
     @InjectRepository(StartupEngagement)
     private readonly engagementRepository: Repository<StartupEngagement>,
   ) {}
-  // Increment view count for a startup
+
   async incrementView(startupId: number) {
     await this.startupRepository.increment({ id: startupId }, 'views', 1);
     const startup = await this.startupRepository.findOne({ where: { id: startupId } });
     return { views: startup?.views ?? 0 };
   }
 
-  // Like or dislike a startup
   async engage(startupId: number, dto: StartupEngagementDTO) {
     const { userId, action } = dto;
     let engagement = await this.engagementRepository.findOne({ where: { user: { id: userId }, startup: { id: startupId } }, relations: ['user', 'startup'] });
@@ -38,7 +37,7 @@ export class StartupsService {
       engagement.action = action;
     }
     await this.engagementRepository.save(engagement);
-    // Update counts
+
     const [likes, dislikes] = await Promise.all([
       this.engagementRepository.count({ where: { startup: { id: startupId }, action: 'like' } }),
       this.engagementRepository.count({ where: { startup: { id: startupId }, action: 'dislike' } })
@@ -47,7 +46,6 @@ export class StartupsService {
     return { likes, dislikes };
   }
 
-  // Get engagement stats for a startup
   async getEngagementStats(startupId: number) {
     const [likes, dislikes, views] = await Promise.all([
       this.engagementRepository.count({ where: { startup: { id: startupId }, action: 'like' } }),

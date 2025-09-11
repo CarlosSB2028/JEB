@@ -1,4 +1,3 @@
-// ...existing code...
 import { Controller, Get, Post, Put, Delete, Param, Body, Query, Req, UseGuards } from '@nestjs/common';
 import { StartupsService } from './startups.service';
 import { StartupDTO } from './startup.model';
@@ -12,7 +11,6 @@ export class StartupsController {
     private readonly startupMigrationService: StartupMigrationService
   ) {}
 
-  // Like or dislike a startup
   @Post(':id/engagement')
   async engage(
     @Param('id') id: number,
@@ -21,7 +19,6 @@ export class StartupsController {
     return this.startupsService.engage(id, dto);
   }
 
-  // Get engagement stats for a startup
   @Get(':id/engagement-stats')
   async getEngagementStats(@Param('id') id: number) {
     return this.startupsService.getEngagementStats(id);

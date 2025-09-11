@@ -1,11 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProjectCardProps } from '../interfaces/ProjectCardProps.interface';
-// ...existing code...
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   const navigate = useNavigate();
-  // ...existing code...
 
   const handleClick = () => {
     navigate(`/project/${project.id}`);
