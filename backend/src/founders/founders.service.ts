@@ -112,13 +112,28 @@ export class FoundersService {
   }
 
   async delete(id: number): Promise<void> {
-    const founder = await this.founderRepository.findOne({ where: { id } });
-    if (!founder) {
-      throw new Error(`Founder with ID ${id} not found`);
+    await this.founderRepository.delete(id);
+  }
+
+  async getStartupsByFounderId(id: number): Promise<any[]> {
+    const founder = await this.founderRepository.findOne({
+      where: { id },
+      relations: ['startups'],
+    });
+
+    if (!founder || !founder.startups) {
+      return [];
     }
-    const result = await this.founderRepository.delete(id);
-    if (result.affected === 0) {
-      throw new Error(`Failed to delete Founder with ID ${id}`);
-    }
+
+    return founder.startups.map(startup => ({
+      id: startup.id,
+      name: startup.name,
+      email: startup.email,
+      legal_status: startup.legal_status,
+      address: startup.address,
+      phone: startup.phone,
+      sector: startup.sector,
+      maturity: startup.maturity
+    }));
   }
 }
