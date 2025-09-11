@@ -39,7 +39,6 @@ const RegisterPage = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [highlightedUserId, setHighlightedUserId] = useState<number | null>(null);
 
-  // Investor fields
   const [legalStatus, setLegalStatus] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
@@ -48,7 +47,6 @@ const RegisterPage = () => {
   const [investorType, setInvestorType] = useState('');
   const [investmentFocus, setInvestmentFocus] = useState('');
 
-  // Founder field
   const [startup_id, setStartupId] = useState('');
   const startupOptions = useStartupOptions();
 
