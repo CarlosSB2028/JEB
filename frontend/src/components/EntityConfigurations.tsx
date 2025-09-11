@@ -151,7 +151,7 @@ export const newsConfig: EntityManagementConfig<News> = {
   apiEndpoint: 'news',
   columns: [
     { key: 'title', header: 'Title' },
-    { key: 'publication_date', header: 'Date', render: (value) => formatDate(value) },
+    { key: 'news_date', header: 'Date', render: (value) => formatDate(value) },
   ],
   formFields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
