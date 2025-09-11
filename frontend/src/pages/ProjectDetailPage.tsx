@@ -129,8 +129,10 @@ const ProjectDetailPage: React.FC = () => {
         <div className="project-detail-section">
           <h2>Engagement</h2>
           <div className="engagement-row">
-            <span>👍 {likes}</span>
-            <span>👎 {dislikes}</span>
+            <i className="fa-solid fa-thumbs-up"></i>
+            <span>{likes}</span>
+            <i className="fa-solid fa-thumbs-down"></i>
+            <span>{dislikes}</span>
             {user && (
               <>
                 <button onClick={handleLike} disabled={likeLoading} title="Like this project">Like</button>
