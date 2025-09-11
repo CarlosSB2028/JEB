@@ -141,7 +141,6 @@ const MessagingPage: React.FC = () => {
   const handleSendMessage = () => {
     if (message.trim() === '' || !selectedConversation) return;
 
-    // Send via socket.io for real-time
     if (socket && socket.connected) {
       socket.emit('sendMessage', {
         senderId: user?.id,
@@ -155,20 +154,9 @@ const MessagingPage: React.FC = () => {
       });
     }
 
-    // Also persist via HTTP POST (optional, for DB sync)
-    axios.post('http://localhost:3000/messages', {
-      senderId: user?.id,
-      receiverId: parseInt(selectedConversation),
-      content: message
-    }).catch(err => {
-      console.error('Error sending message:', err);
-    });
-
     setMessage('');
-    // UI will update on newMessage event
   };
 
-  // Popup logic
   const startNewConversation = () => {
     setShowPopup(true);
     setSearchName('');
@@ -176,7 +164,6 @@ const MessagingPage: React.FC = () => {
     setSearchError('');
   };
 
-  // Real-time search effect
   useEffect(() => {
     if (!showPopup) return;
     if (searchName.trim().length === 0) {
