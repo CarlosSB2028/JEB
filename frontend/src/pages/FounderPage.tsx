@@ -479,7 +479,6 @@ const FounderPage: React.FC = () => {
                 <span className="info-label">Maturity:</span>
                 <span className="info-value maturity-badge">{startup?.maturity || 'Not specified'}</span>
               </div>
-              {/* Engagement stats */}
               <div className="info-item">
                 <span className="info-label">Likes:</span>
                 <span className="info-value">{startup?.likes ?? '0'}</span>
