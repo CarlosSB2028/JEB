@@ -7,8 +7,9 @@ interface Founder {
   id: number;
   name: string;
   startup_id?: number;
-  startup?: Startup;
+  startup?: Startup[];
   startupId?: number;
+  startupIds?: number[];
 }
 
 interface Investor {
@@ -81,6 +82,8 @@ const FounderPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [founder, setFounder] = useState<Founder | null>(null);
   const [startup, setStartup] = useState<Startup | null>(null);
+  const [founderStartups, setFounderStartups] = useState<Startup[]>([]);
+  const [currentStartupIndex, setCurrentStartupIndex] = useState<number>(0);
   interface Stats {
     startups_count: number;
     founders_count: number;
@@ -113,14 +116,11 @@ const FounderPage: React.FC = () => {
     const fetchFounderData = async () => {
       try {
         if (user) {
-          console.log('User data:', user);
           const user_data = await axios.get(`/users/${user.id}`) as { data: User };
           const founder_data = (await axios.get(`/founders/${user_data.data.founder?.id}`) as { data: Founder }).data;
           setFounder(founder_data);
-          console.log('Founder data:', founder_data);
 
           if (!founder_data) {
-            console.log('User does not have a valid founder_id, using default data');
             setFounder({
               id: 0,
               name: user.name || 'New Founder',
@@ -128,14 +128,35 @@ const FounderPage: React.FC = () => {
             });
           } else {
             try {
-              if (founder_data && founder_data.startupId) {
+              if (founder_data && founder_data.startupIds && Array.isArray(founder_data.startupIds) && founder_data.startupIds.length > 0) {
+                const allStartups: Startup[] = [];
+
+                for (const startupId of founder_data.startupIds) {
+                  try {
+                    const startupResponse = await axios.get(`/startups/${startupId}`);
+
+                    if (startupResponse.data) {
+                      allStartups.push(startupResponse.data as Startup);
+                    }
+                  } catch (err) {
+                    console.error(`Error fetching startup with ID ${startupId}:`, err);
+                  }
+                }
+
+                setFounderStartups(allStartups);
+
+                if (allStartups.length > 0) {
+                  setStartup(allStartups[0]);
+                  setUpdatedStartup(allStartups[0]);
+                  setCurrentStartupIndex(0);
+                }
+              } else if (founder_data && founder_data.startupId) {
                 try {
                   const startupResponse = await axios.get(`/startups/${founder_data.startupId}`);
-                  console.log('Startup data raw response:', startupResponse);
                   const startupData = startupResponse.data as Startup;
                   setStartup(startupData);
                   setUpdatedStartup(startupData);
-                  console.log('Startup data set:', startupData);
+                  setFounderStartups([startupData]);
                 } catch (err) {
                   console.error('Error fetching startup data:', err);
                 }
@@ -152,7 +173,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const statsResponse = await axios.get<Stats>(`/dashboard-stats`);
-            console.log('Dashboard stats raw response:', statsResponse);
             if (statsResponse.data) {
               setStats({
                 startups_count: statsResponse.data.startups_count ?? 0,
@@ -160,7 +180,6 @@ const FounderPage: React.FC = () => {
                 news_count: statsResponse.data.news_count ?? 0,
                 events_count: statsResponse.data.events_count ?? 0
               });
-              console.log('Stats data set:', statsResponse.data);
             }
           } catch (err) {
             console.error('Error fetching dashboard stats:', err);
@@ -174,7 +193,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const opportunitiesResponse = await axios.get('/funding-opportunities');
-            console.log('Opportunities data raw response:', opportunitiesResponse);
             if (opportunitiesResponse.data) {
               setFundingOpportunities(Array.isArray(opportunitiesResponse.data) ? opportunitiesResponse.data : []);
             }
@@ -185,7 +203,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const matchesResponse = await axios.get(`/founders/${founder_data.id}/investor-matches`);
-            console.log('Matches data raw response:', matchesResponse);
             setInvestorMatches(matchesResponse.data as InvestorMatch[]);
           } catch (err) {
             console.error('Error fetching investor matches:', err);
@@ -194,7 +211,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const projectCallsResponse = await axios.get('/project-calls');
-            console.log('Project calls data raw response:', projectCallsResponse);
             setProjectCalls(projectCallsResponse.data as ProjectCall[]);
           } catch (err) {
             console.error('Error fetching project calls:', err);
@@ -203,7 +219,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const documentsResponse = await axios.get(`/founder-documents/${founder_data.id}`);
-            console.log('Documents data raw response:', documentsResponse);
             if (documentsResponse.data) {
               setDocuments(Array.isArray(documentsResponse.data) ? documentsResponse.data : []);
             }
@@ -305,6 +320,28 @@ const FounderPage: React.FC = () => {
       console.error('Error deleting document:', error);
       alert('Failed to delete document. Please try again.');
     }
+  };
+
+  const handleNextStartup = () => {
+    if (founderStartups.length <= 1) return;
+
+    const nextIndex = (currentStartupIndex + 1) % founderStartups.length;
+    setCurrentStartupIndex(nextIndex);
+
+    const nextStartup = founderStartups[nextIndex];
+    setStartup(nextStartup);
+    setUpdatedStartup(nextStartup);
+  };
+
+  const handlePreviousStartup = () => {
+    if (founderStartups.length <= 1) return;
+
+    const prevIndex = (currentStartupIndex - 1 + founderStartups.length) % founderStartups.length;
+    setCurrentStartupIndex(prevIndex);
+
+    const prevStartup = founderStartups[prevIndex];
+    setStartup(prevStartup);
+    setUpdatedStartup(prevStartup);
   };
 
   const renderDashboard = () => (
@@ -458,6 +495,27 @@ const FounderPage: React.FC = () => {
         <div className="profile-view">
           <div className="profile-section">
             <h3>Startup Information</h3>
+            <div className="startup-navigation">
+              <button
+                className="nav-arrow-btn"
+                onClick={handlePreviousStartup}
+                disabled={founderStartups.length <= 1}
+                aria-label="Previous Startup"
+              >
+                <i className="fa-solid fa-arrow-left"></i>
+              </button>
+              <span className="startup-counter">
+                {founderStartups.length > 0 ? `${currentStartupIndex + 1} / ${founderStartups.length}` : '0 / 0'}
+              </span>
+              <button
+                className="nav-arrow-btn"
+                onClick={handleNextStartup}
+                disabled={founderStartups.length <= 1}
+                aria-label="Next Startup"
+              >
+                <i className="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
             <div className="profile-info-grid">
               <div className="info-item">
                 <span className="info-label">Name:</span>
@@ -500,8 +558,8 @@ const FounderPage: React.FC = () => {
                 <i className="fa-solid fa-upload"></i>
                 <p>Drag & drop files here or click to upload</p>
                 <small>Supported formats: PDF, JPG, PNG (Max size: 10MB)</small>
-                <input 
-                  type="file" 
+                <input
+                  type="file"
                   ref={fileInputRef}
                   onChange={handleFileUpload}
                   accept=".pdf,.jpg,.jpeg,.png"
@@ -635,6 +693,9 @@ const FounderPage: React.FC = () => {
 
         <h3>Startup Data</h3>
         <pre>{JSON.stringify(startup, null, 2)}</pre>
+
+        <h3>All Startups</h3>
+        <pre>{JSON.stringify(founderStartups, null, 2)}</pre>
 
         <h3>Stats Data</h3>
         <pre>{JSON.stringify(stats, null, 2)}</pre>
