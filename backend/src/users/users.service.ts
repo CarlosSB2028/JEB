@@ -63,13 +63,7 @@ export class UsersService {
         if (inv) {
           entityData.investor = { id: data.investorId } as any;
         } else {
-          console.warn(`Investor id ${data.investorId} not found locally — creating stub investor`);
-          try {
-            await this.investorRepository.save({ id: data.investorId, name: `Imported investor ${data.investorId}`, email: `investor-${data.investorId}@import.local` } as any);
-            entityData.investor = { id: data.investorId } as any;
-          } catch (e) {
-            console.warn(`Failed to create stub investor ${data.investorId}: ${e?.message ?? e}`);
-          }
+          throw new Error(`Investor with id ${data.investorId} does not exist. User creation aborted.`);
         }
         delete entityData.investorId;
       }
@@ -78,13 +72,7 @@ export class UsersService {
         if (f) {
           entityData.founder = { id: data.founderId } as any;
         } else {
-          console.warn(`Founder id ${data.founderId} not found locally — creating stub founder`);
-          try {
-            await this.founderRepository.save({ id: data.founderId, name: `Imported founder ${data.founderId}` } as any);
-            entityData.founder = { id: data.founderId } as any;
-          } catch (e) {
-            console.warn(`Failed to create stub founder ${data.founderId}: ${e?.message ?? e}`);
-          }
+          throw new Error(`Founder with id ${data.founderId} does not exist. User creation aborted.`);
         }
         delete entityData.founderId;
       }
