@@ -1,6 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { io, Socket } from 'socket.io-client';
 import { useAuth } from '../AuthContext';
 import axios from 'axios';
+
+let socket: Socket | null = null;
+
+const SOCKET_URL = 'http://localhost:3000'; // Adjust if backend runs elsewhere
 
 const MessagingPage: React.FC = () => {
   const { user } = useAuth();
@@ -17,6 +22,50 @@ const MessagingPage: React.FC = () => {
   const [searchResults, setSearchResults] = useState<Array<{id: number, name: string, email: string}>>([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
+
+  // --- SOCKET.IO REAL-TIME LOGIC ---
+  useEffect(() => {
+    if (!user?.id) return;
+    if (!socket) {
+      socket = io(SOCKET_URL);
+      socket.on('connect', () => {
+        console.log('[SOCKET] Connected to server:', socket?.id);
+        socket?.emit('join', user.id);
+        console.log('[SOCKET] Sent join event for user:', user.id);
+      });
+    } else {
+      socket.emit('join', user.id);
+      console.log('[SOCKET] Sent join event for user:', user.id);
+    }
+
+    // Listen for newMessage event
+    socket.on('newMessage', (msg: any) => {
+      console.log('[SOCKET] Received newMessage event:', msg);
+      // Determine the other user's ID in the conversation
+      const otherId = String(msg.sender.id === user.id ? msg.receiver.id : msg.sender.id);
+      setMessages(prev => {
+        const updated = {
+          ...prev,
+          [otherId]: [...(prev[otherId] || []), {
+            id: String(msg.id),
+            sender: String(msg.sender.id),
+            senderName: msg.sender.name || 'Unknown',
+            text: msg.content,
+            timestamp: new Date(msg.createdAt || Date.now()),
+          }],
+        };
+        return updated;
+      });
+    });
+
+    return () => {
+      socket?.off('newMessage');
+      // Optionally disconnect socket on unmount
+      // socket?.disconnect();
+    };
+  }, [user?.id]);
+
+  // --- END SOCKET.IO LOGIC ---
 
   useEffect(() => {
     if (!user?.id) return;
@@ -92,27 +141,21 @@ const MessagingPage: React.FC = () => {
   const handleSendMessage = () => {
     if (message.trim() === '' || !selectedConversation) return;
 
-    const newMessage = {
-      id: `m${Date.now()}`,
-      sender: String(user?.id),
-      senderName: user?.name || 'Me',
-      text: message,
-      timestamp: new Date()
-    };
+    // Send via socket.io for real-time
+    if (socket && socket.connected) {
+      socket.emit('sendMessage', {
+        senderId: user?.id,
+        receiverId: parseInt(selectedConversation),
+        content: message,
+      });
+      console.log('[SOCKET] Sent sendMessage event:', {
+        senderId: user?.id,
+        receiverId: parseInt(selectedConversation),
+        content: message,
+      });
+    }
 
-    setMessages(prev => ({
-      ...prev,
-      [selectedConversation]: [...(prev[selectedConversation] || []), newMessage]
-    }));
-
-    setConversations(prev => prev.map(conv =>
-      conv.id === selectedConversation
-        ? { ...conv, lastMessage: message, unread: 0 }
-        : conv
-    ));
-
-    setMessage('');
-
+    // Also persist via HTTP POST (optional, for DB sync)
     axios.post('http://localhost:3000/messages', {
       senderId: user?.id,
       receiverId: parseInt(selectedConversation),
@@ -120,7 +163,9 @@ const MessagingPage: React.FC = () => {
     }).catch(err => {
       console.error('Error sending message:', err);
     });
-    console.log('Message sent from:', user?.name, 'to conversation ID:', selectedConversation, 'Content:', message);
+
+    setMessage('');
+    // UI will update on newMessage event
   };
 
   // Popup logic
