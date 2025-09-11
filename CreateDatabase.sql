@@ -1,3 +1,14 @@
+-- Track user engagement (like/dislike) on startups
+CREATE TABLE "startup_engagement" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "user_id" INTEGER NOT NULL,
+    "startup_id" INTEGER NOT NULL,
+    "action" TEXT NOT NULL CHECK (action IN ('like', 'dislike')),
+    "created_at" TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE("user_id", "startup_id"),
+    FOREIGN KEY("user_id") REFERENCES "user"("id") ON DELETE CASCADE,
+    FOREIGN KEY("startup_id") REFERENCES "startup"("id") ON DELETE CASCADE
+);
 -- Recreate tables
 CREATE TABLE "startup" (
     "id" INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -7,7 +18,10 @@ CREATE TABLE "startup" (
     "address" TEXT,
     "phone" TEXT,
     "sector" TEXT,
-    "maturity" TEXT
+    "maturity" TEXT,
+    "views" INTEGER DEFAULT 0,
+    "likes" INTEGER DEFAULT 0,
+    "dislikes" INTEGER DEFAULT 0
 );
 
 CREATE TABLE "founder" (

@@ -7,4 +7,7 @@ export interface ProjectList {
     phone: string;
     sector: string;
     maturity: string;
+    likes?: number;
+    dislikes?: number;
+    views?: number;
 }

@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS "startup_engagement";
 DROP TABLE IF EXISTS "startup";
 DROP TABLE IF EXISTS "founder";
 DROP TABLE IF EXISTS "investor";
