@@ -54,7 +54,7 @@ export class FoundersService {
   }
 
   async create(data: Partial<FounderDTO>): Promise<FounderDTO> {
-    const entity = this.founderRepository.create({ name: data.name });
+  const entity = this.founderRepository.create({ id: (data as any).id ?? undefined, name: data.name });
     const saved = await this.founderRepository.save(entity);
 
     if (data.startupId) {

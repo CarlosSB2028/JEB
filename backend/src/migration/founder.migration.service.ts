@@ -125,7 +125,7 @@ export class FounderMigrationService {
         this.logger.error(`[OUTER] Failed to fetch founders for startup ${startup.id}: ${msg}`);
       }
 
-      await this.sleep(100); // léger throttle entre startups
+      await this.sleep(100);
     }
   }
 }

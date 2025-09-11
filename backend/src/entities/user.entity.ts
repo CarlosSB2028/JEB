@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany, RelationId } from 'typeorm';
 import { Founder } from './founder.entity';
 import { Investor } from './investor.entity';
 import { Message } from './message.entity';
@@ -20,13 +20,19 @@ export class User {
   @Column({ type: 'text' })
   role: string;
 
-  @ManyToOne(() => Founder, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => Founder, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'founder_id' })
   founder?: Founder;
 
-  @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
+  @RelationId((user: User) => user.founder)
+  founderId?: number;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'investor_id' })
-  investor?: Investor;
+  investor?: User;
+
+  @RelationId((u: User) => u.investor)
+  investorId?: number;
 
   @OneToMany(() => Message, (message) => message.sender)
   sentMessages: Message[];

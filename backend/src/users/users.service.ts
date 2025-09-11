@@ -4,12 +4,18 @@ import { Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
 import { UserDTO } from './user.model';
 import * as bcrypt from 'bcryptjs';
+import { Founder } from '../entities/founder.entity';
+import { Investor } from '../entities/investor.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+  @InjectRepository(Founder)
+  private readonly founderRepository: Repository<Founder>,
+  @InjectRepository(Investor)
+  private readonly investorRepository: Repository<Investor>,
   ) {}
 
   async findByUsernameOrEmail(identifier: string): Promise<User | null> {
@@ -50,9 +56,42 @@ export class UsersService {
         const salt = await bcrypt.genSalt(10);
         data.password = await bcrypt.hash(data.password, salt);
       }
-      const user = this.userRepository.create(data);
-      const savedUser = await this.userRepository.save(user);
-      return new UserDTO(savedUser);
+
+      const entityData: any = { ...data };
+      if (data.investorId !== undefined && data.investorId !== null) {
+        const inv = await this.investorRepository.findOne({ where: { id: data.investorId } });
+        if (inv) {
+          entityData.investor = { id: data.investorId } as any;
+        } else {
+          console.warn(`Investor id ${data.investorId} not found locally — creating stub investor`);
+          try {
+            await this.investorRepository.save({ id: data.investorId, name: `Imported investor ${data.investorId}`, email: `investor-${data.investorId}@import.local` } as any);
+            entityData.investor = { id: data.investorId } as any;
+          } catch (e) {
+            console.warn(`Failed to create stub investor ${data.investorId}: ${e?.message ?? e}`);
+          }
+        }
+        delete entityData.investorId;
+      }
+      if (data.founderId !== undefined && data.founderId !== null) {
+        const f = await this.founderRepository.findOne({ where: { id: data.founderId } });
+        if (f) {
+          entityData.founder = { id: data.founderId } as any;
+        } else {
+          console.warn(`Founder id ${data.founderId} not found locally — creating stub founder`);
+          try {
+            await this.founderRepository.save({ id: data.founderId, name: `Imported founder ${data.founderId}` } as any);
+            entityData.founder = { id: data.founderId } as any;
+          } catch (e) {
+            console.warn(`Failed to create stub founder ${data.founderId}: ${e?.message ?? e}`);
+          }
+        }
+        delete entityData.founderId;
+      }
+
+      const user = this.userRepository.create(entityData);
+  const savedUser = await this.userRepository.save(user);
+  return new UserDTO(savedUser as any);
     } catch (error) {
       console.error('Error while creating user:', error);
       throw error;
@@ -69,10 +108,29 @@ export class UsersService {
     if (!existing) {
       throw new Error(`User with ID ${id} not found`);
     }
+    if (data.investorId !== undefined) {
+      if (data.investorId) {
+        const inv = await this.investorRepository.findOne({ where: { id: data.investorId } });
+        existing.investor = inv ? ({ id: data.investorId } as any) : null;
+      } else {
+        existing.investor = undefined as any;
+      }
+    }
+    if (data.founderId !== undefined) {
+      if (data.founderId) {
+        const f = await this.founderRepository.findOne({ where: { id: data.founderId } });
+        existing.founder = f ? ({ id: data.founderId } as any) : null;
+      } else {
+        existing.founder = undefined as any;
+      }
+    }
 
-    Object.assign(existing, data);
-    const savedUser = await this.userRepository.save(existing);
-    return new UserDTO(savedUser);
+    const clone = { ...data } as any;
+    delete clone.investorId;
+    delete clone.founderId;
+    Object.assign(existing, clone);
+  const savedUser = await this.userRepository.save(existing);
+  return new UserDTO(savedUser as any);
   }
 
   async delete(id: number): Promise<void> {

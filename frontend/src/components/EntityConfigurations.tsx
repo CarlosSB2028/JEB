@@ -7,9 +7,27 @@ import { Event } from '../interfaces/Event.interface';
 import { News } from '../interfaces/News.interface';
 import { User } from '../interfaces/User.interface';
 import { EntityConfig } from '../interfaces/EntityConfig.interface';
+import { useEffect, useState } from 'react';
 
 export type { Startup, Event, News, User };
 
+export function useStartupOptions() {
+  const [options, setOptions] = useState<{ value: string; label: string }[]>([]);
+  useEffect(() => {
+    fetch('/startups')
+      .then(res => res.json())
+      .then(startups => {
+        setOptions(
+          startups.map((s: { id: string, name: string }) => ({
+            value: s.id,
+            label: s.name,
+          }))
+        );
+      });
+  }, []);
+  console.log('Startup options:', options);
+  return options;
+}
 
 export const ProjectsManagement: React.FC<EntityConfig<Startup>> = ({ config, data, onRefresh }) => {
   return <EntityManagement<Startup> config={config} entities={data} onDataChange={onRefresh} />;
@@ -39,30 +57,20 @@ export const startupConfig: EntityManagementConfig<Startup> = {
   formFields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'email', label: 'Email', type: 'email', required: true },
-    { key: 'description', label: 'Description', type: 'textarea', required: true },
-    { key: 'website', label: 'Website', type: 'url' },
-    { key: 'logo', label: 'Logo URL', type: 'url' },
-    { key: 'industry', label: 'Industry', type: 'text', required: true },
-    { key: 'founding_date', label: 'Founding Date', type: 'date' },
-    { key: 'funds_raised', label: 'Funds Raised (€)', type: 'number' },
     { key: 'legal_status', label: 'Legal Status', type: 'text' },
     { key: 'address', label: 'Address', type: 'text' },
     { key: 'phone', label: 'Phone', type: 'text' },
+    { key: 'sector', label: 'Sector', type: 'text' },
+    { key: 'maturity', label: 'Maturity', type: 'text' },
   ],
   viewFields: [
     { key: 'name', label: 'Name' },
-    { key: 'description', label: 'Description' },
     { key: 'email', label: 'Email' },
-    { key: 'website', label: 'Website', render: (value) => value ?
-      <a href={value} target="_blank" rel="noopener noreferrer">{value}</a> : 'N/A' },
-    { key: 'logo', label: 'Logo', render: (value) => value ?
-      <img src={value} alt="Logo" style={{ maxWidth: '100px', maxHeight: '100px' }} /> : 'N/A' },
-    { key: 'industry', label: 'Industry' },
-    { key: 'founding_date', label: 'Founded', render: (value) => formatDate(value) },
-    { key: 'funds_raised', label: 'Funds Raised', render: (value) => value ? `€${value}` : 'N/A' },
     { key: 'legal_status', label: 'Legal Status' },
     { key: 'address', label: 'Address' },
     { key: 'phone', label: 'Phone' },
+    { key: 'sector', label: 'Sector' },
+    { key: 'maturity', label: 'Maturity' },
   ],
   emptyEntity: () => ({
     name: '',
@@ -102,18 +110,19 @@ export const eventConfig: EntityManagementConfig<Event> = {
   ],
   formFields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
-    { key: 'description', label: 'Description', type: 'textarea', required: true },
-    { key: 'date', label: 'Date', type: 'date', required: true },
-    { key: 'location', label: 'Location', type: 'text', required: true },
-    { key: 'poster', label: 'Poster URL', type: 'url' },
+    { key: 'date', label: 'Date', type: 'date', required: false },
+    { key: 'location', label: 'Location', type: 'text', required: false },
+    { key: 'description', label: 'Description', type: 'textarea', required: false },
+    { key: 'event_type', label: 'Event Type', type: 'text', required: false },
+    { key: 'target_audience', label: 'Target Audience', type: 'text', required: false },
   ],
   viewFields: [
     { key: 'title', label: 'Title' },
-    { key: 'description', label: 'Description' },
     { key: 'date', label: 'Date', render: (value) => formatDate(value) },
     { key: 'location', label: 'Location' },
-    { key: 'poster', label: 'Poster', render: (value) => value ?
-      <img src={value} alt="Poster" style={{ maxWidth: '200px', maxHeight: '200px' }} /> : 'N/A' },
+    { key: 'description', label: 'Description' },
+    { key: 'event_type', label: 'Event Type' },
+    { key: 'target_audience', label: 'Target Audience' },
   ],
   emptyEntity: () => ({
     title: '',
@@ -154,18 +163,17 @@ export const newsConfig: EntityManagementConfig<News> = {
   ],
   formFields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
-    { key: 'summary', label: 'Summary', type: 'textarea', required: true },
-    { key: 'content', label: 'Content', type: 'textarea', required: true, rows: 6 },
-    { key: 'publication_date', label: 'Publication Date', type: 'date', required: true },
-    { key: 'image', label: 'Image URL', type: 'url' },
+    { key: 'news_date', label: 'Publication Date', type: 'date', required: false },
+    { key: 'location', label: 'Location', type: 'text', required: false },
+    { key: 'category', label: 'Content', type: 'textarea', required: false, rows: 6 },
+    { key: 'startup_id', label: 'Startup', type: 'select', required: false, options: [] },
   ],
   viewFields: [
     { key: 'title', label: 'Title' },
-    { key: 'summary', label: 'Summary' },
-    { key: 'content', label: 'Content' },
-    { key: 'publication_date', label: 'Date', render: (value) => formatDate(value) },
-    { key: 'image', label: 'Image', render: (value) => value ? 
-      <img src={value} alt="News Image" style={{ maxWidth: '200px', maxHeight: '200px' }} /> : 'N/A' },
+    { key: 'news_date', label: 'Date', render: (value) => formatDate(value) },
+    { key: 'location', label: 'Location' },
+    { key: 'category', label: 'Content' },
+    { key: 'startup_id', label: 'Startup' },
   ],
   emptyEntity: () => ({
     title: '',
