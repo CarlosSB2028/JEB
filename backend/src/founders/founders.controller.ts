@@ -45,7 +45,6 @@ export class FoundersController {
     const startups = await this.foundersService.getStartupsByFounderId(Number(id));
 
     if (startups.length === 0) {
-      console.log(`No startups found for founder ${id}, returning mock data`);
       return [
       ];
     }
