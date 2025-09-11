@@ -25,7 +25,6 @@ export function useStartupOptions() {
         );
       });
   }, []);
-  console.log('Startup options:', options);
   return options;
 }
 

@@ -108,8 +108,6 @@ const RegisterPage = () => {
           startup_id: startup_id,
         };
         const res = await axios.post('http://localhost:3000/founders', founderPayload);
-        console.log('Founder payload:', founderPayload);
-        console.log('Founder created with response:', res.data);
         founderId = (res.data as { id: string }).id;
       }
       let userPayload: any = {
@@ -127,12 +125,10 @@ const RegisterPage = () => {
         userPayload.founderId = founderId;
       }
 
-      console.log('Creating user with payload:', userPayload);
 
       const response = await axios.post('http://localhost:3000/users', userPayload);
 
       setMessage('Profile created successfully!');
-      console.log('User created successfully:', response.data);
 
       const userData = response.data as any;
       login({

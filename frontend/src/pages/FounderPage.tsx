@@ -116,14 +116,11 @@ const FounderPage: React.FC = () => {
     const fetchFounderData = async () => {
       try {
         if (user) {
-          console.log('User data:', user);
           const user_data = await axios.get(`/users/${user.id}`) as { data: User };
           const founder_data = (await axios.get(`/founders/${user_data.data.founder?.id}`) as { data: Founder }).data;
           setFounder(founder_data);
-          console.log('Founder data:', founder_data);
 
           if (!founder_data) {
-            console.log('User does not have a valid founder_id, using default data');
             setFounder({
               id: 0,
               name: user.name || 'New Founder',
@@ -134,11 +131,9 @@ const FounderPage: React.FC = () => {
               if (founder_data && founder_data.startupId) {
                 try {
                   const startupResponse = await axios.get(`/startups/${founder_data.startupId}`);
-                  console.log('Startup data raw response:', startupResponse);
                   const startupData = startupResponse.data as Startup;
                   setStartup(startupData);
                   setUpdatedStartup(startupData);
-                  console.log('Startup data set:', startupData);
                 } catch (err) {
                   console.error('Error fetching startup data:', err);
                 }
@@ -155,7 +150,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const statsResponse = await axios.get<Stats>(`/dashboard-stats`);
-            console.log('Dashboard stats raw response:', statsResponse);
             if (statsResponse.data) {
               setStats({
                 startups_count: statsResponse.data.startups_count ?? 0,
@@ -163,7 +157,6 @@ const FounderPage: React.FC = () => {
                 news_count: statsResponse.data.news_count ?? 0,
                 events_count: statsResponse.data.events_count ?? 0
               });
-              console.log('Stats data set:', statsResponse.data);
             }
           } catch (err) {
             console.error('Error fetching dashboard stats:', err);
@@ -177,7 +170,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const opportunitiesResponse = await axios.get('/funding-opportunities');
-            console.log('Opportunities data raw response:', opportunitiesResponse);
             if (opportunitiesResponse.data) {
               setFundingOpportunities(Array.isArray(opportunitiesResponse.data) ? opportunitiesResponse.data : []);
             }
@@ -188,7 +180,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const matchesResponse = await axios.get(`/founders/${founder_data.id}/investor-matches`);
-            console.log('Matches data raw response:', matchesResponse);
             setInvestorMatches(matchesResponse.data as InvestorMatch[]);
           } catch (err) {
             console.error('Error fetching investor matches:', err);
@@ -197,7 +188,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const projectCallsResponse = await axios.get('/project-calls');
-            console.log('Project calls data raw response:', projectCallsResponse);
             setProjectCalls(projectCallsResponse.data as ProjectCall[]);
           } catch (err) {
             console.error('Error fetching project calls:', err);
@@ -206,7 +196,6 @@ const FounderPage: React.FC = () => {
 
           try {
             const documentsResponse = await axios.get(`/founder-documents/${founder_data.id}`);
-            console.log('Documents data raw response:', documentsResponse);
             if (documentsResponse.data) {
               setDocuments(Array.isArray(documentsResponse.data) ? documentsResponse.data : []);
             }
