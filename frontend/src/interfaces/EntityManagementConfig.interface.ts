@@ -13,7 +13,7 @@ export interface EntityManagementConfig<T extends BaseEntity> {
     label: string;
     type: 'text' | 'email' | 'number' | 'textarea' | 'date' | 'select' | 'url';
     required?: boolean;
-    options?: string[] | { value: string; label: string }[]; // <-- allow array of objects
+    options?: string[] | { value: string; label: string }[];
     placeholder?: string;
     rows?: number;
   }[];

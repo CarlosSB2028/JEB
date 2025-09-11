@@ -68,7 +68,7 @@ import { UserMigrationService } from './migration/user.migration.service';
             logging: true,
         }),
     }),
-  TypeOrmModule.forFeature([User, Founder, FounderDocument, Investor, Startup, Partner, News, NewsDetail, Event]), // Ajout de toutes les entités
+  TypeOrmModule.forFeature([User, Founder, FounderDocument, Investor, Startup, Partner, News, NewsDetail, Event]),
     AuthModule,
     UsersModule,
     StartupsModule,

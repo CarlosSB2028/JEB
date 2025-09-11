@@ -32,9 +32,4 @@ export class NewsDetailsController {
   async delete(@Param('id') id: number): Promise<void> {
     return this.newsDetailsService.delete(id);
   }
-
-//   @Post('migrate')
-//   async migrate(): Promise<void> {
-//     return this.newsMigrationService.migrateNews();
-//   }
 }

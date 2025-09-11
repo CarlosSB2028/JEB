@@ -11,6 +11,6 @@ import { Investor } from '../entities/investor.entity';
   imports: [TypeOrmModule.forFeature([User, Founder, Investor])],
   providers: [UsersService, UserMigrationService],
   controllers: [UsersController],
-  exports: [UsersService, UserMigrationService], // Export if needed elsewhere
+  exports: [UsersService, UserMigrationService],
 })
 export class UsersModule {}

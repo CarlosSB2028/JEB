@@ -661,21 +661,6 @@ const FounderPage: React.FC = () => {
       <div className="founder-header">
         <h1>Founder Portal</h1>
         <p>Manage your startup and explore opportunities</p>
-        <button
-          className="debug-toggle"
-          onClick={() => setShowDebug(!showDebug)}
-          style={{
-            position: 'absolute',
-            right: '20px',
-            top: '20px',
-            background: '#ddd',
-            border: 'none',
-            padding: '5px 10px',
-            borderRadius: '4px'
-          }}
-        >
-          {showDebug ? 'Hide Debug' : 'Show Debug'}
-        </button>
       </div>
       <div className="founder-content">
         <div className="founder-navigation">

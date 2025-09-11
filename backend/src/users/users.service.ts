@@ -59,7 +59,6 @@ export class UsersService {
       }
 
       const entityData: any = { ...data };
-      // Only assign relation objects if the referenced records exist locally.
       if (data.investorId !== undefined && data.investorId !== null) {
         const inv = await this.investorRepository.findOne({ where: { id: data.investorId } });
         if (inv) {
