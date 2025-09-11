@@ -10,14 +10,10 @@ const ProjectDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const hasIncrementedView = useRef(false);
   useEffect(() => {
     const fetchProjectDetail = async () => {
       try {
-        if (!hasIncrementedView.current) {
-          await API.post(`/startups/${id}/view`);
-          hasIncrementedView.current = true;
-        }
+        await API.post(`/startups/${id}/view`);
         const response = await API.get<ProjectList>(`/startups/${id}`);
         setProject(response.data);
       } catch (error) {
@@ -29,7 +25,6 @@ const ProjectDetailPage: React.FC = () => {
     };
 
     fetchProjectDetail();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const handleBack = () => {

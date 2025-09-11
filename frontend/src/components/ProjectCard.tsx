@@ -45,8 +45,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         startupId: project.id,
         action: 'like',
       });
-      setLikes(res.data.likes);
-      setDislikes(res.data.dislikes);
+      const data = res.data as { likes: number; dislikes: number };
+      setLikes(data.likes);
+      setDislikes(data.dislikes);
     } finally {
       setLikeLoading(false);
     }
@@ -62,8 +63,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         startupId: project.id,
         action: 'dislike',
       });
-      setLikes(res.data.likes);
-      setDislikes(res.data.dislikes);
+      const data = res.data as { likes: number; dislikes: number };
+      setLikes(data.likes);
+      setDislikes(data.dislikes);
     } finally {
       setDislikeLoading(false);
     }
