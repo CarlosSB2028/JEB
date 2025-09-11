@@ -5,7 +5,7 @@ import axios from 'axios';
 
 let socket: Socket | null = null;
 
-const SOCKET_URL = 'http://localhost:3000'; // Adjust if backend runs elsewhere
+const SOCKET_URL = 'http://localhost:3000';
 
 const MessagingPage: React.FC = () => {
   const { user } = useAuth();
@@ -16,32 +16,24 @@ const MessagingPage: React.FC = () => {
   const [userConversations, setUserConversations] = useState<any>(null);
   const [conversations, setConversations] = useState<Array<{ id: string, name: string, lastMessage: string, unread: number }>>([]);
 
-  // Popup state
   const [showPopup, setShowPopup] = useState(false);
   const [searchName, setSearchName] = useState('');
   const [searchResults, setSearchResults] = useState<Array<{id: number, name: string, email: string}>>([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
 
-  // --- SOCKET.IO REAL-TIME LOGIC ---
   useEffect(() => {
     if (!user?.id) return;
     if (!socket) {
       socket = io(SOCKET_URL);
       socket.on('connect', () => {
-        console.log('[SOCKET] Connected to server:', socket?.id);
         socket?.emit('join', user.id);
-        console.log('[SOCKET] Sent join event for user:', user.id);
       });
     } else {
       socket.emit('join', user.id);
-      console.log('[SOCKET] Sent join event for user:', user.id);
     }
 
-    // Listen for newMessage event
     socket.on('newMessage', (msg: any) => {
-      console.log('[SOCKET] Received newMessage event:', msg);
-      // Determine the other user's ID in the conversation
       const otherId = String(msg.sender.id === user.id ? msg.receiver.id : msg.sender.id);
       setMessages(prev => {
         const updated = {
@@ -60,12 +52,8 @@ const MessagingPage: React.FC = () => {
 
     return () => {
       socket?.off('newMessage');
-      // Optionally disconnect socket on unmount
-      // socket?.disconnect();
     };
   }, [user?.id]);
-
-  // --- END SOCKET.IO LOGIC ---
 
   useEffect(() => {
     if (!user?.id) return;
@@ -147,11 +135,6 @@ const MessagingPage: React.FC = () => {
         receiverId: parseInt(selectedConversation),
         content: message,
       });
-      console.log('[SOCKET] Sent sendMessage event:', {
-        senderId: user?.id,
-        receiverId: parseInt(selectedConversation),
-        content: message,
-      });
     }
 
     setMessage('');
@@ -169,19 +152,15 @@ const MessagingPage: React.FC = () => {
     if (searchName.trim().length === 0) {
       setSearchResults([]);
       setSearchError('');
-      console.log('Search name is empty, clearing results.');
       return;
     }
     setSearchLoading(true);
     setSearchError('');
     const timeout = setTimeout(async () => {
       try {
-        console.log('Searching users with name:', searchName);
         const res = await fetch(`http://localhost:3000/users/search/${searchName}`);
         const data = await res.json();
-        console.log('Raw search response:', data);
         const users = Array.isArray(data) ? data : [];
-        console.log('Search results:', users);
         setSearchResults(users);
         if (users.length === 0) setSearchError('No users found.');
       } catch (err) {

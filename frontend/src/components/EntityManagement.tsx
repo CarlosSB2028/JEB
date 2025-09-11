@@ -56,13 +56,11 @@ export function EntityManagement<T extends BaseEntity>({
   const handleSubmitAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      console.log(`Sending data to create ${config.entityType}:`, formData);
       const token = localStorage.getItem('token');
       const dataToSend = config.transformForApi ? config.transformForApi(formData) : formData;
       const response = await axios.post(`http://localhost:3000/${config.apiEndpoint}`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      console.log(`${config.entityType} created successfully:`, response.data);
       setIsAddModalOpen(false);
       onDataChange();
     } catch (error: any) {
@@ -82,13 +80,11 @@ export function EntityManagement<T extends BaseEntity>({
     if (!selectedEntity) return;
 
     try {
-      console.log(`Sending data to update ${config.entityType}:`, formData);
       const token = localStorage.getItem('token');
       const dataToSend = config.transformForApi ? config.transformForApi(formData) : formData;
       const response = await axios.put(`http://localhost:3000/${config.apiEndpoint}/${selectedEntity.id}`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      console.log(`${config.entityType} updated successfully:`, response.data);
       setIsEditModalOpen(false);
       onDataChange();
     } catch (error: any) {

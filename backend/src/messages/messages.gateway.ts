@@ -19,12 +19,9 @@ export class MessagesGateway implements OnGatewayConnection {
 
 
   handleConnection(client: Socket) {
-    console.log('🔌 Nouveau client connecté:', client.id);
-    // Expect client to send their userId after connecting
     client.on('join', (userId: number) => {
       if (userId) {
         client.join(`user_${userId}`);
-        console.log(`[SOCKET] Client ${client.id} joined room user_${userId}`);
       }
     });
   }
@@ -34,9 +31,7 @@ export class MessagesGateway implements OnGatewayConnection {
     @MessageBody() data: { senderId: number; receiverId: number; content: string },
     @ConnectedSocket() client: Socket,
   ) {
-  console.log('[SOCKET] 📩 Message reçu du client:', data);
   const message = await this.messagesService.createMessage(data);
-  console.log('[SOCKET] Emitting newMessage to rooms:', `user_${data.senderId}`, `user_${data.receiverId}`);
   this.server.to(`user_${data.senderId}`).to(`user_${data.receiverId}`).emit('newMessage', message);
   }
 }

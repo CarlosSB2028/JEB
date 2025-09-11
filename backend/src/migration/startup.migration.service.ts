@@ -14,7 +14,6 @@ export class StartupMigrationService {
   ) {}
 
   async migrateStartups(): Promise<void> {
-    console.log('Migration started');
     const apiUrl = this.configService.get<string>('JEB_API_URL');
     const apiKey = this.configService.get<string>('JEB_API_KEY');
     try {

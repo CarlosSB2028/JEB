@@ -14,7 +14,6 @@ export class InvestorMigrationService {
   ) {}
 
   async migrateInvestors(): Promise<void> {
-    console.log('Investor migration started');
     const apiUrl = this.configService.get<string>('JEB_API_URL');
     const apiKey = this.configService.get<string>('JEB_API_KEY');
     try {

@@ -53,7 +53,6 @@ const HomePage = () => {
     }
 
     if (isAdmin) {
-      console.log('Adding admin card at the beginning');
       cards = [adminCard, ...cards];
     }
 
