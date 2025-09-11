@@ -1,11 +1,13 @@
-*,
-*::before,
-*::after {
+// FounderPage.scss
+
+.founder-page,
+.founder-page *,
+.founder-page *::before,
+.founder-page *::after {
   box-sizing: border-box;
-  max-width: 100vw;
 }
 
- .founder-page {
+.founder-page {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
