@@ -5,7 +5,7 @@ services:
     command: >
       sh -lc "
         mkdir -p /data/sqlite &&
-        if [ ! -d node_modules ]; then npm ci; fi &&
+        if [ ! -d node_modules ]; then npm i; fi &&
         npm run start:dev
       "
     working_dir: /app
@@ -20,7 +20,7 @@ services:
       - ./.env
     command: >
       sh -lc "
-        if [ ! -d node_modules ]; then npm ci; fi &&
+        npm i &&
         npm run dev -- --host 0.0.0.0 --port 8080
       "
     working_dir: /app

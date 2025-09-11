@@ -1,12 +1,98 @@
 // GlobalDashboardPage.scss
 
-.global-dashboard-title {
-  font-size: 2.5rem;
+.dashboard-header-with-export {
   display: flex;
-  justify-content: center;
-  color: var(--text-color);
-  font-family: 'Montserrat', sans-serif;
-  margin-bottom: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .global-dashboard-title {
+    font-size: 2.5rem;
+    color: var(--text-color);
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+  }
+
+  .export-pdf-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary-color, #4169E1) 0%, #5a7de8 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(65, 105, 225, 0.3);
+    position: relative;
+    overflow: hidden;
+
+    i {
+      font-size: 1.1rem;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(65, 105, 225, 0.4);
+      background: linear-gradient(135deg, #5a7de8 0%, var(--primary-color, #4169E1) 100%);
+
+      &::before {
+        left: 100%;
+      }
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: 0 3px 10px rgba(65, 105, 225, 0.3);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 2px 6px rgba(65, 105, 225, 0.2);
+
+      &:hover {
+        transform: none;
+        box-shadow: 0 2px 6px rgba(65, 105, 225, 0.2);
+
+        &::before {
+          left: -100%;
+        }
+      }
+    }
+  }
+}
+
+.dashboard-export-content {
+  width: 100%;
+}
+
+#pdf-dashboard-container {
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 297mm !important;
+  height: auto !important;
+  background-color: white !important;
+  z-index: -1000 !important;
 }
 @media (max-width: 900px) {
   .global-dashboard-title {
@@ -15,6 +101,22 @@
   }
   .dashboard-container {
     padding: 0.7rem;
+  }
+  
+  .dashboard-header-with-export {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    
+    .global-dashboard-title {
+      text-align: center;
+    }
+    
+    .export-pdf-button {
+      width: 100%;
+      max-width: 250px;
+      justify-content: center;
+    }
   }
 }
 
@@ -27,6 +129,20 @@
     padding: 0.3rem;
     min-height: auto;
   }
+  
+  .dashboard-header-with-export {
+    padding: 0 0.5rem;
+    
+    .export-pdf-button {
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      
+      i {
+        font-size: 1rem;
+      }
+    }
+  }
+  
   .dashboard-header {
     flex-direction: column;
     align-items: flex-start;
@@ -186,6 +302,8 @@
   border-radius: 4px 4px 0 0;
   transition: all 0.3s ease;
   cursor: pointer;
+  height: var(--bar-height, 20px);
+  min-height: 20px;
 
   &.blue {
     background-color: rgba(65, 105, 225, 0.7);
@@ -240,6 +358,28 @@
     border-style: solid;
     border-color: var(--text-color) transparent transparent transparent;
     z-index: 5;
+  }
+}
+
+.pie-chart-wrapper {
+  .pie-chart {
+    background: var(--pie-chart-gradient, conic-gradient(#ccc 0deg 360deg));
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+  }
+
+  .pie-chart-legend {
+    .legend-item {
+      .color-box {
+        background-color: var(--legend-color, #ccc);
+        width: 16px;
+        height: 16px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+    }
   }
 }
 
