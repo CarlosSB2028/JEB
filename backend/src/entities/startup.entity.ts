@@ -1,4 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, Unique, ManyToMany, OneToMany } from 'typeorm';
+import { StartupEngagement } from './startup-engagement.entity';
 import { Founder } from './founder.entity';
 import { News } from './news.entity';
 import { NewsDetail } from './newsDetail.entity';
@@ -38,4 +39,16 @@ export class Startup {
 
     @OneToMany(() => NewsDetail, (nd) => nd.startup, { cascade: true })
     newsDetail: NewsDetail[];
+
+    @Column({ type: 'integer', default: 0 })
+    views: number;
+
+    @Column({ type: 'integer', default: 0 })
+    likes: number;
+
+    @Column({ type: 'integer', default: 0 })
+    dislikes: number;
+
+    @OneToMany(() => StartupEngagement, (eng) => eng.startup)
+    engagements: StartupEngagement[];
 }

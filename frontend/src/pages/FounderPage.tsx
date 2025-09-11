@@ -43,6 +43,9 @@ interface Startup {
   phone: string;
   sector: string;
   maturity: string;
+  likes?: number;
+  dislikes?: number;
+  views?: number;
 }
 
 interface FundingOpportunity {
@@ -544,6 +547,18 @@ const FounderPage: React.FC = () => {
               <div className="info-item">
                 <span className="info-label">Maturity:</span>
                 <span className="info-value maturity-badge">{startup?.maturity || 'Not specified'}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-label">Likes:</span>
+                <span className="info-value">{startup?.likes ?? '0'}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-label">Dislikes:</span>
+                <span className="info-value">{startup?.dislikes ?? '0'}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-label">Views:</span>
+                <span className="info-value">{startup?.views ?? '0'}</span>
               </div>
             </div>
             <button className="edit-profile-btn" onClick={() => setIsEditingProfile(true)}>

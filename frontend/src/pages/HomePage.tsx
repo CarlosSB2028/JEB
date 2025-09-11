@@ -64,7 +64,6 @@ const HomePage = () => {
     }
 
     if (isFounder) {
-      console.log('Adding founder card at the beginning');
       cards = [founderCard, ...cards];
     }
 
