@@ -39,4 +39,16 @@ export class FoundersController {
   async migrate(): Promise<void> {
     return this.founderMigrationService.migrateFounders();
   }
+
+  @Get(':id/startups')
+  async getStartups(@Param('id') id: number): Promise<any[]> {
+    const startups = await this.foundersService.getStartupsByFounderId(Number(id));
+
+    if (startups.length === 0) {
+      return [
+      ];
+    }
+
+    return startups;
+  }
 }

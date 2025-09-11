@@ -7,8 +7,9 @@ interface Founder {
   id: number;
   name: string;
   startup_id?: number;
-  startup?: Startup;
+  startup?: Startup[];
   startupId?: number;
+  startupIds?: number[];
 }
 
 interface Investor {
@@ -84,6 +85,8 @@ const FounderPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [founder, setFounder] = useState<Founder | null>(null);
   const [startup, setStartup] = useState<Startup | null>(null);
+  const [founderStartups, setFounderStartups] = useState<Startup[]>([]);
+  const [currentStartupIndex, setCurrentStartupIndex] = useState<number>(0);
   interface Stats {
     startups_count: number;
     founders_count: number;
@@ -128,12 +131,35 @@ const FounderPage: React.FC = () => {
             });
           } else {
             try {
-              if (founder_data && founder_data.startupId) {
+              if (founder_data && founder_data.startupIds && Array.isArray(founder_data.startupIds) && founder_data.startupIds.length > 0) {
+                const allStartups: Startup[] = [];
+
+                for (const startupId of founder_data.startupIds) {
+                  try {
+                    const startupResponse = await axios.get(`/startups/${startupId}`);
+
+                    if (startupResponse.data) {
+                      allStartups.push(startupResponse.data as Startup);
+                    }
+                  } catch (err) {
+                    console.error(`Error fetching startup with ID ${startupId}:`, err);
+                  }
+                }
+
+                setFounderStartups(allStartups);
+
+                if (allStartups.length > 0) {
+                  setStartup(allStartups[0]);
+                  setUpdatedStartup(allStartups[0]);
+                  setCurrentStartupIndex(0);
+                }
+              } else if (founder_data && founder_data.startupId) {
                 try {
                   const startupResponse = await axios.get(`/startups/${founder_data.startupId}`);
                   const startupData = startupResponse.data as Startup;
                   setStartup(startupData);
                   setUpdatedStartup(startupData);
+                  setFounderStartups([startupData]);
                 } catch (err) {
                   console.error('Error fetching startup data:', err);
                 }
@@ -299,6 +325,28 @@ const FounderPage: React.FC = () => {
     }
   };
 
+  const handleNextStartup = () => {
+    if (founderStartups.length <= 1) return;
+
+    const nextIndex = (currentStartupIndex + 1) % founderStartups.length;
+    setCurrentStartupIndex(nextIndex);
+
+    const nextStartup = founderStartups[nextIndex];
+    setStartup(nextStartup);
+    setUpdatedStartup(nextStartup);
+  };
+
+  const handlePreviousStartup = () => {
+    if (founderStartups.length <= 1) return;
+
+    const prevIndex = (currentStartupIndex - 1 + founderStartups.length) % founderStartups.length;
+    setCurrentStartupIndex(prevIndex);
+
+    const prevStartup = founderStartups[prevIndex];
+    setStartup(prevStartup);
+    setUpdatedStartup(prevStartup);
+  };
+
   const renderDashboard = () => (
     <div className="founder-dashboard">
       <h2>Dashboard Overview</h2>
@@ -450,6 +498,27 @@ const FounderPage: React.FC = () => {
         <div className="profile-view">
           <div className="profile-section">
             <h3>Startup Information</h3>
+            <div className="startup-navigation">
+              <button
+                className="nav-arrow-btn"
+                onClick={handlePreviousStartup}
+                disabled={founderStartups.length <= 1}
+                aria-label="Previous Startup"
+              >
+                <i className="fa-solid fa-arrow-left"></i>
+              </button>
+              <span className="startup-counter">
+                {founderStartups.length > 0 ? `${currentStartupIndex + 1} / ${founderStartups.length}` : '0 / 0'}
+              </span>
+              <button
+                className="nav-arrow-btn"
+                onClick={handleNextStartup}
+                disabled={founderStartups.length <= 1}
+                aria-label="Next Startup"
+              >
+                <i className="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
             <div className="profile-info-grid">
               <div className="info-item">
                 <span className="info-label">Name:</span>
@@ -504,8 +573,8 @@ const FounderPage: React.FC = () => {
                 <i className="fa-solid fa-upload"></i>
                 <p>Drag & drop files here or click to upload</p>
                 <small>Supported formats: PDF, JPG, PNG (Max size: 10MB)</small>
-                <input 
-                  type="file" 
+                <input
+                  type="file"
                   ref={fileInputRef}
                   onChange={handleFileUpload}
                   accept=".pdf,.jpg,.jpeg,.png"
@@ -639,6 +708,9 @@ const FounderPage: React.FC = () => {
 
         <h3>Startup Data</h3>
         <pre>{JSON.stringify(startup, null, 2)}</pre>
+
+        <h3>All Startups</h3>
+        <pre>{JSON.stringify(founderStartups, null, 2)}</pre>
 
         <h3>Stats Data</h3>
         <pre>{JSON.stringify(stats, null, 2)}</pre>
