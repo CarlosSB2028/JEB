@@ -17,10 +17,8 @@ async function bootstrap() {
     credentials: true,
   });
 
-  console.log('Starting data migration...');
   const migrationService = app.get(MigrationService);
   await migrationService.migrateAll();
-  console.log('Data migration completed.');
 
   await app.listen(process.env.PORT ?? 3000);
 }

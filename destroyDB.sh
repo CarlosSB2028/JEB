@@ -41,5 +41,14 @@ echo "Running CreateDatabase.sql..."
 echo "Tables created:"
 "$SQLITE_CMD" "$DB" ".tables"
 
+UPLOAD_DIR="backend/uploads"
+if [ -d "$UPLOAD_DIR" ]; then
+	echo "Deleting all files in $UPLOAD_DIR..."
+	rm -rf "$UPLOAD_DIR"/*
+	echo "All files in $UPLOAD_DIR deleted."
+else
+	echo "$UPLOAD_DIR does not exist, skipping deletion."
+fi
+
 echo "Done."
 

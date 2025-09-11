@@ -9,7 +9,6 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   config => {
-    console.log(`API Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`, config);
     return config;
   },
   error => {
@@ -20,7 +19,6 @@ axiosInstance.interceptors.request.use(
 
 axiosInstance.interceptors.response.use(
   response => {
-    console.log(`API Response from ${response.config.url}:`, response.data);
     return response;
   },
   error => {

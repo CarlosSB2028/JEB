@@ -11,9 +11,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
   const getMaturityClass = () => {
     if (!project.maturity) return '';
-
     const maturity = project.maturity.trim();
-
     if (maturity.toLowerCase().includes('idea')) {
       return 'maturity-Idea';
     } else if (maturity.toLowerCase().includes('prototype')) {
