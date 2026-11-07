@@ -17,8 +17,15 @@ async function bootstrap() {
     credentials: true,
   });
 
-  const migrationService = app.get(MigrationService);
-  await migrationService.migrateAll();
+  // The JEB API was only reachable during the Epitech project.
+  // Without a key the app starts on its local database (see demo/seed.sql).
+  if (process.env.JEB_API_KEY) {
+    try {
+      await app.get(MigrationService).migrateAll();
+    } catch (err) {
+      console.warn('JEB API migration skipped:', (err as Error).message);
+    }
+  }
 
   await app.listen(process.env.PORT ?? 3000);
 }
