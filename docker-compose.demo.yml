@@ -1,0 +1,51 @@
+# One-command demo: docker compose -f docker-compose.demo.yml up --build
+# Web app: http://localhost:8080  (admin@jeb.demo / founder@jeb.demo / investor@jeb.demo, password demo1234)
+# API:     http://localhost:3000
+x-demo-env: &demo-env
+  NODE_ENV: production
+  DATABASE_URL: /data/sqlite/app.sqlite
+  JWT_SECRET: demo-only-secret-change-me
+  # JEB_API_KEY is left unset on purpose: the Epitech JEB API is not public,
+  # so the API starts on the local database filled by the seed service.
+
+services:
+  backend:
+    build:
+      context: ./backend
+    environment: *demo-env
+    command: sh -c "mkdir -p /data/sqlite && node dist/src/main.js"
+    volumes:
+      - jeb-data:/data/sqlite
+    ports:
+      - "3000:3000"
+
+  seed:
+    build:
+      context: ./backend
+    environment:
+      <<: *demo-env
+      NODE_PATH: /app/node_modules
+    command: node /demo/seed.js
+    volumes:
+      - jeb-data:/data/sqlite
+      - ./demo:/demo:ro
+    depends_on:
+      - backend
+    restart: "no"
+
+  frontend:
+    build:
+      context: ./frontend
+    # The UI calls the API on http://localhost:3000 and the API only accepts
+    # the http://localhost:8080 origin, so the built app is served on 8080.
+    command: npm run preview -- --host 0.0.0.0 --port 8080
+    environment:
+      # Relative calls (/startups, /events...) go through the Vite proxy to the API container.
+      PROXY_TARGET: http://backend:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
+volumes:
+  jeb-data:

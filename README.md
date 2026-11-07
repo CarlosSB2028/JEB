@@ -1,279 +1,140 @@
-# Survivor_mirror
+# JEB Incubator Platform
 
-This repository is a **mirror** of another project. It keeps a copy of the original in sync **and** provides a standardized way to run the app locally with **Docker** (hot-reload for development) or in a **prod-like** mode (built images).
+A web platform for a startup incubator: a public catalogue of the incubated startups, their news and events, plus private spaces for founders, investors and administrators.
+Built in **10 days by a team of 4** during the Epitech "Survivor" pool (3rd year, September 2025).
 
----
+![Projects catalogue](docs/screenshots/projects.png)
 
-## 🔧 Prerequisites
+> **Note for Epitech students:** this repository is shared as a portfolio. Copying it for your own project is plagiarism and is punished by the school. The subject and the data provided by Epitech are not included.
 
-- Docker Desktop (or Docker Engine) + Compose v2
-- Git
-- Free ports: **3000** (API), **8080** (Frontend dev), **5173** (Frontend preview)
+## Context
 
-### 🖥️ Installation guide
+The fictional incubator *JEB* asked for a platform to showcase its startups and connect them with investors and partners.
+The original data came from an API provided by Epitech for the project. That API is not public, so this repository ships with an invented demo dataset instead (see [Try it in one command](#try-it-in-one-command)).
 
-#### Docker & Compose
+## Project requirements
 
-**Linux (Ubuntu):**
-```bash
-sudo apt update
-sudo apt install docker.io docker-compose-plugin
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-# Log out/in to apply group changes
+- Public showcase: startup catalogue with filters, startup pages, news feed, events calendar.
+- Accounts with roles (admin, founder, investor) and a first-login flow for imported users.
+- Admin back office: statistics and management of every entity.
+- Founder space: edit the startup profile, follow its activity.
+- Messaging between users.
+- Import of the existing incubator data from the JEB API.
+- Containerised deployment and a CI pipeline.
+
+## Features
+
+| Area | What it does |
+|---|---|
+| Catalogue | Startups filtered by sector and maturity, search and sort, detail page with contact and engagement (views, likes) |
+| News & events | News feed with detail pages, monthly events calendar |
+| Accounts | Sign up, login with JWT, first-login password setup, roles admin / founder / investor |
+| Admin dashboard | Platform statistics, charts, entity management, PDF export |
+| Founder portal | Startup overview, profile editing, opportunities |
+| Messaging | Real-time conversations between users (Socket.IO) |
+| Data import | Migration services that pull startups, founders, investors, partners, events and news from the JEB API into SQLite |
+| Accessibility | Light / dark theme, responsive layout |
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Startup page](docs/screenshots/project-detail.png) |
+| Home page | Startup detail |
+| ![Events](docs/screenshots/events.png) | ![News](docs/screenshots/news.png) |
+| Events calendar | News feed |
+| ![Admin dashboard](docs/screenshots/admin-dashboard.png) | ![Founder portal](docs/screenshots/founder-space.png) |
+| Admin dashboard | Founder portal |
+| ![Messaging](docs/screenshots/messaging.png) | <img src="docs/screenshots/mobile-projects.png" width="220" alt="Mobile view"> |
+| Messaging | Mobile layout |
+
+All data in the screenshots is invented.
+
+## Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, React Router, SCSS, jsPDF, Socket.IO client |
+| Backend | NestJS, TypeScript, TypeORM, SQLite, JWT, bcrypt, Socket.IO |
+| DevOps | Docker, Docker Compose (dev with hot reload and prod-like), GitHub Actions (build, lint, test, Docker images) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser] -->|HTTP :8080| F[React + Vite]
+    F -->|REST + JWT :3000| B[NestJS API]
+    F <-->|Socket.IO| B
+    B --> D[(SQLite)]
+    B -.->|import at start-up, optional| J[JEB API]
 ```
 
-**Linux (Fedora 41+):**
-```bash
-sudo dnf update
-# See Fedora docs for up-to-date installation instructions (Fedora 40 vs 41+):
-# https://docs.fedoraproject.org/en-US/quick-docs/installing-docker/
-sudo dnf install docker-ce-cli containerd docker-compose-plugin
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-# Log out/in to apply group changes
+## Repository layout
+
+```
+backend/    NestJS API: auth, users, startups, founders, investors, partners, events, news, messages, migration
+frontend/   React app: pages, components, SCSS styles
+demo/       Invented demo dataset and its loader
+docs/       Development guide and screenshots
+.github/    CI workflow and issue templates
 ```
 
-### Environment variables (.env)
+## Try it in one command
 
-This project uses a root `.env` file for Docker Compose during local development and a `.env.example` checked into the repo as a template.
-
-- Copy the example to create your local file:
-
-```bash
-cp .env.example .env
-# edit .env and fill secrets/urls before running compose
-```
-
-- The important keys you will usually set are (see `.env.example`):
-  - `DATABASE_URL` (e.g. `/data/sqlite/app.sqlite`)
-  - `JEB_API_URL` and `JEB_API_KEY` (API used by migration services)
-  - `VITE_API_URL` / `PROXY_TARGET` (frontend dev/proxy settings)
-
-- Do NOT commit your local `.env` (it's included in `.gitignore`). For production/CI use secret stores (GitHub Secrets, Docker secrets, Vault, etc.) instead of committing `.env`.
-
-If you prefer separating concerns, you can also create service-specific env files (for example `.env.backend` and `.env.frontend`) and reference them from `docker-compose.yml` via `env_file:`.
-
-
-**Windows & Mac:**
-- Download and install [Docker Desktop](https://www.docker.com/products/docker-desktop/).
-
-#### Git
-
-**Linux (Ubuntu/Fedora):**
-```bash
-sudo apt install git      # Ubuntu
-sudo dnf install git      # Fedora
-```
-
-**Windows & Mac:**
-- Download and install [Git](https://git-scm.com/downloads).
-
----
-
-## 🚀 Quick start
-
-### Development mode — hot-reload via Docker
-
-Run Nest (watch) and Vite (HMR) inside containers. Code changes are picked up automatically.
-
-```bash
-# from the repository root
-mkdir -p backend/data/sqlite
-./destroyDB.sh
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
-```
-
-Frontend (Vite dev): http://localhost:8080
-
-API (Nest): http://localhost:3000
-
-Notes
-
-The frontend proxies API requests (/startups, /events, /partners, /investors, /auth, /users, /news) to http://backend:3000 (the Docker service name).
-
-The SQLite database is persisted at `backend/data/sqlite/app.sqlite` (bind-mounted to `/data/sqlite` inside the container).
-
-### Prod-like mode — built images + Vite preview
-
-Simulates a small "preprod" locally: pre-built frontend served with `vite preview` and API running as production Node.
+Requirements: Docker with Docker Compose.
 
 ```bash
-docker compose up -d --build
+docker compose -f docker-compose.demo.yml up --build
 ```
 
-Frontend (preview): http://localhost:5173
+Then open http://localhost:8080. A seed container fills the database with invented startups, people, news and events.
 
-API (Nest): http://localhost:3000
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@jeb.demo | demo1234 |
+| Founder | founder@jeb.demo | demo1234 |
+| Investor | investor@jeb.demo | demo1234 |
 
-In prod-like mode the frontend (5173) and API (3000) are served from different origins; enable CORS in Nest if needed:
+Stop and reset with `docker compose -f docker-compose.demo.yml down -v`.
 
-```ts
-// backend/src/main.ts
-const app = await NestFactory.create(AppModule);
-app.enableCors({ origin: true, credentials: true });
-await app.listen(3000);
-```
+## Getting started (development)
 
-## 🗂️ Project structure
-
-```
-backend/                 # NestJS (TypeScript)
-  ├─ src/
-  ├─ package.json
-  └─ data/sqlite/        # <-- local DB file (app.sqlite)
-frontend/                # Vite / React / TypeScript
-  ├─ public/
-  ├─ SCSS/
-  │   ├─ index.scss
-  │   └─ Navigation.scss
-  ├─ src/
-  │   ├─ components/
-  │   │   └─ Navigation.tsx
-  │   ├─ pages/
-  │   │   ├─ HomePage.tsx
-  │   │   └─ RegisterPage.tsx
-  │   ├─ App.tsx
-  │   └─ main.tsx
-  ├─ index.html
-  ├─ package.json
-  ├─ tsconfig*.json
-  └─ vite.config.ts
-docker-compose.yml       # prod-like (built images)
-docker-compose.dev.yml   # dev (hot-reload inside containers)
-```
-
-## ⚙️ Frontend configuration
-
-The frontend is built with React + TypeScript using Vite.
-
-Optional requirements (when running outside Docker)
-Node.js ≥ 16
-
-npm ≥ 8
-
-Installation (outside Docker)
+The full guide, with hot reload and the prod-like mode, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Short version:
 
 ```bash
-cd frontend
-npm install
+cp .env.example .env      # add JWT_SECRET; JEB_API_KEY is optional
+docker compose -f docker-compose.dev.yml up --build
 ```
 
-Useful scripts (outside Docker)
+## Team
 
-- Dev: `npm run dev` → http://localhost:8080
+| Member | GitHub | Main contributions |
+|---|---|---|
+| Nolan Papa | [@Nolfews](https://github.com/Nolfews) | Most of the frontend: pages, components, design system in SCSS, dark theme, founder portal |
+| Samuel Giret | [@SamGave07](https://github.com/SamGave07) | Backend core: entities, JEB API migration, messaging, documents, engagement |
+| Alex Augereau | [@alex172931](https://github.com/alex172931) | Responsive design, About page, charts, professional PDF export |
+| Carlos So Buaro | [@CarlosSB2028](https://github.com/CarlosSB2028) | Repository and CI/CD setup, Docker, authentication, data model fixes, integration |
 
-- Build: `npm run build` → generates `dist/`
+## My contribution
 
-- Preview: `npm run preview` → http://localhost:5173
+I set up the repository and the delivery pipeline, then worked on authentication and on the integration of everyone's work.
 
-### Vite & proxy
+- **Repository and DevOps:** project skeleton, Dockerfiles, development and prod-like Compose files, GitHub Actions workflow (build, lint, tests, Docker images), mirroring to the Epitech repository, issue templates, the development guide.
+- **Authentication:** sign up and login endpoints, password hashing, JWT, first-login page for users imported from the JEB API.
+- **Data model:** many-to-many relation between founders and startups, fixes in the JEB API migration.
+- **Integration:** review and merge of most pull requests (17 merges).
 
-`vite.config.ts` uses an adaptive proxy target:
+For this portfolio version I also made the API start without the JEB API, added the demo dataset and the one-command launch, and fixed a build error caused by a newer `@nestjs/jwt` release.
 
-- Dev Docker: `PROXY_TARGET=http://backend:3000` (set by the dev compose)
-- Outside Docker: fallback `http://localhost:3000`
+## Results and known limitations
 
-Excerpt:
+- **Technical defense: 22/25.** The evaluators praised the initial brief, the deployment pipeline and the backend integration.
+- At the mid-project review the admin dashboard and the milestone tracking were missing, and the style guide and functional specification were only partly done.
+- The frontend calls `http://localhost:3000` directly and the API accepts a single origin (`http://localhost:8080`), so the app only runs locally as is. A deployed version would need these URLs moved to configuration.
+- Test coverage is minimal (default NestJS end-to-end test only).
 
-```ts
-import { defineConfig, loadEnv } from 'vite';
-import react from '@vitejs/plugin-react';
+## What I learned
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
-  const target = env.PROXY_TARGET || 'http://localhost:3000';
-  const prox = (t: string) => ({ target: t, changeOrigin: true });
-
-  return {
-    plugins: [react()],
-    server: {
-      port: 8080,
-      proxy: {
-        '/startups':  prox(target),
-        '/events':    prox(target),
-        '/partners':  prox(target),
-        '/investors': prox(target),
-        '/auth':      prox(target),
-        '/users':     prox(target),
-        '/news':      prox(target),
-      },
-    },
-  };
-});
-```
-
-### SCSS styles
-
-`SCSS/index.scss` imports your SCSS files (e.g. `Navigation.scss`).
-
-Import `index.scss` into your components/pages to enable styles.
-
-### Routing (React Router)
-
-Example routes:
-
-- `/HomePage` → `HomePage.tsx`
-
-- `/RegisterPage` → `RegisterPage.tsx`
-
-Add pages under `src/pages`, register routes in `App.tsx`, and add links in `components/Navigation.tsx`.
-
-## ⚙️ Backend configuration
-
-NestJS with TypeORM and SQLite.
-
-Standard DB path: `/data/sqlite/app.sqlite`
-
-Dev: bind-mount `./backend/data/sqlite:/data/sqlite`
-
-Prod-like: same bind-mount to keep local data
-
-Backend scripts (outside Docker)
-
-- Dev watch: `npm run start:dev`
-
-- Build: `npm run build`
-
-- Prod: `npm run start:prod` (runs the compiled build)
-
-These scripts are orchestrated by the compose files when running in Docker.
-
-## 🧰 Useful Docker commands
-
-```bash
-# Dev (hot-reload)
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
-
-# Dev logs
-docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f backend
-docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f frontend
-
-# Prod-like
-docker compose up -d --build
-
-# Stop
-docker compose -f docker-compose.yml -f docker-compose.dev.yml down   # dev
-docker compose down                                                   # prod-like
-
-# Clean volumes (⚠️ deletes the local DB)
-docker compose down -v
-```
-
-## 🧯 Troubleshooting
-
-EADDRINUSE :3000
-A local process is occupying port 3000. Stop it or map another host port (e.g. `3001:3000`).
-
-ECONNREFUSED 127.0.0.1:3000 from the frontend container
-Inside a container `127.0.0.1` refers to the container itself. The proxy must target `http://backend:3000`.
-
-ENOTFOUND backend
-Check that the proxy is pointing to the correct Docker service name: `backend`.
-
-EBUSY: rmdir '/app/dist' in dev
-Do not mount `/app/dist` as a volume. The provided dev compose does not bind-mount `dist`.
-
-SQLITE_CANTOPEN / ERR_INVALID_ARG_TYPE
-Make sure `DATABASE_URL=/data/sqlite/app.sqlite` is defined and the folder is mounted:
-`./backend/data/sqlite:/data/sqlite`.
+- Setting up CI and containers on day one let four people merge daily without breaking each other's work.
+- In a 10-day sprint, the integrator role (reviewing, merging, unblocking) is real work and needs to be planned, not squeezed in.
+- An external API that the whole app depends on at start-up is a single point of failure: imports should be optional and fault tolerant.
