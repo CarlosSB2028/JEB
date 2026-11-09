@@ -20,7 +20,7 @@ The brief asked for a front end and a back end (technology free) to showcase the
 |---|---|
 | Public area: homepage, startup catalogue and pages, news feed, events calendar | Done |
 | Advanced search and filters by sector, maturity **and location** | Search, sector, maturity and sort are done. **There is no location filter.** |
-| Admin back office with statistics and entity management | Done (dashboard, CRUD on entities, PDF export) |
+| Admin back office with statistics and entity management | Done (dashboard, CRUD on entities, PDF export). The "recent activity" list returned by the dashboard endpoint is static placeholder data |
 | User management with roles (admins, startups, privileged visitors) | Three roles: admin, founder, investor |
 | Startup area: profile, messaging with investors, opportunities | Done (real-time messaging with Socket.IO) |
 | Import of the API data into our own database, full CRUD | Done (migration services into SQLite) |
@@ -29,6 +29,17 @@ The brief asked for a front end and a back end (technology free) to showcase the
 | Planning, task assignment, progress tracking, progress demo | Done as project management during the sprint; the missing dashboard and milestone tracking at mid-project are noted below |
 
 Other things in the repository: containerised deployment and a CI pipeline.
+
+## How the requirements evolved
+
+The client side was handled by email with the incubator's project managers, and the scope moved during the sprint. The main points, in order:
+
+- **Week 1 review:** several angles had been explored, so the incubator sent a consolidated, mandatory scope after an alignment meeting: responsive homepage, project catalogue with navigation and filters, dashboard with key statistics, an exportable pitch deck (PDF), CRUD on projects, startups and users, data import from the legacy API stored locally, basic authentication, a basic CI/CD pipeline, a design style guide and a short functional specification. They also fixed the visual identity (a given colour palette, Montserrat for headings, Open Sans for body text) and set a second demo on the Friday of the second week.
+- **Clarifying "engagement":** when we asked what engagement meant in the dashboard, the answer was how long people use the site and whether they come back. What I built tracks **views and likes per startup**, not session time or return visits, so that definition is only partly covered.
+- **Design feedback:** after we sent screenshots of the front end, the feedback was that too many colours were used at once and the interface looked less professional. We were asked to use the palette more sparingly with more white and grey space, and to send a short video for a more realistic feel.
+- **Final demo:** the day before the investor presentation, an afternoon spent with entrepreneurs at the incubator's request cut our availability and the client could not reach us. We apologised and gave a status the same day. The final keynote was aimed at investors: slides, a live demo of homepage, catalogue and dashboard, a summary of the exchanges with the client, and a post-mortem.
+
+What I take from it: a client definition (like "engagement") should be confirmed in writing before building, and unexpected requests from a third party need to be reported to the client immediately, not after they are missed.
 
 ## Features
 
@@ -140,6 +151,7 @@ For this portfolio version I also made the API start without the JEB API, added 
 - At the mid-project review the admin dashboard and the milestone tracking were missing, and the style guide and functional specification were only partly done.
 - The frontend calls `http://localhost:3000` directly and the API accepts a single origin (`http://localhost:8080`), so the app only runs locally as is. A deployed version would need these URLs moved to configuration.
 - Test coverage is minimal (default NestJS end-to-end test only).
+- The dashboard counts startups, founders, news and events and shows views and likes per startup. The client's idea of engagement (time on site, returning visitors) is not measured.
 - Gaps against the brief: no location filter, no recurring synchronisation with the incubator API, and no formal WCAG audit.
 
 ## What I learned
