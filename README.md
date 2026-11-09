@@ -14,13 +14,21 @@ The original data came from an API provided by Epitech for the project. That API
 
 ## Project requirements
 
-- Public showcase: startup catalogue with filters, startup pages, news feed, events calendar.
-- Accounts with roles (admin, founder, investor) and a first-login flow for imported users.
-- Admin back office: statistics and management of every entity.
-- Founder space: edit the startup profile, follow its activity.
-- Messaging between users.
-- Import of the existing incubator data from the JEB API.
-- Containerised deployment and a CI pipeline.
+The brief asked for a front end and a back end (technology free) to showcase the incubator's startups, with three areas. The incubator's existing API was to be used **only to import the current data**, which then had to live in our own database with full CRUD, and be refreshed from the API during the transition. The site had to be responsive and accessible (WCAG), and the team had to deliver a backward planning, task assignment and progress tracking, plus a progress demo at the end of the first week.
+
+| Brief | Status in this repository |
+|---|---|
+| Public area: homepage, startup catalogue and pages, news feed, events calendar | Done |
+| Advanced search and filters by sector, maturity **and location** | Search, sector, maturity and sort are done. **There is no location filter.** |
+| Admin back office with statistics and entity management | Done (dashboard, CRUD on entities, PDF export) |
+| User management with roles (admins, startups, privileged visitors) | Three roles: admin, founder, investor |
+| Startup area: profile, messaging with investors, opportunities | Done (real-time messaging with Socket.IO) |
+| Import of the API data into our own database, full CRUD | Done (migration services into SQLite) |
+| Keep the database up to date with the API | **Partial**: the import runs at start-up (when an API key is set), there is no recurring synchronisation job |
+| Responsive and accessible (WCAG) | Responsive layout, light/dark theme. Accessibility was not audited against WCAG, only a few ARIA attributes and image alternatives are present |
+| Planning, task assignment, progress tracking, progress demo | Done as project management during the sprint; the missing dashboard and milestone tracking at mid-project are noted below |
+
+Other things in the repository: containerised deployment and a CI pipeline.
 
 ## Features
 
@@ -132,6 +140,7 @@ For this portfolio version I also made the API start without the JEB API, added 
 - At the mid-project review the admin dashboard and the milestone tracking were missing, and the style guide and functional specification were only partly done.
 - The frontend calls `http://localhost:3000` directly and the API accepts a single origin (`http://localhost:8080`), so the app only runs locally as is. A deployed version would need these URLs moved to configuration.
 - Test coverage is minimal (default NestJS end-to-end test only).
+- Gaps against the brief: no location filter, no recurring synchronisation with the incubator API, and no formal WCAG audit.
 
 ## What I learned
 
